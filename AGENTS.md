@@ -58,6 +58,7 @@ Tests live in `tests/` and use `node:test` and `node:assert`. Keep tests indepen
 | Test file | Coverage |
 | --- | --- |
 | `tests/GameServer.test.mjs` | Abstract server construction and the `getMap(mapId)` contract |
+| `tests/GameObject.test.mjs` | Object name and three-dimensional position |
 | `tests/SinglePlayerServer.test.mjs` | Map generation and caching by identifier |
 | `tests/GameLoop.test.mjs` | Frame timing and stopping when the context stops |
 | `tests/MapController.test.mjs` | Tile queries, footprint collision checks, and entity removal |
@@ -97,6 +98,7 @@ Key modules in `src/` (compiled counterparts live in `build/`):
 - `SceneController.ts` wraps Three.js renderers, models, lighting, shadows, CSS3D overlays, and camera-based visible tile bounds.
 - `GameCover.ts` shows the `GameCover.jpg` curtain for 5 seconds.
 - `GameServer.ts` defines the abstract server interface, including `getMap(mapId)` returning a `GameMap`.
+- `GameObject.ts` defines a named object with a three-dimensional position using `GameVector3D`.
 - `SinglePlayerServer.ts` generates maps on demand and caches them by identifier.
 - `MapController.ts` owns the logical tile grid and handles tile queries and updates.
 - `MapGenerator.ts` generates procedural regions, rooms, entities, and teleport paths.

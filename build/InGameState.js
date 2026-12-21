@@ -2,7 +2,7 @@ import { debugPrint } from "./Runtime.js";
 import { DecorControls } from "./DecorControls.js";
 import { SceneObjectCommandIdle } from "./SceneObjectCommandIdle.js";
 import { Names } from "./Names.js";
-import { GameVector3 } from "./GameVector3.js";
+import { GameVector3D } from "./GameVector3D.js";
 import { Utils } from "./Utils.js";
 import { InputController } from "./InputController.js";
 import { GameInputMouseEvent } from "./GameInputMouseEvent.js";
@@ -16,7 +16,7 @@ import { Paths } from "./Paths.js";
 import { GameCover } from "./GameCover.js";
 export class InGameState {
     constructor(name, canvas, context) {
-        this.projectileRotation = GameVector3.zero();
+        this.projectileRotation = GameVector3D.zero();
         this.projectileDistance = 0;
         this.isMoveAnimationPlaying = false;
         this.mapController = new MapController();
@@ -143,9 +143,9 @@ export class InGameState {
                 width: 2,
                 height: 2
             },
-            position: new GameVector3(-2, 5, -8),
-            rotation: GameVector3.zero(),
-            scale: new GameVector3(0.01, 0.01, 0.01),
+            position: new GameVector3D(-2, 5, -8),
+            rotation: GameVector3D.zero(),
+            scale: new GameVector3D(0.01, 0.01, 0.01),
             shadows: {
                 receiveShadow: false,
                 castShadow: false
@@ -174,9 +174,9 @@ export class InGameState {
                 width: 2,
                 height: 2
             },
-            position: new GameVector3(-3, -6, -10),
-            rotation: GameVector3.zero(),
-            scale: new GameVector3(0.01, 0.01, 0.01),
+            position: new GameVector3D(-3, -6, -10),
+            rotation: GameVector3D.zero(),
+            scale: new GameVector3D(0.01, 0.01, 0.01),
             shadows: {
                 receiveShadow: false,
                 castShadow: false
@@ -199,12 +199,12 @@ export class InGameState {
             name: "space.demensdeum.arctic.black",
             environmentOnly: false
         });
-        const startHeroPosition = new GameVector3(0, 0, 0);
+        const startHeroPosition = new GameVector3D(0, 0, 0);
         this.context.sceneController.addModelAt({
             name: Names.Hero,
             modelName: "space.demensdeum.arctica.hero",
             position: startHeroPosition,
-            rotation: new GameVector3(0, 0, 0),
+            rotation: new GameVector3D(0, 0, 0),
             isMovable: true,
             controls: new DecorControls(Names.Hero, new SceneObjectCommandIdle("idle", 0), this.context.sceneController, this.context.sceneController, this.context.sceneController)
         });
@@ -225,8 +225,8 @@ export class InGameState {
         this.context.sceneController.addModelAt({
             name: "apple",
             modelName: "space.demensdeum.arctica.apple",
-            position: GameVector3.zeroBut({ y: -2 }),
-            rotation: GameVector3.zero(),
+            position: GameVector3D.zeroBut({ y: -2 }),
+            rotation: GameVector3D.zero(),
             isMovable: true,
             controls: new DecorControls(Names.Hero, new SceneObjectCommandIdle("idle", 0), this.context.sceneController, this.context.sceneController, this.context.sceneController)
         });
@@ -237,7 +237,7 @@ export class InGameState {
             radius: InGameState.snowballRadius,
             color: 0xffffff,
             isMovable: true,
-            position: GameVector3.zeroBut({ y: -2 })
+            position: GameVector3D.zeroBut({ y: -2 })
         });
     }
     moveLight() {
@@ -251,7 +251,7 @@ export class InGameState {
             directionX: directionX,
             directionZ: directionZ
         });
-        const lightPosition = new GameVector3(heroPosition.x + directionX * offset, heroPosition.y + InGameState.lightHeight, heroPosition.z + directionZ * offset);
+        const lightPosition = new GameVector3D(heroPosition.x + directionX * offset, heroPosition.y + InGameState.lightHeight, heroPosition.z + directionZ * offset);
         this.context.sceneController.moveLight({ position: lightPosition });
     }
     lightOffset(args) {
@@ -280,11 +280,11 @@ export class InGameState {
         const cameraY = debugCamera ? 8 : 2;
         const cameraZ = debugCamera ? 8 : 1;
         const heroPosition = this.context.sceneController.sceneObjectPosition(Names.Hero);
-        const cameraPosition = new GameVector3(heroPosition.x, heroPosition.y + cameraY, heroPosition.z + cameraZ);
+        const cameraPosition = new GameVector3D(heroPosition.x, heroPosition.y + cameraY, heroPosition.z + cameraZ);
         this.context.sceneController.moveAndRotateObject({
             name: Names.Camera,
             position: cameraPosition,
-            rotation: new GameVector3(Utils.degreesToRadians(-65), 0, 0)
+            rotation: new GameVector3D(Utils.degreesToRadians(-65), 0, 0)
         });
     }
     updateGameCover() {
@@ -440,7 +440,7 @@ export class InGameState {
     applyHeroRotation() {
         this.context.sceneController.rotateObject({
             name: Names.Hero,
-            rotation: new GameVector3(0, Utils.degreesToRadians(180) + this.heroHeading, 0)
+            rotation: new GameVector3D(0, Utils.degreesToRadians(180) + this.heroHeading, 0)
         });
     }
     canOccupyPosition(position) {

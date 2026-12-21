@@ -1,7 +1,7 @@
 import { DecorControls } from "./DecorControls.js";
 import { GameMapTileEntity as GameMapTileEntity } from "./GameMapTileEntity.js";
 import { GameVector2D } from "./GameVector2D.js";
-import { GameVector3 } from "./GameVector3.js";
+import { GameVector3D } from "./GameVector3D.js";
 import { debugPrint } from "./Runtime.js";
 import { SceneObjectCommandIdle } from "./SceneObjectCommandIdle.js";
 import { Utils } from "./Utils.js";
@@ -35,8 +35,8 @@ export class MapAdapter {
                     this.context.sceneController.addModelAt({
                         name: cubeName,
                         modelName: tile.isSolid ? "space.demensdeum.arctica.floor" : "space.demensdeum.arctica.wall",
-                        position: new GameVector3(cursorX, cubeY, cursorY),
-                        rotation: new GameVector3(0, 0, 0),
+                        position: new GameVector3D(cursorX, cubeY, cursorY),
+                        rotation: new GameVector3D(0, 0, 0),
                         isMovable: true,
                         controls: new DecorControls("cube", new SceneObjectCommandIdle("idle", 0), this.context.sceneController, this.context.sceneController, this.context.sceneController),
                     });
@@ -45,8 +45,8 @@ export class MapAdapter {
                         this.context.sceneController.addModelAt({
                             name: teleportName,
                             modelName: "space.demensdeum.arctica.teleport",
-                            position: new GameVector3(cursorX, 0, cursorY),
-                            rotation: new GameVector3(0, Utils.degreesToRadians(Utils.randomInt(360)), 0),
+                            position: new GameVector3D(cursorX, 0, cursorY),
+                            rotation: new GameVector3D(0, Utils.degreesToRadians(Utils.randomInt(360)), 0),
                             isMovable: true,
                             controls: new DecorControls("cube", new SceneObjectCommandIdle("idle", 0), this.context.sceneController, this.context.sceneController, this.context.sceneController),
                         });
@@ -57,8 +57,8 @@ export class MapAdapter {
                         this.context.sceneController.addModelAt({
                             name: appleName,
                             modelName: "space.demensdeum.arctica.apple",
-                            position: new GameVector3(cursorX, 0, cursorY),
-                            rotation: new GameVector3(0, Utils.degreesToRadians(Utils.randomInt(360)), 0),
+                            position: new GameVector3D(cursorX, 0, cursorY),
+                            rotation: new GameVector3D(0, Utils.degreesToRadians(Utils.randomInt(360)), 0),
                             isMovable: true,
                             controls: new DecorControls("cube", new SceneObjectCommandIdle("idle", 0), this.context.sceneController, this.context.sceneController, this.context.sceneController),
                         });
@@ -73,8 +73,8 @@ export class MapAdapter {
                         this.context.sceneController.addModelAt({
                             name: sharkName,
                             modelName: "space.demensdeum.arctica.enemy",
-                            position: new GameVector3(cursorX, 0, cursorY),
-                            rotation: new GameVector3(0, Utils.degreesToRadians(Utils.randomInt(360)), 0),
+                            position: new GameVector3D(cursorX, 0, cursorY),
+                            rotation: new GameVector3D(0, Utils.degreesToRadians(Utils.randomInt(360)), 0),
                             isMovable: true,
                             controls: new DecorControls("cube", new SceneObjectCommandIdle("idle", 0), this.context.sceneController, this.context.sceneController, this.context.sceneController),
                         });

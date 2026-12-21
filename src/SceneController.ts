@@ -18,7 +18,7 @@ import { ObjectsPickerController } from "./ObjectsPickerController.js"
 import { AnimationContainer } from "./AnimationContainer.js"
 import { CSS3DRenderer } from "three/examples/jsm/renderers/CSS3DRenderer.js"
 import { CSS3DObject } from "three/examples/jsm/renderers/CSS3DRenderer.js"
-import { GameVector3 } from "./GameVector3.js"
+import { GameVector3D } from "./GameVector3D.js"
 import { GameCssObject3D } from "./GameCssObject3D.js"
 export class SceneController {
     declare userObjectName: string
@@ -548,9 +548,9 @@ export class SceneController {
                 width: 2,
                 height: 2
             },
-            position: new GameVector3(0, 0, -8),
-            rotation: GameVector3.zero(),
-            scale: new GameVector3(0.01, 0.01, 0.01),
+            position: new GameVector3D(0, 0, -8),
+            rotation: GameVector3D.zero(),
+            scale: new GameVector3D(0.01, 0.01, 0.01),
             shadows: {
                 receiveShadow: false,
                 castShadow: false
@@ -630,9 +630,9 @@ export class SceneController {
                 width: 2,
                 height: 2
             },
-            position: new GameVector3(0, 0, -8),
-            rotation: GameVector3.zero(),
-            scale: new GameVector3(0.01, 0.01, 0.01),
+            position: new GameVector3D(0, 0, -8),
+            rotation: GameVector3D.zero(),
+            scale: new GameVector3D(0.01, 0.01, 0.01),
             shadows: {
                 receiveShadow: false,
                 castShadow: false
@@ -708,9 +708,9 @@ export class SceneController {
                 width: 2,
                 height: 2
             },
-            position: new GameVector3(0, 0, -8),
-            rotation: GameVector3.zero(),
-            scale: new GameVector3(0.01, 0.01, 0.01),
+            position: new GameVector3D(0, 0, -8),
+            rotation: GameVector3D.zero(),
+            scale: new GameVector3D(0.01, 0.01, 0.01),
             shadows: {
                 receiveShadow: false,
                 castShadow: false

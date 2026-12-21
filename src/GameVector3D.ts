@@ -3,22 +3,22 @@ export interface Vector3Position {
     y: number
     z: number
 }
-export class GameVector3 {
+export class GameVector3D {
     declare x: number
     declare y: number
     declare z: number
     static zero() {
-        return new GameVector3(0, 0, 0)
+        return new GameVector3D(0, 0, 0)
     }
     static zeroBut({ x = 0, y = 0, z = 0 }: Partial<Vector3Position>) {
-        return new GameVector3(x, y, z)
+        return new GameVector3D(x, y, z)
     }
     constructor(x: number, y: number, z: number) {
         this.x = x
         this.y = y
         this.z = z
     }
-    movedVector(toPosition: GameVector3, speed: number) {
+    movedVector(toPosition: GameVector3D, speed: number) {
         const directionVector = toPosition.subtract(this)
         const normalizedDirection = directionVector.normalize()
         const step = normalizedDirection.multiply(speed)
@@ -35,13 +35,13 @@ export class GameVector3 {
         this.z = sourceVector.z
     }
     add(otherVector: Vector3Position) {
-        return new GameVector3(this.x + otherVector.x, this.y + otherVector.y, this.z + otherVector.z)
+        return new GameVector3D(this.x + otherVector.x, this.y + otherVector.y, this.z + otherVector.z)
     }
     subtract(otherVector: Vector3Position) {
-        return new GameVector3(this.x - otherVector.x, this.y - otherVector.y, this.z - otherVector.z)
+        return new GameVector3D(this.x - otherVector.x, this.y - otherVector.y, this.z - otherVector.z)
     }
     multiply(scalar: number) {
-        return new GameVector3(this.x * scalar, this.y * scalar, this.z * scalar)
+        return new GameVector3D(this.x * scalar, this.y * scalar, this.z * scalar)
     }
     distanceTo(otherVector: Vector3Position) {
         const dx = otherVector.x - this.x
@@ -62,12 +62,12 @@ export class GameVector3 {
             this.z *
                 this.z)
         if (length === 0) {
-            return new GameVector3(0, 0, 0)
+            return new GameVector3D(0, 0, 0)
         }
-        return new GameVector3(this.x / length, this.y / length, this.z / length)
+        return new GameVector3D(this.x / length, this.y / length, this.z / length)
     }
     clone() {
-        return new GameVector3(this.x, this.y, this.z)
+        return new GameVector3D(this.x, this.y, this.z)
     }
     printable() {
         return `x: ${this.x} | y: ${this.y} | z: ${this.z}`
