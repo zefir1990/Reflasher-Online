@@ -17,6 +17,7 @@ import { GameMapTileEntity } from "./GameMapTileEntity.js"
 import { Paths } from "./Paths.js"
 import { GameCover } from "./GameCover.js"
 import type { GameServer } from "./GameServer.js"
+import type { StateName } from "./StateName.js"
 export class InGameState {
     declare projectileRotation: THREE.Euler | GameTypes.GameVector3D
     declare projectileDistance: number
@@ -28,7 +29,7 @@ export class InGameState {
     declare levelCount: number
     declare lastLevel: number
     declare applesCount: number
-    declare name: string
+    declare name: StateName
     declare context: GameTypes.Context
     declare canvas: HTMLCanvasElement
     declare inputController: InputController
@@ -53,7 +54,7 @@ export class InGameState {
     declare static lightOffsetStep: number
     declare static lightClearance: number
     declare static gameCoverVisibleMilliseconds: number
-    constructor(name: string, canvas: HTMLCanvasElement, context: GameTypes.Context) {
+    constructor(name: StateName, canvas: HTMLCanvasElement, context: GameTypes.Context) {
         this.projectileRotation = GameVector3D.zero()
         this.projectileDistance = 0
         this.isMoveAnimationPlaying = false

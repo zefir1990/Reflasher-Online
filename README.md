@@ -114,6 +114,7 @@ Arctica-Game/
     ├── RussianTranslation.js  Russian messages
     ├── SinglePlayerGameServer.js   On-demand map generation, caching, and game objects
     ├── Context.js              Application context and state machine
+    ├── StateName.js            Game state names
     ├── SceneController.js      Three.js scene, renderers, models, CSS3D
     ├── MapController.js        Tile queries and updates
     ├── MapGenerator.js         Procedural tile and teleport generation

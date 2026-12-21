@@ -8,6 +8,7 @@ import { debugPrint } from './Runtime.js'
 import type { GameState } from "./GameTypes.js"
 import type { GameServer } from "./GameServer.js"
 import type { Translation } from "./Translation.js"
+import { StateName } from "./StateName.js"
 export class Context {
     declare isRunning: boolean
     declare canvas: HTMLCanvasElement
@@ -22,7 +23,7 @@ export class Context {
         this.backgroundMusic = new BackgroundMusic("./music.mp3", 0.7)
         this.debugEnabled = debugEnabled
         this.gameData = new GameData()
-        this.state = new IdleState("Idle State", this)
+        this.state = new IdleState(StateName.Idle, this)
         const physicsController = new SimplePhysicsController()
         const gameSettings = GameSettings.default()
         this.sceneController = new SceneController(canvas, physicsController, false, gameSettings, false)

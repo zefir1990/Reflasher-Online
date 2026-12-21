@@ -95,6 +95,7 @@ Key modules in `src/` (compiled counterparts live in `build/`):
 - `GameLoop.ts` schedules animation frames and steps the game at up to 60 FPS.
 - `Main.ts` resolves the canvas and passes it to `Context` along with the game server.
 - `Context.ts` owns the scene controller, background music, current state, and game server passed to state initialization.
+- `StateName.ts` defines the names used by game states.
 - `BackgroundMusic.ts` loops `music.mp3` and resumes playback on the first pointer or key press if autoplay is blocked.
 - `SceneController.ts` wraps Three.js renderers, models, lighting, shadows, CSS3D overlays, and camera-based visible tile bounds.
 - `GameCover.ts` shows the `GameCover.jpg` curtain for 5 seconds.

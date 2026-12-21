@@ -5,6 +5,7 @@ import { BackgroundMusic } from './BackgroundMusic.js';
 import { SimplePhysicsController } from './SimplePhysicsController.js';
 import { GameSettings } from './GameSettings.js';
 import { debugPrint } from './Runtime.js';
+import { StateName } from "./StateName.js";
 export class Context {
     constructor(canvas, debugEnabled, gameServer, translation) {
         this.gameServer = gameServer;
@@ -14,7 +15,7 @@ export class Context {
         this.backgroundMusic = new BackgroundMusic("./music.mp3", 0.7);
         this.debugEnabled = debugEnabled;
         this.gameData = new GameData();
-        this.state = new IdleState("Idle State", this);
+        this.state = new IdleState(StateName.Idle, this);
         const physicsController = new SimplePhysicsController();
         const gameSettings = GameSettings.default();
         this.sceneController = new SceneController(canvas, physicsController, false, gameSettings, false);

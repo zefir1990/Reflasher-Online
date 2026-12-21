@@ -4,6 +4,7 @@ import { CompanyLogoState } from "./CompanyLogoState.js"
 import { GameLoop } from "./GameLoop.js"
 import { SinglePlayerGameServer } from "./SinglePlayerGameServer.js"
 import { TranslationFactory } from "./TranslationFactory.js"
+import { StateName } from "./StateName.js"
 function main(options: { debugEnabled?: string } = {}) {
     const debugEnabled = options["debugEnabled"] === "true"
     const translation = TranslationFactory.translationInstanceFromClientLocale()
@@ -13,7 +14,7 @@ function main(options: { debugEnabled?: string } = {}) {
         return
     }
     const context = new Context(canvas, debugEnabled, new SinglePlayerGameServer(), translation)
-    const startState = new CompanyLogoState("CompanyLogo", context)
+    const startState = new CompanyLogoState(StateName.CompanyLogo, context)
     context.start(startState)
     new GameLoop(context).start()
 }

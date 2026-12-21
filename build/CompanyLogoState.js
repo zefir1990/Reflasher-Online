@@ -1,6 +1,7 @@
 import { InGameState } from "./InGameState.js";
 import { State } from "./State.js";
 import { Utils } from "./Utils.js";
+import { StateName } from "./StateName.js";
 export class CompanyLogoState extends State {
     constructor(name, context) {
         super(name, context);
@@ -14,7 +15,7 @@ export class CompanyLogoState extends State {
         const diffMilliseconds = Math.abs((new Date().getTime() - this.startDate.getTime()));
         if (diffMilliseconds > this.switchMillisecondsTimeout) {
             Utils.hideHtmlElement({ name: "companyLogoContainer" });
-            const inGameState = new InGameState("InGameState", this.context.canvas, this.context);
+            const inGameState = new InGameState(StateName.InGame, this.context.canvas, this.context);
             this.context.transitionTo(inGameState);
         }
         else if (companyLogoLoaded == true) {
