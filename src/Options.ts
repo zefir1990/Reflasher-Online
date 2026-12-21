@@ -1,4 +1,4 @@
 export class Options {
-    declare static roomSizeLimit: number;
+    declare static roomSizeLimit: number
 }
-Options.roomSizeLimit = 9;
+Options.roomSizeLimit = 9

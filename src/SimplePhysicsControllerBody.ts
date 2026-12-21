@@ -1,6 +1,6 @@
 export class SimplePhysicsControllerBody {
-    declare verticalForce: number;
+    declare verticalForce: number
     constructor() {
-        this.verticalForce = 0;
+        this.verticalForce = 0
     }
 }

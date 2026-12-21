@@ -1,48 +1,48 @@
-import { Utils } from "./Utils.js";
-import type { AnimationClip, Mesh, Object3D } from "three";
-import type { DecorControls } from "./DecorControls.js";
+import { Utils } from "./Utils.js"
+import type { AnimationClip, Mesh, Object3D } from "three"
+import type { DecorControls } from "./DecorControls.js"
 class Texture {
-    declare name: string;
+    declare name: string
     constructor(name: string) {
-        this.name = name;
+        this.name = name
     }
 }
 class Model {
-    declare name: string;
+    declare name: string
     constructor(name: string) {
-        this.name = name;
+        this.name = name
     }
 }
 export class SceneObject {
-    declare animations: AnimationClip[];
-    declare meshes: Mesh[];
-    declare uuid: string;
-    declare name: string;
-    declare type: string;
-    declare texture: Texture;
-    declare model: Model;
-    declare threeObject: Object3D;
-    declare isMovable: boolean;
-    declare controls?: DecorControls;
-    declare changeDate: number;
+    declare animations: AnimationClip[]
+    declare meshes: Mesh[]
+    declare uuid: string
+    declare name: string
+    declare type: string
+    declare texture: Texture
+    declare model: Model
+    declare threeObject: Object3D
+    declare isMovable: boolean
+    declare controls?: DecorControls
+    declare changeDate: number
     constructor(name: string, type: string, texture: string, model: string, threeObject: Object3D, isMovable: boolean, controls: DecorControls | null, changeDate: number) {
-        this.animations = [];
-        this.meshes = [];
-        this.uuid = Utils.generateUUID();
-        this.name = name;
-        this.type = type;
-        this.texture = new Texture(texture);
-        this.model = new Model(model);
-        this.threeObject = threeObject;
-        this.isMovable = isMovable;
+        this.animations = []
+        this.meshes = []
+        this.uuid = Utils.generateUUID()
+        this.name = name
+        this.type = type
+        this.texture = new Texture(texture)
+        this.model = new Model(model)
+        this.threeObject = threeObject
+        this.isMovable = isMovable
         if (controls != null) {
-            this.controls = controls;
+            this.controls = controls
         }
-        this.changeDate = changeDate;
+        this.changeDate = changeDate
     }
     serialize() {
-        var controlsName = "NONE";
-        var controlsStartCommand = "NONE";
+        var controlsName = "NONE"
+        var controlsStartCommand = "NONE"
         const output = {
             "name": this.name,
             "type": this.type,
@@ -64,7 +64,7 @@ export class SceneObject {
                 "startCommand": controlsStartCommand
             },
             "changeDate": this.changeDate
-        };
-        return output;
+        }
+        return output
     }
 }

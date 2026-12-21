@@ -105,6 +105,7 @@ Key modules in `src/` (compiled counterparts live in `build/`):
 ## Conventions
 
 - Use TypeScript ES modules and browser-native APIs.
+- Semicolons are optional in JavaScript and TypeScript.
 - Use PascalCase for project source filenames and matching compiled modules. Name test files after the class they test.
 - Do not add dependencies unless explicitly requested.
 - Do not add code comments. Use self-documenting names and small methods.

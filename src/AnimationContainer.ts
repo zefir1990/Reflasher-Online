@@ -1,11 +1,11 @@
-import type * as GameTypes from "./GameTypes.js";
-import type { AnimationMixer } from "three";
+import type * as GameTypes from "./GameTypes.js"
+import type { AnimationMixer } from "three"
 export class AnimationContainer {
-    declare sceneObject: GameTypes.SceneObject;
-    declare animationName: string;
-    declare animationMixer?: AnimationMixer;
+    declare sceneObject: GameTypes.SceneObject
+    declare animationName: string
+    declare animationMixer?: AnimationMixer
     constructor(sceneObject: GameTypes.SceneObject, animationName: string) {
-        this.sceneObject = sceneObject;
-        this.animationName = animationName;
+        this.sceneObject = sceneObject
+        this.animationName = animationName
     }
 }

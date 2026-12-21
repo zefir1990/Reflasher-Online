@@ -1,43 +1,43 @@
-import type * as GameTypes from "./GameTypes.js";
-import { DecorControls } from "./DecorControls.js";
-import { GameMapTileEntity as GameMapTileEntity } from "./GameMapTileEntity.js";
-import { GameVector2D } from "./GameVector2D.js";
-import { GameVector3 } from "./GameVector3.js";
-import { debugPrint } from "./Runtime.js";
-import { SceneObjectCommandIdle } from "./SceneObjectCommandIdle.js";
-import { Utils } from "./Utils.js";
+import type * as GameTypes from "./GameTypes.js"
+import { DecorControls } from "./DecorControls.js"
+import { GameMapTileEntity as GameMapTileEntity } from "./GameMapTileEntity.js"
+import { GameVector2D } from "./GameVector2D.js"
+import { GameVector3 } from "./GameVector3.js"
+import { debugPrint } from "./Runtime.js"
+import { SceneObjectCommandIdle } from "./SceneObjectCommandIdle.js"
+import { Utils } from "./Utils.js"
 export class MapAdapter {
-    declare addedTilesNames: Set<string>;
-    declare apples: Set<string>;
-    declare teleports: Set<string>;
-    declare sharks: Set<string>;
-    declare context: GameTypes.Context;
+    declare addedTilesNames: Set<string>
+    declare apples: Set<string>
+    declare teleports: Set<string>
+    declare sharks: Set<string>
+    declare context: GameTypes.Context
     constructor(context: GameTypes.Context) {
-        this.addedTilesNames = new Set();
-        this.apples = new Set();
-        this.teleports = new Set();
-        this.sharks = new Set();
-        this.context = context;
-        debugPrint(this.context);
+        this.addedTilesNames = new Set()
+        this.apples = new Set()
+        this.teleports = new Set()
+        this.sharks = new Set()
+        this.context = context
+        debugPrint(this.context)
     }
-    adaptRegion(args: { bounds: GameTypes.MapBounds; map: GameTypes.GameMap }) {
-        let newTiles = new Set();
-        const oldTiles = new Set(this.addedTilesNames);
-        const map = args.map;
-        const bounds = args.bounds;
+    adaptRegion(args: { bounds: GameTypes.MapBounds, map: GameTypes.GameMap }) {
+        let newTiles = new Set()
+        const oldTiles = new Set(this.addedTilesNames)
+        const map = args.map
+        const bounds = args.bounds
         for (let cursorY = bounds.minimumY; cursorY <= bounds.maximumY; cursorY++) {
             for (let cursorX = bounds.minimumX; cursorX <= bounds.maximumX; cursorX++) {
                 const tile = map.tileAt({
                     position: new GameVector2D(cursorX, cursorY)
-                });
+                })
                 if (tile) {
-                    const cubeName = `cube-${cursorX}-${cursorY}`;
-                    newTiles.add(cubeName);
+                    const cubeName = `cube-${cursorX}-${cursorY}`
+                    newTiles.add(cubeName)
                     if (this.addedTilesNames.has(cubeName)) {
-                        continue;
+                        continue
                     }
-                    this.addedTilesNames.add(cubeName);
-                    const cubeY = tile.isSolid ? 0 : -1;
+                    this.addedTilesNames.add(cubeName)
+                    const cubeY = tile.isSolid ? 0 : -1
                     this.context.sceneController.addModelAt({
                         name: cubeName,
                         modelName: tile.isSolid ? "space.demensdeum.arctica.floor" : "space.demensdeum.arctica.wall",
@@ -45,9 +45,9 @@ export class MapAdapter {
                         rotation: new GameVector3(0, 0, 0),
                         isMovable: true,
                         controls: new DecorControls("cube", new SceneObjectCommandIdle("idle", 0), this.context.sceneController, this.context.sceneController, this.context.sceneController),
-                    });
+                    })
                     if (tile.entity == GameMapTileEntity.Teleport) {
-                        const teleportName = `teleport-${cubeName}`;
+                        const teleportName = `teleport-${cubeName}`
                         this.context.sceneController.addModelAt({
                             name: teleportName,
                             modelName: "space.demensdeum.arctica.teleport",
@@ -55,11 +55,11 @@ export class MapAdapter {
                             rotation: new GameVector3(0, Utils.degreesToRadians(Utils.randomInt(360)), 0),
                             isMovable: true,
                             controls: new DecorControls("cube", new SceneObjectCommandIdle("idle", 0), this.context.sceneController, this.context.sceneController, this.context.sceneController),
-                        });
-                        this.teleports.add(teleportName);
+                        })
+                        this.teleports.add(teleportName)
                     }
                     else if (tile.entity == GameMapTileEntity.Apple) {
-                        const appleName = `apple-${cubeName}`;
+                        const appleName = `apple-${cubeName}`
                         this.context.sceneController.addModelAt({
                             name: appleName,
                             modelName: "space.demensdeum.arctica.apple",
@@ -67,15 +67,15 @@ export class MapAdapter {
                             rotation: new GameVector3(0, Utils.degreesToRadians(Utils.randomInt(360)), 0),
                             isMovable: true,
                             controls: new DecorControls("cube", new SceneObjectCommandIdle("idle", 0), this.context.sceneController, this.context.sceneController, this.context.sceneController),
-                        });
+                        })
                         this.context.sceneController.objectPlayAnimation({
                             name: appleName,
                             animationName: "rotation"
-                        });
-                        this.apples.add(appleName);
+                        })
+                        this.apples.add(appleName)
                     }
                     else if (tile.entity == GameMapTileEntity.Shark) {
-                        const sharkName = `shark-${cubeName}`;
+                        const sharkName = `shark-${cubeName}`
                         this.context.sceneController.addModelAt({
                             name: sharkName,
                             modelName: "space.demensdeum.arctica.enemy",
@@ -83,55 +83,55 @@ export class MapAdapter {
                             rotation: new GameVector3(0, Utils.degreesToRadians(Utils.randomInt(360)), 0),
                             isMovable: true,
                             controls: new DecorControls("cube", new SceneObjectCommandIdle("idle", 0), this.context.sceneController, this.context.sceneController, this.context.sceneController),
-                        });
+                        })
                         this.context.sceneController.objectPlayAnimation({
                             name: sharkName,
                             animationName: "swim"
-                        });
-                        this.sharks.add(sharkName);
+                        })
+                        this.sharks.add(sharkName)
                     }
                 }
             }
         }
-        const unusedTiles = new Set([...oldTiles].filter((name: string) => !newTiles.has(name)));
+        const unusedTiles = new Set([...oldTiles].filter((name: string) => !newTiles.has(name)))
         unusedTiles.forEach((name: string) => this.deleteTile({
             name
-        }));
+        }))
     }
     removeApple(args: { cursor: GameTypes.MapPosition }) {
-        const cursor = args.cursor;
-        const appleName = `apple-cube-${cursor.x}-${cursor.y}`;
+        const cursor = args.cursor
+        const appleName = `apple-cube-${cursor.x}-${cursor.y}`
         if (this.apples.has(appleName)) {
-            this.context.sceneController.removeSceneObjectWithName(appleName);
-            this.apples.delete(appleName);
+            this.context.sceneController.removeSceneObjectWithName(appleName)
+            this.apples.delete(appleName)
         }
     }
     removeShark(args: { cursor: GameTypes.MapPosition }) {
-        const cursor = args.cursor;
-        const sharkName = `shark-cube-${cursor.x}-${cursor.y}`;
+        const cursor = args.cursor
+        const sharkName = `shark-cube-${cursor.x}-${cursor.y}`
         if (this.sharks.has(sharkName)) {
-            this.context.sceneController.removeSceneObjectWithName(sharkName);
-            this.sharks.delete(sharkName);
+            this.context.sceneController.removeSceneObjectWithName(sharkName)
+            this.sharks.delete(sharkName)
         }
     }
     deleteTile(args: { name: string }) {
-        const name = args.name;
-        this.context.sceneController.removeSceneObjectWithName(args.name);
-        this.addedTilesNames.delete(args.name);
-        const appleName = `apple-${name}`;
+        const name = args.name
+        this.context.sceneController.removeSceneObjectWithName(args.name)
+        this.addedTilesNames.delete(args.name)
+        const appleName = `apple-${name}`
         if (this.apples.has(appleName)) {
-            this.context.sceneController.removeSceneObjectWithName(appleName);
-            this.apples.delete(appleName);
+            this.context.sceneController.removeSceneObjectWithName(appleName)
+            this.apples.delete(appleName)
         }
-        const teleportName = `teleport-${name}`;
+        const teleportName = `teleport-${name}`
         if (this.teleports.has(teleportName)) {
-            this.context.sceneController.removeSceneObjectWithName(teleportName);
-            this.teleports.delete(teleportName);
+            this.context.sceneController.removeSceneObjectWithName(teleportName)
+            this.teleports.delete(teleportName)
         }
-        const sharkName = `shark-${name}`;
+        const sharkName = `shark-${name}`
         if (this.sharks.has(sharkName)) {
-            this.context.sceneController.removeSceneObjectWithName(sharkName);
-            this.sharks.delete(sharkName);
+            this.context.sceneController.removeSceneObjectWithName(sharkName)
+            this.sharks.delete(sharkName)
         }
     }
 }

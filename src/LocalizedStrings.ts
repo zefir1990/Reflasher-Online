@@ -7,4 +7,4 @@ export const localizedStrings = {
         "PLAY_BUTTON": "ИГРАТЬ",
         "MENU_BUTTON": "МЕНЮ"
     }
-};
+}
