@@ -7,4 +7,7 @@ export class GameServer {
     run() {
         throw new Error("GameServer.run must be implemented");
     }
+    getMap(mapId) {
+        throw new Error("GameServer.getMap must be implemented");
+    }
 }

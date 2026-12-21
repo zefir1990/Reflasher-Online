@@ -2,9 +2,11 @@
 
 ## Project
 
-Arctica Game is a static 3D browser game built with vanilla JavaScript, native ES modules, and a trimmed Three.js distribution. There is no package manager, bundler, transpiler, or build step.
+Arctica Game is a static 3D browser game written in TypeScript and compiled to native JavaScript ES modules. It uses a trimmed Three.js distribution and no bundler.
 
 The entry point is `index.html`, which loads `build/main.js` through an import map.
+
+Edit TypeScript sources in `src/`. Run `npm ci` to install development dependencies and `npm run build` to compile into `build/`. Commit the generated browser modules alongside their sources.
 
 ## Running And Verification
 
@@ -25,7 +27,7 @@ Open <http://localhost:8080/>.
 Run the native Node.js unit tests from the repository root.
 
 ```bash
-node --test
+npm test
 ```
 
 Tests live in `tests/` and use `node:test` and `node:assert`. Keep tests independent and control randomness when testing procedural generation. Add or update tests when changing map behavior.
@@ -72,13 +74,13 @@ Key modules:
 
 ## Conventions
 
-- Use vanilla JavaScript ES modules and browser-native APIs.
+- Use TypeScript ES modules and browser-native APIs.
 - Do not add dependencies unless explicitly requested.
 - Do not add code comments. Use self-documenting names and small methods.
 - Prefer clean code, single responsibility, decomposition, DRY, and established design patterns.
 - Use full variable and method names.
 - Keep `README.md` accurate when changing architecture, controls, assets, or setup.
-- Keep changes consistent with the existing generated JavaScript style.
+- Keep changes consistent with the existing TypeScript style and rebuild generated JavaScript.
 - Do not edit vendored Three.js modules unless the task requires it.
 
 ## Assets

@@ -357,7 +357,7 @@ export class SceneController {
         this.render();
     }
     controlsStep(delta) {
-        Object.keys(this.objects).forEach(key => {
+        Object.keys(this.objects).forEach((key) => {
             const sceneObject = this.objects[key];
             const controls = sceneObject.controls;
             controls === null || controls === void 0 ? void 0 : controls.step(delta);
@@ -429,7 +429,7 @@ export class SceneController {
     render() {
         this.renderers.forEach((renderer) => {
             if (renderer == this.css3DRendererBottom || renderer == this.css3DRendererTop) {
-                Object.keys(this.cssObjects3D).map(k => {
+                Object.keys(this.cssObjects3D).map((k) => {
                     const object = this.cssObjects3D[k];
                     this.scene.remove(object);
                     if (renderer == this.css3DRendererBottom) {
@@ -524,7 +524,7 @@ export class SceneController {
     removeCssObjectWithName(name) {
         const object = this.cssObjects3D[name];
         this.scene.remove(object);
-        var cssObjectsForDeletion = [];
+        const cssObjectsForDeletion = [];
         object.traverse((child) => {
             if (child.isCSS3DObject) {
                 cssObjectsForDeletion.push(child);
@@ -681,14 +681,13 @@ export class SceneController {
         debugPrint(args.text);
         debugPrint(args.okCallback);
         debugPrint(args.cancelCallback);
-        // BROWSERS BUG: https://github.com/zefir1990/Masonry-AR/issues/64
         setTimeout(() => {
             inputField.focus();
         }, 500);
     }
     serializedSceneObjects() {
         const keys = Object.keys(this.objects);
-        const output = keys.map(key => ({ [key]: this.objects[key].serialize() }));
+        const output = keys.map((key) => ({ [key]: this.objects[key].serialize() }));
         const result = output.reduce((acc, obj) => (Object.assign(Object.assign({}, acc), obj)), {});
         return result;
     }
@@ -698,7 +697,7 @@ export class SceneController {
         return output;
     }
     removeAllSceneObjectsExceptCamera() {
-        Object.keys(this.objects).map(k => {
+        Object.keys(this.objects).map((k) => {
             if (k == Names.Camera) {
                 return;
             }
@@ -706,10 +705,10 @@ export class SceneController {
         });
         this.scene.background = null;
         this.currentSkyboxName = null;
-        Object.keys(this.objects).map(k => {
+        Object.keys(this.objects).map((k) => {
             delete this.commands[k];
         });
-        Object.keys(this.cssObjects3D).map(k => {
+        Object.keys(this.cssObjects3D).map((k) => {
             this.removeCssObjectWithName(k);
             delete this.commands[k];
         });

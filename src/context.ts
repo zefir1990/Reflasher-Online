@@ -1,0 +1,58 @@
+import { SceneController } from './sceneController.js';
+import { IdleState } from './idleState.js';
+import { GameData } from './gameData.js';
+import { Translator } from './translator.js';
+import { BackgroundMusic } from './backgroundMusic.js';
+import { SimplePhysicsController } from './simplePhysicsController.js';
+import { GameSettings } from './gameSettings.js';
+import { debugPrint } from './runtime.js';
+export class Context {
+    declare isRunning: boolean;
+    declare translator: Translator;
+    declare canvas: HTMLCanvasElement;
+    declare backgroundMusic: BackgroundMusic;
+    declare debugEnabled: boolean;
+    declare gameData: GameData;
+    declare state: IdleState;
+    declare sceneController: SceneController;
+    constructor(debugEnabled: boolean) {
+        this.isRunning = false;
+        this.translator = new Translator();
+        this.canvas = document.querySelector("canvas")!;
+        this.backgroundMusic = new BackgroundMusic("./music.mp3", 0.7);
+        this.debugEnabled = debugEnabled;
+        this.gameData = new GameData();
+        this.state = new IdleState("Idle State", this);
+        if (!this.canvas || this.canvas == undefined) {
+            this.raiseCriticalError("1Canvas in NULL!!!!");
+        }
+        const canvas = this.canvas;
+        const physicsController = new SimplePhysicsController();
+        const gameSettings = GameSettings.default();
+        this.sceneController = new SceneController(canvas, physicsController, false, gameSettings, false);
+        debugPrint("Game Context Initialized...");
+    }
+    start(state: any) {
+        this.state = state;
+        this.isRunning = true;
+        this.transitionTo(this.state);
+    }
+    raiseCriticalError(error: any) {
+        if (this.debugEnabled) {
+            console.error(error);
+        }
+        else {
+            alert(error);
+        }
+        this.isRunning = false;
+    }
+    transitionTo(state: any) {
+        debugPrint(`Transitioning to ${state.name}`);
+        this.state = state;
+        this.state.initialize();
+    }
+    step() {
+        this.state.step();
+        this.sceneController.step();
+    }
+}

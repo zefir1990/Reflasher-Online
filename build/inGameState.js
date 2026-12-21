@@ -14,7 +14,6 @@ import { GameVector2D } from "./gameVector2D.js";
 import { GameMapTileEntity } from "./gameMapTileEntity.js";
 import { Paths } from "./paths.js";
 import { GameCover } from "./gameCover.js";
-//import { float } from "./types.js"
 export class InGameState {
     constructor(name, canvas, context) {
         this.projectileRotation = GameVector3.zero();
@@ -35,7 +34,6 @@ export class InGameState {
         this.gameCover = new GameCover(InGameState.gameCoverVisibleMilliseconds);
     }
     initialize() {
-        // @ts-ignore
         document.__global_arctica_inGameState = this;
         this.gameCover.show();
         debugPrint("InGameState initialized");
@@ -189,7 +187,6 @@ export class InGameState {
         });
     }
     initializeLevel() {
-        //this.projectileDistance = 0
         if (this.projectile) {
             this.hideProjectile();
         }
@@ -264,11 +261,7 @@ export class InGameState {
             directionX: directionX,
             directionZ: directionZ
         });
-        const lightPosition = new GameVector3(
-            heroPosition.x + directionX * offset,
-            heroPosition.y + InGameState.lightHeight,
-            heroPosition.z + directionZ * offset
-        );
+        const lightPosition = new GameVector3(heroPosition.x + directionX * offset, heroPosition.y + InGameState.lightHeight, heroPosition.z + directionZ * offset);
         this.context.sceneController.moveLight({ position: lightPosition });
     }
     lightOffset(args) {
@@ -405,12 +398,6 @@ export class InGameState {
             }
             else if (inputEvent.name == GameInputMouseEventNames.MouseUp) {
                 this.isMoveAnimationPlaying = false;
-                // this.context.sceneController.objectStopAnimation(
-                //     {
-                //         name: Names.Hero,
-                //         animationName: "walk"
-                //     }
-                // )
             }
         }
     }
@@ -443,12 +430,6 @@ export class InGameState {
         const movedZ = targetPosition.z - heroPosition.z;
         if (movedX != 0 || movedZ != 0) {
             if (this.isMoveAnimationPlaying == false) {
-                // this.context.sceneController.objectPlayAnimation(
-                //     {
-                //         name: Names.Hero,
-                //         animationName: "walk"
-                //     }
-                // )
             }
             this.context.sceneController.moveObject({
                 name: Names.Hero,

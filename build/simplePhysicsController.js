@@ -19,7 +19,7 @@ export class SimplePhysicsController {
         this.sceneObjectToPhysicsBody[sceneObject.name] = physicsBody;
     }
     removeSceneObject(sceneObject) {
-        const index = this.sceneObjects.findIndex(a => a == sceneObject);
+        const index = this.sceneObjects.findIndex((a) => a == sceneObject);
         if (index == -1) {
             raiseCriticalError("Can't find object to remove in sceneObjects!!!");
             return;

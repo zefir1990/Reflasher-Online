@@ -5,4 +5,3 @@ export var Names;
     Names["Skybox"] = "Skybox";
     Names["Bottom"] = "Bottom";
 })(Names || (Names = {}));
-;

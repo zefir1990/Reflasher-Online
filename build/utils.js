@@ -1,12 +1,14 @@
 export class Utils {
     static showHtmlElement(args) {
-        if (document.getElementsByClassName(args.name)[0].style.display != "block") {
-            document.getElementsByClassName(args.name)[0].style.display = "block";
+        const element = document.getElementsByClassName(args.name)[0];
+        if (element.style.display != "block") {
+            element.style.display = "block";
         }
     }
     static hideHtmlElement(args) {
-        if (document.getElementsByClassName(args.name)[0].style.display != "none") {
-            document.getElementsByClassName(args.name)[0].style.display = "none";
+        const element = document.getElementsByClassName(args.name)[0];
+        if (element.style.display != "none") {
+            element.style.display = "none";
         }
     }
     static getCanvas() {
@@ -14,8 +16,9 @@ export class Utils {
         return (_a = document.querySelector("canvas")) !== null && _a !== void 0 ? _a : null;
     }
     static showHtmlFlexElement(args) {
-        if (document.getElementsByClassName(args.name)[0].style.display != "flex") {
-            document.getElementsByClassName(args.name)[0].style.display = "flex";
+        const element = document.getElementsByClassName(args.name)[0];
+        if (element.style.display != "flex") {
+            element.style.display = "flex";
         }
     }
     static generateUUID() {

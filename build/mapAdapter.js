@@ -87,8 +87,8 @@ export class MapAdapter {
                 }
             }
         }
-        const unusedTiles = new Set([...oldTiles].filter(x => !newTiles.has(x)));
-        unusedTiles.forEach(x => this.deleteTile({
+        const unusedTiles = new Set([...oldTiles].filter((x) => !newTiles.has(x)));
+        unusedTiles.forEach((x) => this.deleteTile({
             name: x
         }));
     }

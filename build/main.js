@@ -1,6 +1,4 @@
-// import { CompanyLogoState } from "./companyLogoState.js"
 import { Context } from "./context.js";
-//import { InGameState } from "./inGameState.js"
 import { raiseCriticalError } from "./runtime.js";
 import { CompanyLogoState } from "./companyLogoState.js";
 function main(options = {}) {
@@ -8,12 +6,6 @@ function main(options = {}) {
     const context = new Context(debugEnabled);
     const canvas = context.canvas;
     if (canvas) {
-        // const startState = new InGameState(
-        //   "InGameState",
-        //   canvas,
-        //   context
-        // )
-        // context.start(startState);
         const startState = new CompanyLogoState("CompanyLogo", context);
         context.start(startState);
         let lastFrameTime = 0;

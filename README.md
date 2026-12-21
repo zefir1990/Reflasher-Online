@@ -2,7 +2,7 @@
 
 **Polar Bear's Subaquatic Odyssey** — a 3D browser game about a polar bear exploring procedurally generated underwater mazes.
 
-Collect apples, use them as projectiles against sharks, and find the teleporter to descend through 100 levels. The game is built with plain JavaScript ES modules and Three.js. There is no build step: the browser loads the modules directly through an import map.
+Collect apples, use them as projectiles against sharks, and find the teleporter to descend through 100 levels. The game is written in TypeScript and uses Three.js. The browser loads the compiled JavaScript modules through an import map.
 
 [![GameCover](GameCover.jpg)](https://zefir1990.github.io/Arctica-Game/)
 
@@ -31,10 +31,21 @@ The joystick direction sets the bear's target heading. The bear turns toward it 
 ## Tech stack
 
 - [Three.js](https://threejs.org/) `r162dev` — WebGL rendering, GLTF and HDR loading, CSS3D overlays, orbit debug camera.
-- Vanilla JavaScript with native ES modules and an import map.
+- TypeScript compiled to native JavaScript ES modules.
 - Draco decoder for compressed GLTF assets.
 
-No package manager, bundler, or transpiler is required.
+The browser requires no bundler. TypeScript and the Three.js declarations are development dependencies.
+
+## Building
+
+Install development dependencies and compile the source from the project root.
+
+```bash
+npm ci
+npm run build
+```
+
+Edit files in `src/`. The compiler writes browser modules to `build/`, alongside the vendored Three.js distribution. The compiled modules are included in the repository for static hosting.
 
 ## Running locally
 
@@ -66,13 +77,13 @@ A WebGL-capable browser is required.
 
 ## Unit tests
 
-Run the map unit tests from the project root with a current Node.js release.
+Run the build and unit tests from the project root with a current Node.js release.
 
 ```bash
-node --test
+npm test
 ```
 
-The tests use Node's built-in test runner and require no dependencies.
+The tests use Node's built-in test runner. To test an existing build, run `node --test`.
 
 ## Project structure
 
@@ -84,6 +95,9 @@ Arctica-Game/
 ├── CompanyLogo.jpg             Company splash logo
 ├── music.mp3                   Looping background music
 ├── run_caddy.py                Local Caddy launcher
+├── src/                        TypeScript game source
+├── tests/                      Node.js unit tests
+├── tsconfig.json               TypeScript compiler settings
 ├── assets/                     Models, textures, skyboxes, credits
 │   ├── *.model.glb             Game models
 │   ├── *.texture.jpg           Texture atlases and UI images

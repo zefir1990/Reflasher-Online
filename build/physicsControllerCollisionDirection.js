@@ -6,4 +6,3 @@ export var PhysicsControllerCollisionDirection;
     PhysicsControllerCollisionDirection[PhysicsControllerCollisionDirection["Left"] = 3] = "Left";
     PhysicsControllerCollisionDirection[PhysicsControllerCollisionDirection["Right"] = 4] = "Right";
 })(PhysicsControllerCollisionDirection || (PhysicsControllerCollisionDirection = {}));
-;

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { GameVector3 } from "./gameVector3.js";
 export class GameCssObject3D extends THREE.Object3D {
     constructor() {
-        super(...arguments);
+        super();
         this.isTop = true;
         this.stickToCamera = true;
         this.originalRotation = GameVector3.zero();
