@@ -107,6 +107,7 @@ Arctica-Game/
     ├── Main.js                 Game bootstrap
     ├── GameLoop.js             Animation frame scheduling and timing
     ├── GameServer.js           Abstract game server base class
+    ├── SinglePlayerServer.js   On-demand map generation and caching
     ├── Context.js              Application context and state machine
     ├── SceneController.js      Three.js scene, renderers, models, CSS3D
     ├── MapController.js        Tile queries and updates
