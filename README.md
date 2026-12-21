@@ -42,7 +42,13 @@ The game must be served over HTTP(S). Opening `index.html` directly with `file:/
 
 `index.html` upgrades `http://` pages to `https://` in production, but `localhost` and `127.0.0.1` are exempt, so a local static server works directly.
 
-Start any static server from the project root:
+With Caddy and Python installed, start the local server from the project root.
+
+```bash
+python run_caddy.py
+```
+
+You can also use Python's built-in server:
 
 ```bash
 python -m http.server 8080
@@ -67,6 +73,7 @@ Arctica-Game/
 ├── GameCover.jpg               Fullscreen loading curtain cover
 ├── CompanyLogo.jpg             Company splash logo
 ├── music.mp3                   Looping background music
+├── run_caddy.py                Local Caddy launcher
 ├── assets/                     Models, textures, skyboxes, credits
 │   ├── *.model.glb             Game models
 │   ├── *.texture.jpg           Texture atlases and UI images
