@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/check-types.mjs && tsc -p tsconfig.json",
+    "build": "node scripts/CheckTypes.mjs && tsc -p tsconfig.json",
     "test": "npm run build && node --test"
   },
   "devDependencies": {

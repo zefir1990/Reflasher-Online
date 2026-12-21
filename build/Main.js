@@ -1,0 +1,30 @@
+import { Context } from "./Context.js";
+import { raiseCriticalError } from "./Runtime.js";
+import { CompanyLogoState } from "./CompanyLogoState.js";
+function main(options = {}) {
+    const debugEnabled = options["debugEnabled"] === "true";
+    const context = new Context(debugEnabled);
+    const canvas = context.canvas;
+    if (canvas) {
+        const startState = new CompanyLogoState("CompanyLogo", context);
+        context.start(startState);
+        let lastFrameTime = 0;
+        const fpsInterval = 1000 / 60;
+        function step(timestamp) {
+            if (!context.isRunning) {
+                return;
+            }
+            const elapsed = timestamp - lastFrameTime;
+            if (elapsed > fpsInterval) {
+                lastFrameTime = timestamp - (elapsed % fpsInterval);
+                context.step();
+            }
+            requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+    }
+    else {
+        raiseCriticalError("Can't start game Canvas is null!!!");
+    }
+}
+main();

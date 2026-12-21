@@ -56,7 +56,7 @@ The game must be served over HTTP(S). Opening `index.html` directly with `file:/
 With Caddy and Python installed, start the local server from the project root.
 
 ```bash
-python run_caddy.py
+python RunCaddy.py
 ```
 
 You can also use Python's built-in server:
@@ -90,11 +90,11 @@ The tests use Node's built-in test runner. To test an existing build, run `node 
 ```text
 Arctica-Game/
 ├── index.html                  Entry point, import map, DOM overlays
-├── style.css                   Page, HUD, splash, and GUI styles
+├── Style.css                   Page, HUD, splash, and GUI styles
 ├── GameCover.jpg               Fullscreen loading curtain cover
 ├── CompanyLogo.jpg             Company splash logo
 ├── music.mp3                   Looping background music
-├── run_caddy.py                Local Caddy launcher
+├── RunCaddy.py                Local Caddy launcher
 ├── src/                        TypeScript game source
 ├── tests/                      Node.js unit tests
 ├── tsconfig.json               TypeScript compiler settings
@@ -104,14 +104,14 @@ Arctica-Game/
 │   ├── *.skybox.*              Cube-map faces and HDR environments
 │   └── CREDITS.md              Asset attribution
 └── build/
-    ├── main.js                 Bootstrap and animation loop
-    ├── gameServer.js           Abstract game server base class
-    ├── context.js              Application context and state machine
-    ├── sceneController.js      Three.js scene, renderers, models, CSS3D
-    ├── mapController.js        Tile queries and updates
-    ├── mapGenerator.js         Procedural tile and teleport generation
-    ├── mapAdapter.js           Grid-to-3D scene synchronization
-    ├── inGameState.js          Gameplay state
+    ├── Main.js                 Bootstrap and animation loop
+    ├── GameServer.js           Abstract game server base class
+    ├── Context.js              Application context and state machine
+    ├── SceneController.js      Three.js scene, renderers, models, CSS3D
+    ├── MapController.js        Tile queries and updates
+    ├── MapGenerator.js         Procedural tile and teleport generation
+    ├── MapAdapter.js           Grid-to-3D scene synchronization
+    ├── InGameState.js          Gameplay state
     ├── ...                     States, commands, physics, utilities
     └── three/                  Trimmed Three.js distribution
         ├── three.module.js
@@ -136,13 +136,13 @@ CompanyLogoState
 - `MapAdapter` mirrors the logical grid into 3D scene objects and removes tiles outside the visible region.
 - `SimplePhysicsController` performs raycast-based collision checks for movable objects.
 - `DecorControls` and the `SceneObjectCommand*` classes provide small command-based animations.
-- `Translator` reads strings from `localizedStrings.js` and selects the locale from the browser's preferred languages.
+- `Translator` reads strings from `LocalizedStrings.js` and selects the locale from the browser's preferred languages.
 
-The visible map area is derived from the camera frustum's intersection with the ground plane, so generated and rendered tiles follow the camera position and viewport. The main loop is capped at roughly 60 FPS in `build/main.js`.
+The visible map area is derived from the camera frustum's intersection with the ground plane, so generated and rendered tiles follow the camera position and viewport. The main loop is capped at roughly 60 FPS in `build/Main.js`.
 
 ## Assets and naming
 
-Assets are resolved by name through `build/paths.js`:
+Assets are resolved by name through `build/Paths.js`:
 
 | Kind | Convention |
 | --- | --- |
@@ -164,11 +164,11 @@ The Draco decoder lives at `build/three/examples/jsm/libs/draco/`. Keep those fi
 ## Development notes
 
 - `build/three/` is intentionally trimmed to the addons the game imports. When adding a Three.js addon, copy it from the same Three.js version (`r162dev`) and keep its relative imports intact.
-- `build/runtime.js` defines a no-op `debugPrint`. Uncomment its `console.log` to enable logging.
-- The debug flag is read in `build/main.js` as `options.debugEnabled === "true"`. Pass options to `main(...)` if you need `Context` to print errors instead of showing alerts.
+- `build/Runtime.js` defines a no-op `debugPrint`. Uncomment its `console.log` to enable logging.
+- The debug flag is read in `build/Main.js` as `options.debugEnabled === "true"`. Pass options to `main(...)` if you need `Context` to print errors instead of showing alerts.
 - `InGameState` exposes itself as `document.__global_arctica_inGameState`; `fireProjectile()` and level state can be inspected from the browser console.
-- Localization keys are defined in `build/localizedStrings.js`.
-- Gameplay tuning values live in `build/inGameState.js` (`lastLevel`, `applesCount`, `snowballSharkRemoveProbability`) and `build/options.js` (`roomSizeLimit`).
+- Localization keys are defined in `build/LocalizedStrings.js`.
+- Gameplay tuning values live in `build/InGameState.js` (`lastLevel`, `applesCount`, `snowballSharkRemoveProbability`) and `build/Options.js` (`roomSizeLimit`).
 
 ## Known issues
 
