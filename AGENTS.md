@@ -22,7 +22,15 @@ npx http-server . -p 8080
 
 Open <http://localhost:8080/>.
 
-There is no automated test suite. After changes, verify the game in a browser and inspect the console. The known favicon 404 is pre-existing.
+Run the native Node.js unit tests from the repository root.
+
+```bash
+node --test
+```
+
+Tests live in `tests/` and use `node:test` and `node:assert`. Keep tests independent and control randomness when testing procedural generation. Add or update tests when changing map behavior.
+
+After changes affecting the browser game, verify the game in a browser and inspect the console. The known favicon 404 is pre-existing.
 
 Useful checks:
 
@@ -54,7 +62,8 @@ Key modules:
 - `build/backgroundMusic.js` loops `music.mp3` and resumes playback on the first pointer or key press if autoplay is blocked.
 - `build/sceneController.js` wraps Three.js renderers, models, lighting, shadows, CSS3D overlays, and camera-based visible tile bounds.
 - `build/gameCover.js` shows the `GameCover.jpg` curtain for 5 seconds.
-- `build/mapController.js` owns the logical tile grid and procedural generation.
+- `build/mapController.js` owns the logical tile grid and handles tile queries and updates.
+- `build/mapGenerator.js` generates procedural regions, rooms, entities, and teleport paths.
 - `build/mapAdapter.js` mirrors visible map tiles and entities into the 3D scene.
 - `build/inputController.js` handles mouse and touch input.
 - `build/virtualJoystick.js` renders the virtual joystick.

@@ -64,6 +64,16 @@ Then open <http://localhost:8080/>.
 
 A WebGL-capable browser is required.
 
+## Unit tests
+
+Run the map unit tests from the project root with a current Node.js release.
+
+```bash
+node --test
+```
+
+The tests use Node's built-in test runner and require no dependencies.
+
 ## Project structure
 
 ```text
@@ -84,7 +94,8 @@ Arctica-Game/
     ├── gameServer.js           Abstract game server base class
     ├── context.js              Application context and state machine
     ├── sceneController.js      Three.js scene, renderers, models, CSS3D
-    ├── mapController.js        Grid/level generation logic
+    ├── mapController.js        Tile queries and updates
+    ├── mapGenerator.js         Procedural tile and teleport generation
     ├── mapAdapter.js           Grid-to-3D scene synchronization
     ├── inGameState.js          Gameplay state
     ├── ...                     States, commands, physics, utilities
@@ -106,7 +117,8 @@ CompanyLogoState
 - `Context` owns the canvas, renderer, scene controller, background music, translator, and current state.
 - `SceneController` wraps Three.js: renderers, camera, lights, models, animations, picking, and CSS3D objects.
 - `GameCover` shows the `GameCover.jpg` curtain for 5 seconds while `InGameState` loads the level behind it.
-- `MapController` stores the logical tile grid and generates regions, rooms, sharks, and teleport paths.
+- `MapController` owns the logical tile grid and handles tile queries and updates.
+- `MapGenerator` generates regions, rooms, entities, and teleport paths in the grid.
 - `MapAdapter` mirrors the logical grid into 3D scene objects and removes tiles outside the visible region.
 - `SimplePhysicsController` performs raycast-based collision checks for movable objects.
 - `DecorControls` and the `SceneObjectCommand*` classes provide small command-based animations.

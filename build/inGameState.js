@@ -8,6 +8,7 @@ import { InputController } from "./inputController.js";
 import { GameInputMouseEvent } from "./gameInputMouseEvent.js";
 import { GameInputMouseEventNames } from "./gameInputMouseEventNames.js";
 import { MapController } from "./mapController.js";
+import { MapGenerator } from "./mapGenerator.js";
 import { MapAdapter } from "./mapAdapter.js";
 import { GameVector2D } from "./gameVector2D.js";
 import { GameMapTileEntity } from "./gameMapTileEntity.js";
@@ -195,6 +196,7 @@ export class InGameState {
         this.context.sceneController.removeAllSceneObjectsExceptCamera();
         this.mapController = new MapController();
         this.mapAdapter = new MapAdapter(this.context);
+        this.mapGenerator = new MapGenerator(this.mapController.map);
         this.context.sceneController.switchSkyboxIfNeeded({
             name: "space.demensdeum.arctic.black",
             environmentOnly: false
@@ -216,12 +218,12 @@ export class InGameState {
         const heroPositionY = Math.floor(heroPosition.z);
         const centerCursor = new GameVector2D(heroPositionX, heroPositionY);
         const bounds = this.context.sceneController.visibleTileBounds();
-        this.mapController.generateRegion({
+        this.mapGenerator.generateRegion({
             bounds,
             onlyFloor: true,
             overwrite: false
         });
-        this.mapController.putTeleportRandomly({
+        this.mapGenerator.putTeleportRandomly({
             startCursor: centerCursor
         });
         this.previousVisionBounds = bounds;
@@ -365,7 +367,7 @@ export class InGameState {
             return;
         }
         this.previousVisionBounds = bounds;
-        this.mapController.generateRegion({
+        this.mapGenerator.generateRegion({
             bounds,
             onlyFloor: false,
             overwrite: false,
