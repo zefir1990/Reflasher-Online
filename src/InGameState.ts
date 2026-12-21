@@ -43,6 +43,7 @@ export class InGameState {
     private declare gameServer: GameServer
     private declare currentPlayerGameObjectName: string
     private gameObject: GameObject[] = []
+    private readonly gameObjectsLabels: Record<string, string> = Object.create(null)
     declare static initialApplesCount: number
     declare static appleStartHeight: number
     declare static snowballRadius: number
@@ -353,6 +354,7 @@ export class InGameState {
         this.updateVisibleRegion()
         this.updateHud()
         this.inputController.step()
+        this.updateGameObjectsLabels()
         const heroPosition = this.context.sceneController.sceneObjectPosition(Names.Hero)
         const heroPositionX = Math.floor(heroPosition.x)
         const heroPositionY = Math.floor(heroPosition.z)
@@ -366,6 +368,30 @@ export class InGameState {
                 return
             }
             this.takeAppleIfNeeded()
+        }
+    }
+    private updateGameObjectsLabels(): void {
+        const sceneController = this.context.sceneController
+        const currentNames = new Set(this.gameObject.map(gameObject => gameObject.name))
+        for (const [name, labelName] of Object.entries(this.gameObjectsLabels)) {
+            if (!currentNames.has(name)) {
+                sceneController.removeTextBillboard(labelName)
+                delete this.gameObjectsLabels[name]
+            }
+        }
+        for (const gameObject of this.gameObject) {
+            const labelName = this.gameObjectsLabels[gameObject.name] ?? `gameObjectLabel:${gameObject.name}`
+            this.gameObjectsLabels[gameObject.name] = labelName
+            if (!sceneController.hasSceneObjectWithName(labelName)) {
+                sceneController.addTextBillboard(labelName, gameObject.name)
+            }
+            const position = gameObject.name === this.currentPlayerGameObjectName
+                ? sceneController.sceneObjectTopPosition(Names.Hero)
+                : gameObject.position.clone()
+            if (gameObject.name !== this.currentPlayerGameObjectName) {
+                position.y += 1.2
+            }
+            sceneController.updateSceneObjectBillboard(labelName, position)
         }
     }
     takeAppleIfNeeded() {

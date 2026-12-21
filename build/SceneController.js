@@ -21,6 +21,7 @@ import { GameVector3D } from "./GameVector3D.js";
 import { GameCssObject3D } from "./GameCssObject3D.js";
 export class SceneController {
     constructor(canvas, physicsController, physicsEnabled, gameSettings, flyMode = false) {
+        this.sceneObjectHeights = new WeakMap();
         this.userObjectName = "";
         this.stepCounter = 0;
         this.texturesToLoad = [];
@@ -362,6 +363,55 @@ export class SceneController {
             controls === null || controls === void 0 ? void 0 : controls.step(delta);
         });
     }
+    hasSceneObjectWithName(name) {
+        return name in this.objects;
+    }
+    addTextBillboard(name, text) {
+        const canvas = document.createElement("canvas");
+        const context = canvas.getContext("2d");
+        if (!context) {
+            return;
+        }
+        const font = "bold 40px sans-serif";
+        context.font = font;
+        canvas.width = Math.ceil(context.measureText(text).width) + 16;
+        canvas.height = 60;
+        context.font = font;
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.strokeStyle = "black";
+        context.lineWidth = 5;
+        context.strokeText(text, canvas.width / 2, canvas.height / 2);
+        context.fillStyle = "white";
+        context.fillText(text, canvas.width / 2, canvas.height / 2);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        const material = new THREE.MeshBasicMaterial({
+            map: texture, transparent: true, depthTest: false, depthWrite: false, toneMapped: false, fog: false, side: THREE.DoubleSide
+        });
+        const scale = Math.min(1 / 300, 2 / canvas.width);
+        const geometry = new THREE.PlaneGeometry(canvas.width * scale, canvas.height * scale);
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.renderOrder = 1000;
+        this.addSceneObject(new SceneObject(name, "TextBillboard", "", "", mesh, false, null, Date.now()));
+    }
+    removeTextBillboard(name) {
+        const object = this.objects[name];
+        if (!object || object.type !== "TextBillboard") {
+            return;
+        }
+        this.removeSceneObjectWithName(name);
+    }
+    updateSceneObjectBillboard(name, position) {
+        const object = this.objects[name]?.threeObject;
+        if (!object) {
+            return;
+        }
+        object.position.set(position.x, position.y, position.z);
+        this.camera.getWorldQuaternion(object.quaternion);
+        const cameraUp = new THREE.Vector3(0, 1, 0).applyQuaternion(object.quaternion);
+        object.position.addScaledVector(cameraUp, 0.15);
+    }
     addCssPlaneObject(args) {
         const cssObject = new CSS3DObject(args.div);
         cssObject.position.x = args.position.x;
@@ -463,8 +513,10 @@ export class SceneController {
         this.objectsUUIDs[sceneObject.uuid] = sceneObject;
         this.objects[sceneObject.name] = sceneObject;
         this.scene.add(sceneObject.threeObject);
-        this.physicsController.addSceneObject(sceneObject);
-        this.objectsPickerController.addSceneObject(sceneObject);
+        if (sceneObject.type !== "TextBillboard") {
+            this.physicsController.addSceneObject(sceneObject);
+            this.objectsPickerController.addSceneObject(sceneObject);
+        }
     }
     alert(args) {
         const alertName = `alertWindow-${Utils.generateUUID()}`;
@@ -720,8 +772,20 @@ export class SceneController {
             debugger;
             return;
         }
-        this.physicsController.removeSceneObject(sceneObject);
-        this.objectsPickerController.removeSceneObject(sceneObject);
+        if (sceneObject.type === "TextBillboard") {
+            const mesh = sceneObject.threeObject;
+            if (mesh instanceof THREE.Mesh) {
+                mesh.geometry.dispose();
+                if (mesh.material instanceof THREE.MeshBasicMaterial) {
+                    mesh.material.map?.dispose();
+                    mesh.material.dispose();
+                }
+            }
+        }
+        else {
+            this.physicsController.removeSceneObject(sceneObject);
+            this.objectsPickerController.removeSceneObject(sceneObject);
+        }
         this.scene.remove(sceneObject.threeObject);
         this.removeAnimationContainersForSceneObject(sceneObject);
         delete this.objects[name];
@@ -974,6 +1038,18 @@ export class SceneController {
         const outputObject = this.sceneObject(name);
         const outputPosition = outputObject.threeObject.position.clone();
         return outputPosition;
+    }
+    sceneObjectTopPosition(name) {
+        const object = this.sceneObject(name).threeObject;
+        let height = this.sceneObjectHeights.get(object);
+        if (height === undefined) {
+            const bounds = new THREE.Box3().setFromObject(object);
+            height = bounds.isEmpty() ? 1.2 : bounds.max.y - object.position.y;
+            this.sceneObjectHeights.set(object, height);
+        }
+        const position = object.position.clone();
+        position.y += height;
+        return position;
     }
     objectCollidesWithObject(alisaName, bobName) {
         const alisa = this.sceneObject(alisaName);

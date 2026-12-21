@@ -110,6 +110,7 @@ Key modules in `src/` (compiled counterparts live in `build/`):
 - `MapController.ts` owns the logical tile grid and handles tile queries and updates.
 - `MapGenerator.ts` generates procedural regions, rooms, entities, and teleport paths.
 - `MapAdapter.ts` mirrors visible map tiles and entities into the 3D scene.
+- `InGameState.ts` updates world-space game object labels from server positions. `SceneController.ts` creates textured scene objects and aligns them with the camera.
 - `InputController.ts` handles mouse and touch input.
 - `VirtualJoystick.ts` renders the virtual joystick.
 - `InGameState.ts` registers a randomly named player during initialization, stores the name in `currentPlayerGameObjectName`, and loads `StartMap` from the server.
