@@ -16,7 +16,9 @@ export class SinglePlayerGameServer extends GameServer {
         super(translation);
         this.initialBounds = initialBounds;
         this.cachedMaps = new Map();
-        this.gameObjects = [];
+        this.gameObjects = [
+            new GameObject("test-game-object", new GameVector3D(1, 0, -0.5))
+        ];
         this.registeredPlayerName = "";
     }
     connect() {

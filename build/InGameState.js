@@ -15,6 +15,7 @@ import { GameMapTileEntity } from "./GameMapTileEntity.js";
 import { Paths } from "./Paths.js";
 import { GameCover } from "./GameCover.js";
 import { GameServerRequestResponseType } from "./GameServerRequestResponse.js";
+import { GameObjectsSceneSynchronizer } from "./GameObjectsSceneSynchronizer.js";
 export class InGameState {
     constructor(name, canvas, context) {
         this.isLoading = false;
@@ -33,6 +34,7 @@ export class InGameState {
         this.currentPlayerGameObjectName = "";
         this.name = name;
         this.context = context;
+        this.gameObjectsScene = new GameObjectsSceneSynchronizer(context.sceneController);
         this.canvas = canvas;
         this.inputController = new InputController(this.canvas, this);
         this.mapAdapter = new MapAdapter(context);
@@ -221,6 +223,7 @@ export class InGameState {
             this.hideProjectile();
         }
         this.context.sceneController.removeAllSceneObjectsExceptCamera();
+        this.gameObjectsScene.reset();
         this.mapController = new MapController(map);
         this.mapAdapter = new MapAdapter(this.context);
         this.mapGenerator = new MapGenerator(this.mapController.map);
@@ -232,7 +235,7 @@ export class InGameState {
         this.gameServer.applyHeroPosition(startHeroPosition);
         this.context.sceneController.addModelAt({
             name: Names.Hero,
-            modelName: "space.demensdeum.arctica.hero",
+            modelName: GameObjectsSceneSynchronizer.bearModelName,
             position: startHeroPosition,
             rotation: new GameVector3D(0, 0, 0),
             isMovable: true,
@@ -329,6 +332,7 @@ export class InGameState {
             return;
         }
         this.gameObject = this.context.gameServer.getGameObjects();
+        this.gameObjectsScene.synchronize(this.gameObject, this.currentPlayerGameObjectName);
         this.updateGameCover();
         this.moveProjectile();
         this.moveLight();

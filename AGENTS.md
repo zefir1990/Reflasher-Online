@@ -61,6 +61,7 @@ Tests live in `tests/` and use `node:test` and `node:assert`. Keep tests indepen
 | `tests/GameObject.test.mjs` | Object name and three-dimensional position |
 | `tests/SinglePlayerGameServer.test.mjs` | Map generation, caching, game object retrieval, and user registration |
 | `tests/WebsocketsGameServer.test.mjs` | WebSocket requests, map decoding, position updates, and disconnection |
+| `tests/GameObjectsSceneSynchronizer.test.mjs` | Scene models added, moved, and removed from server snapshots |
 | `tests/GameLoop.test.mjs` | Frame timing and stopping when the context stops |
 | `tests/MapController.test.mjs` | Tile queries, footprint collision checks, and entity removal |
 | `tests/MapGenerator.test.mjs` | Region bounds, existing tiles, random entities, rooms, and teleport paths |
@@ -113,6 +114,7 @@ Key modules in `src/` (compiled counterparts live in `build/`):
 - `MapGenerator.ts` generates procedural regions, rooms, entities, and teleport paths.
 - `MapAdapter.ts` mirrors visible map tiles and entities into the 3D scene.
 - `InGameState.ts` updates world-space game object labels from server positions. `SceneController.ts` creates textured scene objects and aligns them with the camera.
+- `GameObjectsSceneSynchronizer.ts` mirrors non-player game objects into the scene as bear models.
 - `InputController.ts` handles mouse and touch input.
 - `VirtualJoystick.ts` renders the virtual joystick.
 - `InGameState.ts` registers a randomly named player during initialization, stores the name in `currentPlayerGameObjectName`, and loads `StartMap` from the server.

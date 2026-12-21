@@ -12,7 +12,9 @@ import type { Translation } from "./Translation.js"
 
 export class SinglePlayerGameServer extends GameServer {
     private readonly cachedMaps = new Map<string, GameMap>()
-    private readonly gameObjects: GameObject[] = []
+    private readonly gameObjects: GameObject[] = [
+        new GameObject("test-game-object", new GameVector3D(1, 0, -0.5))
+    ]
     private registeredPlayerName = ""
 
     constructor(translation: Translation, private readonly initialBounds: MapBounds = {

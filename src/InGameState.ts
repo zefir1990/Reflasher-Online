@@ -22,6 +22,7 @@ import type { GameMap } from "./GameMap.js"
 import type { GameObject } from "./GameObject.js"
 import type { StateName } from "./StateName.js"
 import { GameServerRequestResponseType } from "./GameServerRequestResponse.js"
+import { GameObjectsSceneSynchronizer } from "./GameObjectsSceneSynchronizer.js"
 export class InGameState {
     private declare projectileRotation: THREE.Euler | GameTypes.GameVector3D
     private declare projectileDistance: number
@@ -47,6 +48,7 @@ export class InGameState {
     private isLoading = false
     private gameObject: GameObject[] = []
     private readonly gameObjectsLabels: Record<string, string> = Object.create(null)
+    private readonly gameObjectsScene: GameObjectsSceneSynchronizer
     declare static initialApplesCount: number
     declare static appleStartHeight: number
     declare static snowballRadius: number
@@ -76,6 +78,7 @@ export class InGameState {
         this.currentPlayerGameObjectName = ""
         this.name = name
         this.context = context
+        this.gameObjectsScene = new GameObjectsSceneSynchronizer(context.sceneController)
         this.canvas = canvas
         this.inputController = new InputController(this.canvas, this)
         this.mapAdapter = new MapAdapter(context)
@@ -262,6 +265,7 @@ export class InGameState {
             this.hideProjectile()
         }
         this.context.sceneController.removeAllSceneObjectsExceptCamera()
+        this.gameObjectsScene.reset()
         this.mapController = new MapController(map)
         this.mapAdapter = new MapAdapter(this.context)
         this.mapGenerator = new MapGenerator(this.mapController.map)
@@ -273,7 +277,7 @@ export class InGameState {
         this.gameServer.applyHeroPosition(startHeroPosition)
         this.context.sceneController.addModelAt({
             name: Names.Hero,
-            modelName: "space.demensdeum.arctica.hero",
+            modelName: GameObjectsSceneSynchronizer.bearModelName,
             position: startHeroPosition,
             rotation: new GameVector3D(0, 0, 0),
             isMovable: true,
@@ -370,6 +374,7 @@ export class InGameState {
             return
         }
         this.gameObject = this.context.gameServer.getGameObjects()
+        this.gameObjectsScene.synchronize(this.gameObject, this.currentPlayerGameObjectName)
         this.updateGameCover()
         this.moveProjectile()
         this.moveLight()
