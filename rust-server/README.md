@@ -6,6 +6,8 @@ The server implements the JSON WebSocket protocol described in the root README. 
 
 Install Rust with Cargo, then run from the repository root.
 
+The root `RunCaddy.py` launcher also starts this server when Caddy, Python, and Cargo are installed.
+
 ```powershell
 cargo run --manifest-path rust-server/Cargo.toml
 ```

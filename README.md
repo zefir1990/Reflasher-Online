@@ -53,11 +53,13 @@ The game must be served over HTTP(S). Opening `index.html` directly with `file:/
 
 `index.html` upgrades `http://` pages to `https://` in production, but `localhost` and `127.0.0.1` are exempt, so a local static server works directly.
 
-With Caddy and Python installed, start the local server from the project root.
+With Caddy, Python, and Rust with Cargo installed, start both local servers from the project root.
 
 ```bash
 python RunCaddy.py
 ```
+
+The launcher starts Caddy on port 8080 and the Rust game server on port 8081. Select Multiplayer in the main menu to connect. Press Ctrl+C to stop both servers.
 
 You can also use Python's built-in server:
 
@@ -89,7 +91,7 @@ The tests use Node's built-in test runner. To test an existing build, run `node 
 
 `WebsocketsGameServer` is a browser client. After the company splash, choose Singleplayer or Multiplayer in the main menu. Multiplayer defaults to port 8081 on the page hostname, using `ws://` for HTTP and `wss://` for HTTPS. Pass a WebSocket URL in the `server` query parameter to override the endpoint.
 
-The [Rust game server](rust-server/README.md) implements this protocol. Run `cargo run --manifest-path rust-server/Cargo.toml` and open `http://localhost:8080/?server=ws%3A%2F%2F127.0.0.1%3A8081%2F` with the static game server running.
+The [Rust game server](rust-server/README.md) implements this protocol. The Python launcher starts it automatically. To run it separately, use `cargo run --manifest-path rust-server/Cargo.toml`.
 
 Messages are JSON text. Requests include `type: "request"`, a numeric `id`, `method`, and `parameters`. The methods are `registerNewGameUser` with `{ "name": "Bear" }` and `getMap` with `{ "mapId": "StartMap" }`. Reply with `{ "type": "response", "id": 0, "result": ... }` or `{ "type": "error", "id": 0 }` using the request identifier.
 
@@ -106,7 +108,7 @@ Arctica-Game/
 ├── GameCover.jpg               Fullscreen loading curtain cover
 ├── CompanyLogo.jpg             Company splash logo
 ├── music.mp3                   Looping background music
-├── RunCaddy.py                Local Caddy launcher
+├── RunCaddy.py                Local Caddy and Rust server launcher
 ├── src/                        TypeScript game source
 ├── tests/                      Node.js unit tests
 ├── tsconfig.json               TypeScript compiler settings

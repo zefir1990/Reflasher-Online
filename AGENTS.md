@@ -24,7 +24,7 @@ scripts/CheckTypes.mjs  TypeScript type checks
 tsconfig.json           TypeScript compiler configuration
 package.json            Build and test commands
 package-lock.json       Locked development dependencies
-RunCaddy.py            Local Caddy launcher
+RunCaddy.py            Local Caddy and Rust server launcher
 ```
 
 Edit modules in `src/` and run `npm run build` to update their JavaScript counterparts in `build/`. Keep the vendored files under `build/three/` unchanged unless the task requires them.
