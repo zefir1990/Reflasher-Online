@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Подводная одиссея белого мишки (Polar Bear's Subaquatic Odyssey)</title>
+<link rel="stylesheet" type="text/css" href="style.css">
+<script>
+  document.addEventListener('gesturestart', function (event) { event.preventDefault() }, { passive: false })
+  document.addEventListener('gesturechange', function (event) { event.preventDefault() }, { passive: false })
+  document.addEventListener('gestureend', function (event) { event.preventDefault() }, { passive: false })
+  document.addEventListener('touchmove', function (event) {
+    if (event.touches.length > 1) { event.preventDefault() }
+  }, { passive: false })
+</script>
+<script type="importmap">
+  {
+    "imports": {
+      "three": "./build/three/three.module.js",
+      "three/examples/": "./build/three/examples/"
+    }
+  }
+</script>
+</head>
+<body>
+  <div class="companyLogoContainer">
+    <a class="companyLogoLink" href="https://zefir1990.space" target="_blank" rel="noopener noreferrer" aria-label="Zefir">
+      <img class="companyLogo" onload="document.global_gameplay_companyLogoLoaded = true" onmousedown="if (event.preventDefault) event.preventDefault()" src="./CompanyLogo.jpg"/>
+    </a>
+  </div>
+  <div id="css-canvas-top" onmousedown="if (event.preventDefault) event.preventDefault()" style="pointer-events: none;"></div>
+  <canvas class = "webgl"></canvas>
+  <img class="gameCover" src="./GameCover.jpg" alt=""/>
+  <div id="css-canvas-bottom" onmousedown="if (event.preventDefault) event.preventDefault()" style="pointer-events: none;"></div>
+  <div class = "versionGUI">
+    <p id="guiVersionText"><Version></p>
+  </div>
+  <script>
+    var isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    if (window.location.protocol === 'http:' && !isLocalhost) {
+      var newUrl = window.location.href.replace('http:', 'https:')
+      window.location.assign(newUrl)
+    }      
+  </script>
+  <script type="module" src="./build/main.js"></script>
+</body>
