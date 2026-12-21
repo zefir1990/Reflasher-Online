@@ -1,0 +1,57 @@
+use crate::game_world::GameWorld;
+use crate::map_generator::generate_map;
+use crate::model::{Position, TileEntity};
+use serde_json::json;
+
+#[test]
+fn maps_are_deterministic_and_have_a_connected_teleport() {
+    let map = generate_map("StartMap");
+    assert_eq!(map, generate_map("StartMap"));
+    assert_eq!(map.tiles["24-0"].entity, TileEntity::Teleport);
+    for x in 0..=24 {
+        assert!(!map.tiles[&format!("{x}-0")].is_solid);
+    }
+    assert!(map.tiles["32-0"].is_solid);
+}
+
+#[test]
+fn players_are_registered_updated_and_removed() {
+    let mut world = GameWorld::default();
+    assert!(world.register("").is_err());
+    assert!(world.register("Bear").is_ok());
+    assert!(world.register("Bear").is_err());
+    let position = Position {
+        x: 2.0,
+        y: 0.0,
+        z: -3.0,
+    };
+    world.update_position("Bear", position);
+    assert_eq!(
+        world
+            .objects()
+            .iter()
+            .find(|object| object.name == "Bear")
+            .unwrap()
+            .position,
+        position
+    );
+    world.remove("Bear");
+    assert_eq!(world.objects().len(), 1);
+}
+
+#[test]
+fn maps_are_cached_by_identifier() {
+    let mut world = GameWorld::default();
+    let first = world.map("StartMap").clone();
+    assert_eq!(&first, world.map("StartMap"));
+}
+
+#[test]
+fn map_tiles_match_the_browser_protocol() {
+    let map = generate_map("StartMap");
+    let value = serde_json::to_value(map).unwrap();
+    assert_eq!(
+        value["tiles"]["24-0"],
+        json!({ "isSolid": false, "entity": "Teleport" })
+    );
+}

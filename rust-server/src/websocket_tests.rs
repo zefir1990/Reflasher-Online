@@ -1,0 +1,90 @@
+use crate::server::Server;
+use futures_util::{SinkExt, StreamExt};
+use serde_json::{Value, json};
+use std::time::Duration;
+use tokio::net::TcpStream;
+use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, connect_async, tungstenite::Message};
+
+type Client = WebSocketStream<MaybeTlsStream<TcpStream>>;
+
+async fn send(client: &mut Client, message: Value) {
+    client
+        .send(Message::Text(message.to_string().into()))
+        .await
+        .unwrap();
+}
+
+async fn receive_matching(client: &mut Client, matches: impl Fn(&Value) -> bool) -> Value {
+    tokio::time::timeout(Duration::from_secs(5), async {
+        loop {
+            let message = client.next().await.unwrap().unwrap();
+            if let Message::Text(text) = message {
+                let value: Value = serde_json::from_str(&text).unwrap();
+                if matches(&value) {
+                    return value;
+                }
+            }
+        }
+    })
+    .await
+    .unwrap()
+}
+
+#[tokio::test]
+async fn connected_clients_receive_positions_and_removals() {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = listener.local_addr().unwrap();
+    let server = tokio::spawn(async move {
+        axum::serve(listener, Server::default().router())
+            .await
+            .unwrap();
+    });
+    let url = format!("ws://{address}/");
+    let (mut first, _) = connect_async(&url).await.unwrap();
+    let (mut second, _) = connect_async(&url).await.unwrap();
+    send(
+        &mut first,
+        json!({
+            "type": "request", "id": 1, "method": "registerNewGameUser",
+            "parameters": { "name": "First" }
+        }),
+    )
+    .await;
+    let response = receive_matching(&mut first, |value| value["type"] == "response").await;
+    assert_eq!(response["result"]["type"], "OK");
+    send(
+        &mut second,
+        json!({
+            "type": "request", "id": 2, "method": "registerNewGameUser",
+            "parameters": { "name": "Second" }
+        }),
+    )
+    .await;
+    receive_matching(&mut second, |value| value["type"] == "response").await;
+    send(
+        &mut first,
+        json!({
+            "type": "applyHeroPosition", "position": { "x": 3, "y": 0, "z": -1 }
+        }),
+    )
+    .await;
+    receive_matching(&mut second, |value| {
+        value["type"] == "gameObjects"
+            && value["objects"].as_array().is_some_and(|objects| {
+                objects
+                    .iter()
+                    .any(|object| object["name"] == "First" && object["position"]["x"] == 3.0)
+            })
+    })
+    .await;
+    first.close(None).await.unwrap();
+    receive_matching(&mut second, |value| {
+        value["type"] == "gameObjects"
+            && value["objects"]
+                .as_array()
+                .is_some_and(|objects| !objects.iter().any(|object| object["name"] == "First"))
+    })
+    .await;
+    second.close(None).await.unwrap();
+    server.abort();
+}

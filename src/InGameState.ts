@@ -287,7 +287,9 @@ export class InGameState {
         debugPrint(this.previousHeroPosition)
         this.previousHeroPosition = startHeroPosition
         const bounds = this.context.sceneController.visibleTileBounds()
-        this.mapGenerator.generateRegion({ bounds, onlyFloor: true })
+        if (this.gameServer.generatesMapsLocally) {
+            this.mapGenerator.generateRegion({ bounds, onlyFloor: true })
+        }
         this.previousVisionBounds = bounds
         this.adaptMap(bounds)
         this.heroHeading = InGameState.initialHeroHeading
@@ -456,12 +458,14 @@ export class InGameState {
             return
         }
         this.previousVisionBounds = bounds
-        this.mapGenerator.generateRegion({
-            bounds,
-            onlyFloor: false,
-            overwrite: false,
-            roomFrequency: 400
-        })
+        if (this.gameServer.generatesMapsLocally) {
+            this.mapGenerator.generateRegion({
+                bounds,
+                onlyFloor: false,
+                overwrite: false,
+                roomFrequency: 400
+            })
+        }
         this.adaptMap(bounds)
     }
     visionBoundsEqual(firstBounds: GameTypes.MapBounds | null, secondBounds: GameTypes.MapBounds | null) {

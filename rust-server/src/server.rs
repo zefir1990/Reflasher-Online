@@ -1,0 +1,203 @@
+use crate::game_world::GameWorld;
+use crate::model::Position;
+use axum::extract::State;
+use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
+use axum::response::Response;
+use axum::{Router, routing::get};
+use futures_util::{SinkExt, StreamExt};
+use serde::Deserialize;
+use serde_json::{Value, json};
+use std::sync::{Arc, Mutex};
+use tokio::sync::broadcast;
+
+#[derive(Clone)]
+pub struct Server {
+    world: Arc<Mutex<GameWorld>>,
+    changes: broadcast::Sender<()>,
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "type")]
+enum ClientMessage {
+    #[serde(rename = "request")]
+    Request {
+        id: u64,
+        #[serde(flatten)]
+        method: RequestMethod,
+    },
+    #[serde(rename = "applyHeroPosition", rename_all = "camelCase")]
+    ApplyHeroPosition { position: Position },
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "method", content = "parameters", rename_all = "camelCase")]
+enum RequestMethod {
+    GetMap {
+        #[serde(rename = "mapId")]
+        map_id: String,
+    },
+    RegisterNewGameUser {
+        name: String,
+    },
+}
+
+impl Default for Server {
+    fn default() -> Self {
+        let (changes, _) = broadcast::channel(128);
+        Self {
+            world: Arc::new(Mutex::new(GameWorld::default())),
+            changes,
+        }
+    }
+}
+
+impl Server {
+    pub fn router(self) -> Router {
+        Router::new().route("/", get(upgrade)).with_state(self)
+    }
+
+    fn snapshot(&self) -> Value {
+        let objects = self
+            .world
+            .lock()
+            .expect("Game world lock poisoned")
+            .objects();
+        json!({ "type": "gameObjects", "objects": objects })
+    }
+
+    fn handle_message(&self, message: ClientMessage, player: &mut Option<String>) -> Option<Value> {
+        match message {
+            ClientMessage::Request { id, method } => {
+                let mut world = self.world.lock().expect("Game world lock poisoned");
+                let result = match method {
+                    RequestMethod::GetMap { map_id } => json!(world.map(&map_id)),
+                    RequestMethod::RegisterNewGameUser { name } => {
+                        if player.is_some() {
+                            json!({ "type": "Fail", "message": "Player already registered" })
+                        } else {
+                            match world.register(&name) {
+                                Ok(()) => {
+                                    *player = Some(name);
+                                    let _ = self.changes.send(());
+                                    json!({ "type": "OK" })
+                                }
+                                Err(message) => json!({ "type": "Fail", "message": message }),
+                            }
+                        }
+                    }
+                };
+                Some(json!({ "type": "response", "id": id, "result": result }))
+            }
+            ClientMessage::ApplyHeroPosition { position } => {
+                if let Some(name) = player {
+                    self.world
+                        .lock()
+                        .expect("Game world lock poisoned")
+                        .update_position(name, position);
+                    let _ = self.changes.send(());
+                }
+                None
+            }
+        }
+    }
+
+    fn remove_player(&self, player: Option<String>) {
+        if let Some(name) = player {
+            self.world
+                .lock()
+                .expect("Game world lock poisoned")
+                .remove(&name);
+            let _ = self.changes.send(());
+        }
+    }
+}
+
+async fn upgrade(State(server): State<Server>, websocket: WebSocketUpgrade) -> Response {
+    websocket.on_upgrade(move |socket| handle_connection(server, socket))
+}
+
+async fn handle_connection(server: Server, socket: WebSocket) {
+    let (mut sender, mut receiver) = socket.split();
+    let mut changes = server.changes.subscribe();
+    let mut player = None;
+    loop {
+        let outgoing = tokio::select! {
+            incoming = receiver.next() => {
+                match incoming {
+                    Some(Ok(Message::Text(text))) => {
+                        serde_json::from_str::<ClientMessage>(&text).ok()
+                            .and_then(|message| server.handle_message(message, &mut player))
+                    }
+                    Some(Ok(Message::Close(_))) | Some(Err(_)) | None => break,
+                    _ => None,
+                }
+            }
+            change = changes.recv() => {
+                match change {
+                    Ok(()) | Err(broadcast::error::RecvError::Lagged(_)) => Some(server.snapshot()),
+                    Err(broadcast::error::RecvError::Closed) => break,
+                }
+            }
+        };
+        if let Some(message) = outgoing {
+            if sender
+                .send(Message::Text(message.to_string().into()))
+                .await
+                .is_err()
+            {
+                break;
+            }
+        }
+    }
+    server.remove_player(player);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{ClientMessage, Server};
+    use serde_json::json;
+
+    #[test]
+    fn browser_requests_register_and_update_the_connected_player() {
+        let server = Server::default();
+        let mut player = None;
+        let registration = serde_json::from_value::<ClientMessage>(json!({
+            "type": "request", "id": 1, "method": "registerNewGameUser",
+            "parameters": { "name": "Bear" }
+        }))
+        .unwrap();
+        assert_eq!(
+            server.handle_message(registration, &mut player).unwrap(),
+            json!({
+                "type": "response", "id": 1, "result": { "type": "OK" }
+            })
+        );
+        let position = serde_json::from_value::<ClientMessage>(json!({
+            "type": "applyHeroPosition", "position": { "x": 3, "y": 0, "z": -2 }
+        }))
+        .unwrap();
+        assert!(server.handle_message(position, &mut player).is_none());
+        let snapshot = server.snapshot();
+        assert!(
+            snapshot["objects"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|object| object["name"] == "Bear" && object["position"]["x"] == 3.0)
+        );
+        server.remove_player(player);
+        assert_eq!(server.snapshot()["objects"].as_array().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn browser_can_request_a_map() {
+        let server = Server::default();
+        let request = serde_json::from_value::<ClientMessage>(json!({
+            "type": "request", "id": 2, "method": "getMap",
+            "parameters": { "mapId": "StartMap" }
+        }))
+        .unwrap();
+        let response = server.handle_message(request, &mut None).unwrap();
+        assert_eq!(response["result"]["tiles"]["24-0"]["entity"], "Teleport");
+    }
+}

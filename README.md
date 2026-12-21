@@ -87,7 +87,9 @@ The tests use Node's built-in test runner. To test an existing build, run `node 
 
 ## WebSocket game server
 
-`WebsocketsGameServer` is a browser client. The default game uses `SinglePlayerGameServer`. To use a remote server, construct `WebsocketsGameServer` with the translation and WebSocket URL in `Main.ts`. An HTTPS page should use a `wss://` endpoint. A compatible remote service must be provided separately.
+`WebsocketsGameServer` is a browser client. The default game uses `SinglePlayerGameServer`. Pass a WebSocket URL in the `server` query parameter to use a remote server. An HTTPS page should use a `wss://` endpoint.
+
+The [Rust game server](rust-server/README.md) implements this protocol. Run `cargo run --manifest-path rust-server/Cargo.toml` and open `http://localhost:8080/?server=ws%3A%2F%2F127.0.0.1%3A8081%2F` with the static game server running.
 
 Messages are JSON text. Requests include `type: "request"`, a numeric `id`, `method`, and `parameters`. The methods are `registerNewGameUser` with `{ "name": "Bear" }` and `getMap` with `{ "mapId": "StartMap" }`. Reply with `{ "type": "response", "id": 0, "result": ... }` or `{ "type": "error", "id": 0 }` using the request identifier.
 

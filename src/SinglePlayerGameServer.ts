@@ -11,6 +11,7 @@ import { MapGenerator } from "./MapGenerator.js"
 import type { Translation } from "./Translation.js"
 
 export class SinglePlayerGameServer extends GameServer {
+    override readonly generatesMapsLocally = true
     private readonly cachedMaps = new Map<string, GameMap>()
     private readonly gameObjects: GameObject[] = [
         new GameObject("test-game-object", new GameVector3D(1, 0, -0.5))

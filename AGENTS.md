@@ -55,6 +55,8 @@ Tests live in `tests/` and use `node:test` and `node:assert`. Keep tests indepen
 
 `npm test` checks types, compiles the game, and runs the tests against the compiled modules. Use `node --test` to run tests against an existing build.
 
+The separate `rust-server/` crate implements the WebSocket service. Run `cargo test --manifest-path rust-server/Cargo.toml` to verify it. Its README describes startup and browser configuration.
+
 | Test file | Coverage |
 | --- | --- |
 | `tests/GameServer.test.mjs` | Abstract server construction and the `getMap(mapId)` contract |
@@ -110,6 +112,7 @@ Key modules in `src/` (compiled counterparts live in `build/`):
 - `Context.ts` receives the selected translation from `Main.ts`.
 - `SinglePlayerGameServer.ts` generates maps on demand, caches them by identifier, and holds the game object collection.
 - `WebsocketsGameServer.ts` connects to a remote server using the browser WebSocket API. `GameServerProtocol.ts` decodes server messages into game objects and maps.
+- `rust-server/src/` contains the Rust WebSocket service, shared game world, protocol models, and deterministic map generator. The browser selects remote mode through the `server` query parameter.
 - `MapController.ts` owns the logical tile grid and handles tile queries and updates.
 - `MapGenerator.ts` generates procedural regions, rooms, entities, and teleport paths.
 - `MapAdapter.ts` mirrors visible map tiles and entities into the 3D scene.

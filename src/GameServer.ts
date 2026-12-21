@@ -7,6 +7,7 @@ import type { Translation } from "./Translation.js"
 
 export abstract class GameServer {
     protected delegate?: WeakRef<GameServerDelegate>
+    readonly generatesMapsLocally: boolean = false
 
     constructor(protected readonly translation: Translation) {}
 
