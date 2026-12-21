@@ -22,16 +22,16 @@ import { GameVector3D } from "./GameVector3D.js"
 import { GameCssObject3D } from "./GameCssObject3D.js"
 export class SceneController {
     declare userObjectName: string
-    declare stepCounter: number
-    declare texturesToLoad: THREE.Material[]
-    declare textureLoader: THREE.TextureLoader
-    declare dracoLoader: DRACOLoader
-    declare modelLoader: GLTFLoader
-    declare clock: THREE.Clock
-    declare animationContainers: Record<string, GameTypes.AnimationContainer>
+    private declare stepCounter: number
+    private declare texturesToLoad: THREE.Material[]
+    private declare textureLoader: THREE.TextureLoader
+    private declare dracoLoader: DRACOLoader
+    private declare modelLoader: GLTFLoader
+    private declare clock: THREE.Clock
+    private declare animationContainers: Record<string, GameTypes.AnimationContainer>
     declare objects: Record<string, GameTypes.SceneObject>
-    declare objectsUUIDs: Record<string, GameTypes.SceneObject>
-    declare commands: Record<string, GameTypes.SceneObjectCommand>
+    private declare objectsUUIDs: Record<string, GameTypes.SceneObject>
+    private declare commands: Record<string, GameTypes.SceneObjectCommand>
     declare canMoveForward: boolean
     declare canMoveBackward: boolean
     declare canMoveLeft: boolean
@@ -41,7 +41,7 @@ export class SceneController {
     declare delegate: GameTypes.SceneDelegate | null
     declare highQuality: boolean
     declare shadowsEnabled: boolean
-    declare cssObjects3D: Record<string, GameTypes.GameCssObject3D>
+    private declare cssObjects3D: Record<string, GameTypes.GameCssObject3D>
     declare renderers: (THREE.WebGLRenderer | GameTypes.CSS3DRenderer)[]
     declare physicsEnabled: boolean
     declare gameSettings: GameTypes.GameSettings
@@ -49,14 +49,14 @@ export class SceneController {
     declare loadingPlaceholderTexture: THREE.Texture
     declare scene: THREE.Scene
     declare camera: THREE.PerspectiveCamera
-    declare css3DRendererBottom: CSS3DRenderer
+    private declare css3DRendererBottom: CSS3DRenderer
     declare renderer: THREE.WebGLRenderer
-    declare css3DRendererTop: CSS3DRenderer
-    declare objectsPickerController: ObjectsPickerController
-    declare pmremGenerator: THREE.PMREMGenerator
-    declare debugControls: OrbitControls
+    private declare css3DRendererTop: CSS3DRenderer
+    private declare objectsPickerController: ObjectsPickerController
+    private declare pmremGenerator: THREE.PMREMGenerator
+    private declare debugControls: OrbitControls
     declare light: THREE.PointLight
-    declare currentSkyboxName: string | null
+    private declare currentSkyboxName: string | null
     declare static itemSize: number
     declare static carSize: number
     declare static roadSegmentSize: number

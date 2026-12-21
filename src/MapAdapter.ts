@@ -7,11 +7,11 @@ import { debugPrint } from "./Runtime.js"
 import { SceneObjectCommandIdle } from "./SceneObjectCommandIdle.js"
 import { Utils } from "./Utils.js"
 export class MapAdapter {
-    declare addedTilesNames: Set<string>
-    declare apples: Set<string>
-    declare teleports: Set<string>
-    declare sharks: Set<string>
-    declare context: GameTypes.Context
+    private declare addedTilesNames: Set<string>
+    private declare apples: Set<string>
+    private declare teleports: Set<string>
+    private declare sharks: Set<string>
+    private declare context: GameTypes.Context
     constructor(context: GameTypes.Context) {
         this.addedTilesNames = new Set()
         this.apples = new Set()

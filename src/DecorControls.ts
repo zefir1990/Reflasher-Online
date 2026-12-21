@@ -1,8 +1,8 @@
 import type * as GameTypes from "./GameTypes.js"
 import { SceneObjectCommandPerformer } from "./SceneObjectCommandPerformer.js"
 export class DecorControls extends SceneObjectCommandPerformer {
-    declare decorControlsDataSource: GameTypes.SceneController
-    declare command: GameTypes.SceneObjectCommand
+    private declare decorControlsDataSource: GameTypes.SceneController
+    private declare command: GameTypes.SceneObjectCommand
     constructor(objectName: string, startCommand: GameTypes.SceneObjectCommand, delegate: GameTypes.SceneController, dataSource: GameTypes.SceneController, decorControlsDataSource: GameTypes.SceneController) {
         super(objectName, delegate, dataSource)
         this.setCommand(startCommand)

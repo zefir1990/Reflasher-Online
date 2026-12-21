@@ -1,8 +1,8 @@
 import { Utils } from "./Utils.js"
 export class GameCover {
-    declare visibleMilliseconds: number
-    declare visibleSinceMilliseconds: number
-    declare isVisible: boolean
+    private declare visibleMilliseconds: number
+    private declare visibleSinceMilliseconds: number
+    private declare isVisible: boolean
     constructor(visibleMilliseconds: number) {
         this.visibleMilliseconds = visibleMilliseconds
         this.visibleSinceMilliseconds = 0

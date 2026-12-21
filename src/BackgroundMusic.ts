@@ -1,5 +1,5 @@
 export class BackgroundMusic {
-    declare audio: HTMLAudioElement
+    private declare audio: HTMLAudioElement
     constructor(audioPath: string, volume: number) {
         this.audio = new Audio(audioPath)
         this.audio.loop = true

@@ -13,7 +13,7 @@ interface LineGeneration {
     length: number
 }
 export class MapGenerator {
-    declare map: GameMap
+    private declare map: GameMap
     constructor(map: GameMap) {
         this.map = map
     }

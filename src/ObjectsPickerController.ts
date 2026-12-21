@@ -2,11 +2,11 @@ import type * as GameTypes from "./GameTypes.js"
 import * as THREE from "three"
 import { debugPrint, raiseCriticalError } from "./Runtime.js"
 export class ObjectsPickerController {
-    declare raycaster: THREE.Raycaster
-    declare sceneObjects: GameTypes.SceneObject[]
-    declare renderer: THREE.WebGLRenderer
-    declare camera: THREE.Camera
-    declare delegate: GameTypes.SceneController
+    private declare raycaster: THREE.Raycaster
+    private declare sceneObjects: GameTypes.SceneObject[]
+    private declare renderer: THREE.WebGLRenderer
+    private declare camera: THREE.Camera
+    private declare delegate: GameTypes.SceneController
     constructor(renderer: THREE.WebGLRenderer, camera: THREE.Camera, delegate: GameTypes.SceneController) {
         this.raycaster = new THREE.Raycaster()
         this.sceneObjects = []

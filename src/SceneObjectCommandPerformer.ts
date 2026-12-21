@@ -5,9 +5,9 @@ import { SceneObjectCommandRotate } from "./SceneObjectCommandRotate.js"
 import { SceneObjectCommandJump } from "./SceneObjectCommandJump.js"
 import { SceneObjectCommandTeleport } from "./SceneObjectCommandTeleport.js"
 export class SceneObjectCommandPerformer {
-    declare objectName: string
-    declare delegate: GameTypes.SceneController
-    declare dataSource: GameTypes.SceneController
+    private declare objectName: string
+    private declare delegate: GameTypes.SceneController
+    private declare dataSource: GameTypes.SceneController
     constructor(objectName: string, delegate: GameTypes.SceneController, dataSource: GameTypes.SceneController) {
         this.objectName = objectName
         this.delegate = delegate

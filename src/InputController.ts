@@ -4,15 +4,15 @@ import { GameVector2D } from "./GameVector2D.js"
 import { GameInputMouseEventNames } from "./GameInputMouseEventNames.js"
 import { VirtualJoystick } from "./VirtualJoystick.js"
 export class InputController {
-    declare isPressed: boolean
-    declare pointerId: number | null
-    declare lastPressTime: number
-    declare lastPressX: number
-    declare lastPressY: number
-    declare lastPressPointerType: string | null
-    declare canvas: HTMLCanvasElement
-    declare delegate: GameTypes.InputDelegate
-    declare joystick: VirtualJoystick
+    private declare isPressed: boolean
+    private declare pointerId: number | null
+    private declare lastPressTime: number
+    private declare lastPressX: number
+    private declare lastPressY: number
+    private declare lastPressPointerType: string | null
+    private declare canvas: HTMLCanvasElement
+    private declare delegate: GameTypes.InputDelegate
+    private declare joystick: VirtualJoystick
     declare static doublePressMaxDelayMilliseconds: number
     declare static doublePressMaxDistancePixels: number
     constructor(canvas: HTMLCanvasElement, delegate: GameTypes.InputDelegate) {

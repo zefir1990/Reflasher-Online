@@ -20,27 +20,27 @@ import type { GameServer } from "./GameServer.js"
 import type { StateName } from "./StateName.js"
 import { GameServerRequestResponseType } from "./GameServerRequestResponse.js"
 export class InGameState {
-    declare projectileRotation: THREE.Euler | GameTypes.GameVector3D
-    declare projectileDistance: number
-    declare isMoveAnimationPlaying: boolean
-    declare mapController: MapController
-    declare previousHeroPosition: GameVector2D
-    declare previousVisionBounds: GameTypes.MapBounds | null
-    declare heroHeading: number
-    declare levelCount: number
-    declare lastLevel: number
-    declare applesCount: number
+    private declare projectileRotation: THREE.Euler | GameTypes.GameVector3D
+    private declare projectileDistance: number
+    private declare isMoveAnimationPlaying: boolean
+    private declare mapController: MapController
+    private declare previousHeroPosition: GameVector2D
+    private declare previousVisionBounds: GameTypes.MapBounds | null
+    private declare heroHeading: number
+    private declare levelCount: number
+    private declare lastLevel: number
+    private declare applesCount: number
     declare name: StateName
     declare context: GameTypes.Context
-    declare canvas: HTMLCanvasElement
-    declare inputController: InputController
-    declare mapAdapter: MapAdapter
-    declare gameCover: GameCover
-    declare projectile: string | null
-    declare hud: HTMLDivElement | undefined
-    declare mapGenerator: MapGenerator
-    declare gameServer: GameServer
-    declare currentPlayerGameObjectName: string
+    private declare canvas: HTMLCanvasElement
+    private declare inputController: InputController
+    private declare mapAdapter: MapAdapter
+    private declare gameCover: GameCover
+    private declare projectile: string | null
+    private declare hud: HTMLDivElement | undefined
+    private declare mapGenerator: MapGenerator
+    private declare gameServer: GameServer
+    private declare currentPlayerGameObjectName: string
     declare static initialApplesCount: number
     declare static appleStartHeight: number
     declare static snowballRadius: number

@@ -8,11 +8,11 @@ import { raiseCriticalError } from "./Runtime.js"
 export class SimplePhysicsController {
     declare delegate: GameTypes.SceneController | null
     declare simplePhysicsControllerDelegate: GameTypes.SceneController | null
-    declare sceneObjects: GameTypes.SceneObject[]
-    declare sceneObjectToPhysicsBody: Record<string, GameTypes.SimplePhysicsControllerBody>
-    declare rayDebugEnabled: boolean
+    private declare sceneObjects: GameTypes.SceneObject[]
+    private declare sceneObjectToPhysicsBody: Record<string, GameTypes.SimplePhysicsControllerBody>
+    private declare rayDebugEnabled: boolean
     declare enabled: boolean
-    declare raycaster: THREE.Raycaster
+    private declare raycaster: THREE.Raycaster
     constructor(rayDebugEnabled = false) {
         this.sceneObjects = []
         this.sceneObjectToPhysicsBody = {}

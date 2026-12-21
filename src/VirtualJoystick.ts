@@ -1,18 +1,18 @@
 import type * as GameTypes from "./GameTypes.js"
 export class VirtualJoystick {
-    declare size: number
-    declare radius: number
-    declare handleRadius: number
-    declare center: GameTypes.GameVector2D | { x: number, y: number }
+    private declare size: number
+    private declare radius: number
+    private declare handleRadius: number
+    private declare center: GameTypes.GameVector2D | { x: number, y: number }
     declare normalizedX: number
     declare normalizedY: number
-    declare handleOffsetX: number
-    declare handleOffsetY: number
-    declare originX: number
-    declare originY: number
-    declare isDragging: boolean
-    declare canvas: HTMLCanvasElement
-    declare context: CanvasRenderingContext2D
+    private declare handleOffsetX: number
+    private declare handleOffsetY: number
+    private declare originX: number
+    private declare originY: number
+    private declare isDragging: boolean
+    private declare canvas: HTMLCanvasElement
+    private declare context: CanvasRenderingContext2D
     constructor(size = 180) {
         this.size = size
         this.radius = size * 0.3125

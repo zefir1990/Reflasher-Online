@@ -14,10 +14,10 @@ import { StateName } from "./StateName.js"
 export class Context implements GameServerDelegate {
     declare isRunning: boolean
     declare canvas: HTMLCanvasElement
-    declare backgroundMusic: BackgroundMusic
-    declare debugEnabled: boolean
-    declare gameData: GameData
-    declare state: GameState
+    private declare backgroundMusic: BackgroundMusic
+    private declare debugEnabled: boolean
+    private declare gameData: GameData
+    private declare state: GameState
     declare sceneController: SceneController
     declare gameServer: GameServer
     constructor(canvas: HTMLCanvasElement, debugEnabled: boolean, readonly translation: Translation) {

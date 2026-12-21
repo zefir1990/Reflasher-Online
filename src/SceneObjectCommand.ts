@@ -1,7 +1,7 @@
 export class SceneObjectCommand {
     declare name: string
     declare time: number
-    declare originalTime: number
+    private declare originalTime: number
     declare nextCommandName: string
     constructor(name: string, time: number, nextCommandName?: string) {
         this.name = name

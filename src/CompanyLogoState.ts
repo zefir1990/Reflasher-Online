@@ -4,8 +4,8 @@ import { Utils } from "./Utils.js"
 import type { Context } from "./Context.js"
 import { StateName } from "./StateName.js"
 export class CompanyLogoState extends State {
-    declare switchMillisecondsTimeout: number
-    declare startDate: Date
+    private declare switchMillisecondsTimeout: number
+    private declare startDate: Date
     constructor(name: StateName, context: Context) {
         super(name, context)
         this.switchMillisecondsTimeout = 2069
