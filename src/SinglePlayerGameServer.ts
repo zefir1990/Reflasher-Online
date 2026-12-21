@@ -13,6 +13,7 @@ import type { Translation } from "./Translation.js"
 export class SinglePlayerGameServer extends GameServer {
     private readonly cachedMaps = new Map<string, GameMap>()
     private readonly gameObjects: GameObject[] = []
+    private registeredPlayerName = ""
 
     constructor(translation: Translation, private readonly initialBounds: MapBounds = {
         minimumX: -4,
@@ -35,15 +36,20 @@ export class SinglePlayerGameServer extends GameServer {
         return this.gameObjects
     }
 
+    applyHeroPosition(position: GameVector3D): void {
+        const registeredPlayer = this.gameObjects.find(gameObject => gameObject.name === this.registeredPlayerName)
+        registeredPlayer?.position.populate(position)
+    }
+
     registerNewGameUser(name: string): GameServerRequestResponse {
-        const normalizedName = name.trim()
-        if (!normalizedName) {
+        if (!name) {
             return { type: GameServerRequestResponseType.Fail, message: this.translation.userNameIsEmptyError }
         }
-        if (this.gameObjects.some(gameObject => gameObject.name === normalizedName)) {
+        if (this.gameObjects.some(gameObject => gameObject.name === name)) {
             return { type: GameServerRequestResponseType.Fail, message: this.translation.userNameAlreadyExistsError }
         }
-        this.gameObjects.push(new GameObject(normalizedName, GameVector3D.zero()))
+        this.registeredPlayerName = name
+        this.gameObjects.push(new GameObject(name, GameVector3D.zero()))
         return { type: GameServerRequestResponseType.OK }
     }
 

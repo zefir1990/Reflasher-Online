@@ -252,6 +252,7 @@ export class InGameState {
             environmentOnly: false
         })
         const startHeroPosition = new GameVector3D(0, 0, 0)
+        this.gameServer.applyHeroPosition(startHeroPosition)
         this.context.sceneController.addModelAt({
             name: Names.Hero,
             modelName: "space.demensdeum.arctica.hero",
@@ -503,6 +504,7 @@ export class InGameState {
                 name: Names.Hero,
                 position: targetPosition
             })
+            this.gameServer.applyHeroPosition(new GameVector3D(targetPosition.x, targetPosition.y, targetPosition.z))
         }
     }
     turnHero(args: { directionX: number, directionY: number, magnitude: number }) {

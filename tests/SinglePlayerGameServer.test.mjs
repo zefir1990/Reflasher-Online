@@ -35,9 +35,9 @@ test("the server exposes its game objects", () => {
 
 test("the server registers unique nonempty user names", () => {
     const server = new SinglePlayerGameServer(new EnglishTranslation())
-    assert.deepEqual(server.registerNewGameUser(" Hero "), { type: GameServerRequestResponseType.OK })
+    assert.deepEqual(server.registerNewGameUser("Hero"), { type: GameServerRequestResponseType.OK })
     assert.deepEqual(server.registerNewGameUser("Hero"), { type: GameServerRequestResponseType.Fail, message: "User name already exists" })
-    assert.deepEqual(server.registerNewGameUser("  "), { type: GameServerRequestResponseType.Fail, message: "User name must not be empty" })
+    assert.deepEqual(server.registerNewGameUser(""), { type: GameServerRequestResponseType.Fail, message: "User name must not be empty" })
     assert.deepEqual(server.registerNewGameUser("Bear"), { type: GameServerRequestResponseType.OK })
     const gameObjects = server.getGameObjects()
     assert.deepEqual(gameObjects.map(gameObject => gameObject.name), ["Hero", "Bear"])
@@ -46,10 +46,31 @@ test("the server registers unique nonempty user names", () => {
     assert.notEqual(gameObjects[0].position, gameObjects[1].position)
 })
 
+test("the server preserves player names exactly", () => {
+    const server = new SinglePlayerGameServer(new EnglishTranslation())
+    server.registerNewGameUser(" Hero ")
+    assert.equal(server.getGameObjects()[0].name, " Hero ")
+    assert.deepEqual(server.registerNewGameUser("Hero"), { type: GameServerRequestResponseType.OK })
+})
+
+test("the server applies the hero position to the registered player", () => {
+    const server = new SinglePlayerGameServer(new EnglishTranslation())
+    const position = new GameVector3D(3, 1, -2)
+    server.applyHeroPosition(position)
+    server.registerNewGameUser("First")
+    server.registerNewGameUser("Second")
+    server.applyHeroPosition(position)
+    const [firstPlayer, secondPlayer] = server.getGameObjects()
+    assert.deepEqual(firstPlayer.position, GameVector3D.zero())
+    assert.deepEqual(secondPlayer.position, position)
+    position.x = 10
+    assert.equal(secondPlayer.position.x, 3)
+})
+
 test("server errors use the supplied translation", () => {
     const translation = new RussianTranslation()
     const server = new SinglePlayerGameServer(translation)
-    assert.equal(server.registerNewGameUser(" ").message, translation.userNameIsEmptyError)
+    assert.equal(server.registerNewGameUser("").message, translation.userNameIsEmptyError)
     server.registerNewGameUser("Hero")
     assert.equal(server.registerNewGameUser("Hero").message, translation.userNameAlreadyExistsError)
     assert.notEqual(translation.userNameIsEmptyError, new EnglishTranslation().userNameIsEmptyError)

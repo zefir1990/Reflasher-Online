@@ -20,6 +20,7 @@ test("a server can implement getMap with a map identifier", () => {
         getGameObjects() {
             return [];
         }
+        applyHeroPosition() {}
         registerNewGameUser() {
             return { type: GameServerRequestResponseType.OK };
         }

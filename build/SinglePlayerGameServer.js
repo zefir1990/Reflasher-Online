@@ -17,6 +17,7 @@ export class SinglePlayerGameServer extends GameServer {
         this.initialBounds = initialBounds;
         this.cachedMaps = new Map();
         this.gameObjects = [];
+        this.registeredPlayerName = "";
     }
     connect() {
         this.delegate?.deref()?.gameServerConnected(this);
@@ -27,15 +28,19 @@ export class SinglePlayerGameServer extends GameServer {
     getGameObjects() {
         return this.gameObjects;
     }
+    applyHeroPosition(position) {
+        const registeredPlayer = this.gameObjects.find(gameObject => gameObject.name === this.registeredPlayerName);
+        registeredPlayer?.position.populate(position);
+    }
     registerNewGameUser(name) {
-        const normalizedName = name.trim();
-        if (!normalizedName) {
+        if (!name) {
             return { type: GameServerRequestResponseType.Fail, message: this.translation.userNameIsEmptyError };
         }
-        if (this.gameObjects.some(gameObject => gameObject.name === normalizedName)) {
+        if (this.gameObjects.some(gameObject => gameObject.name === name)) {
             return { type: GameServerRequestResponseType.Fail, message: this.translation.userNameAlreadyExistsError };
         }
-        this.gameObjects.push(new GameObject(normalizedName, GameVector3D.zero()));
+        this.registeredPlayerName = name;
+        this.gameObjects.push(new GameObject(name, GameVector3D.zero()));
         return { type: GameServerRequestResponseType.OK };
     }
     getMap(mapId) {
