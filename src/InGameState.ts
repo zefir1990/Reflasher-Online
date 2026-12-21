@@ -17,13 +17,17 @@ import { GameMapTileEntity } from "./GameMapTileEntity.js"
 import { Paths } from "./Paths.js"
 import { GameCover } from "./GameCover.js"
 import type { GameServer } from "./GameServer.js"
+import type { GameServerDelegate } from "./GameServerDelegate.js"
+import type { GameServerDisconnectionReason } from "./GameServerDisconnectionReason.js"
+import { GameServerDisconnectionReasonType } from "./GameServerDisconnectionReason.js"
+import { MainMenuState } from "./MainMenuState.js"
 import type { GameServerRequestResponse } from "./GameServerRequestResponse.js"
 import type { GameMap } from "./GameMap.js"
 import type { GameObject } from "./GameObject.js"
-import type { StateName } from "./StateName.js"
+import { StateName } from "./StateName.js"
 import { GameServerRequestResponseType } from "./GameServerRequestResponse.js"
 import { GameObjectsSceneSynchronizer } from "./GameObjectsSceneSynchronizer.js"
-export class InGameState {
+export class InGameState implements GameServerDelegate {
     private declare projectileRotation: THREE.Euler | GameTypes.GameVector3D
     private declare projectileDistance: number
     private declare isMoveAnimationPlaying: boolean
@@ -43,9 +47,9 @@ export class InGameState {
     private declare projectile: string | null
     private declare hud: HTMLDivElement | undefined
     private declare mapGenerator: MapGenerator
-    private declare gameServer: GameServer
     private declare currentPlayerGameObjectName: string
     private isLoading = false
+    private hasEnded = false
     private gameObject: GameObject[] = []
     private readonly gameObjectsLabels: Record<string, string> = Object.create(null)
     private readonly gameObjectsScene: GameObjectsSceneSynchronizer
@@ -64,7 +68,7 @@ export class InGameState {
     declare static lightOffsetStep: number
     declare static lightClearance: number
     declare static gameCoverVisibleMilliseconds: number
-    constructor(name: StateName, canvas: HTMLCanvasElement, context: GameTypes.Context) {
+    constructor(name: StateName, canvas: HTMLCanvasElement, context: GameTypes.Context, private readonly gameServer: GameServer) {
         this.projectileRotation = GameVector3D.zero()
         this.projectileDistance = 0
         this.isMoveAnimationPlaying = false
@@ -84,19 +88,44 @@ export class InGameState {
         this.mapAdapter = new MapAdapter(context)
         this.gameCover = new GameCover(InGameState.gameCoverVisibleMilliseconds)
     }
-    async initialize(gameServer: GameServer): Promise<void> {
+    initialize(): void {
         this.isLoading = true
-        this.gameServer = gameServer
+        this.gameServer.setDelegate(this)
+        this.gameServer.connect()
+    }
+    gameServerConnected(sender: GameServer): void {
+        if (sender === this.gameServer) {
+            void this.startGame()
+        }
+    }
+    gameServerDisconnected(sender: GameServer, reason: GameServerDisconnectionReason): void {
+        if (sender !== this.gameServer || this.hasEnded) {
+            return
+        }
+        this.hasEnded = true
+        const message = reason.type === GameServerDisconnectionReasonType.Error
+            ? reason.message
+            : reason.type === GameServerDisconnectionReasonType.ConnectionLost
+                ? this.context.translation.gameServerConnectionError
+                : undefined
+        this.gameCover.hide()
+        this.context.transitionTo(new MainMenuState(StateName.MainMenu, this.context, message))
+    }
+    private async startGame(): Promise<void> {
+        this.isLoading = true
         const playerName = `Player-${Utils.generateUUID()}`
         let registration: GameServerRequestResponse
         try {
-            registration = await gameServer.registerNewGameUser(playerName)
+            registration = await this.gameServer.registerNewGameUser(playerName)
         } catch (error) {
-            this.context.raiseCriticalError(error)
+            this.endGame(error instanceof Error ? error.message : this.context.translation.gameServerRequestError)
+            return
+        }
+        if (this.hasEnded) {
             return
         }
         if (registration.type === GameServerRequestResponseType.Fail) {
-            this.context.raiseCriticalError(registration.message)
+            this.endGame(registration.message)
             return
         }
         this.currentPlayerGameObjectName = playerName
@@ -108,6 +137,15 @@ export class InGameState {
         debugPrint(this.inputController)
         this.context.sceneController.addLight()
         await this.initializeLevel()
+    }
+    private endGame(message: string): void {
+        if (this.hasEnded) {
+            return
+        }
+        this.hasEnded = true
+        this.gameServer.disconnect()
+        this.gameCover.hide()
+        this.context.transitionTo(new MainMenuState(StateName.MainMenu, this.context, message))
     }
     fireProjectile() {
         if (this.projectile) {
@@ -258,7 +296,10 @@ export class InGameState {
         try {
             map = await this.gameServer.getMap(this.levelCount === 1 ? "StartMap" : `Level${this.levelCount}`)
         } catch (error) {
-            this.context.raiseCriticalError(error)
+            this.endGame(error instanceof Error ? error.message : this.context.translation.gameServerRequestError)
+            return
+        }
+        if (this.hasEnded) {
             return
         }
         if (this.projectile) {
@@ -375,7 +416,7 @@ export class InGameState {
         if (this.isLoading) {
             return
         }
-        this.gameObject = this.context.gameServer.getGameObjects()
+        this.gameObject = this.gameServer.getGameObjects()
         this.gameObjectsScene.synchronize(this.gameObject, this.currentPlayerGameObjectName)
         this.updateGameCover()
         this.moveProjectile()

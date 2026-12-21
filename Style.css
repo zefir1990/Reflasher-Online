@@ -105,6 +105,41 @@ canvas {
     object-fit: contain;
 }
 
+.mainMenu {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    z-index: 10002;
+    background: rgba(0, 12, 24, 0.65);
+    font-family: Arial, sans-serif;
+}
+
+.mainMenu button {
+    min-width: 180px;
+    padding: 12px 24px;
+    border: 1px solid #a9d9ed;
+    border-radius: 6px;
+    background: #173e53;
+    color: white;
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.mainMenu button:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 3px;
+}
+
+.mainMenuMessage {
+    color: white;
+    text-align: center;
+}
+
 .versionGUI {
     -webkit-user-select: none;
     -webkit-touch-callout: none;

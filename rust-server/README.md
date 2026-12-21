@@ -12,7 +12,7 @@ cargo run --manifest-path rust-server/Cargo.toml
 
 The default endpoint is `ws://127.0.0.1:8081/`. Set `GAME_SERVER_ADDRESS` to change the listening address.
 
-Serve the browser game as described in the root README and open `http://localhost:8080/?server=ws%3A%2F%2F127.0.0.1%3A8081%2F`. An HTTPS deployment needs a WebSocket endpoint served over `wss://`, such as through a TLS reverse proxy.
+Serve the browser game as described in the root README and select Multiplayer in the main menu. Use the `server` query parameter to override the default endpoint. An HTTPS deployment needs a WebSocket endpoint served over `wss://`, such as through a TLS reverse proxy.
 
 ## Verify
 

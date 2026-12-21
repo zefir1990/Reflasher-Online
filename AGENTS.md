@@ -90,21 +90,23 @@ Useful checks:
 The game uses a small state machine:
 
 ```text
-CompanyLogoState -> InGameState -> InGameState restarts at level 1 after level 100
+CompanyLogoState -> MainMenuState -> InGameState
+InGameState restarts at level 1 after level 100
 ```
 
 Key modules in `src/` (compiled counterparts live in `build/`):
 
 - `Main.ts` starts the game.
 - `GameLoop.ts` schedules animation frames and steps the game at up to 60 FPS.
-- `Main.ts` resolves the canvas and translation, creates `Context`, and passes the game server to `Context.start()`.
-- `Context.ts` owns the scene controller, background music, current state, and game server passed to state initialization.
+- `Main.ts` resolves the canvas and translation, creates `Context`, and starts the company logo state.
+- `Context.ts` owns the scene controller, background music, and current state.
+- `MainMenuState.ts` presents Singleplayer and Multiplayer buttons and creates the selected game server.
 - `StateName.ts` defines the names used by game states.
 - `BackgroundMusic.ts` loops `music.mp3` and resumes playback on the first pointer or key press if autoplay is blocked.
 - `SceneController.ts` wraps Three.js renderers, models, lighting, shadows, CSS3D overlays, and camera-based visible tile bounds.
 - `GameCover.ts` shows the `GameCover.jpg` curtain for 5 seconds.
 - `GameServer.ts` defines connection, map retrieval, game object retrieval, hero position updates, and user registration. Map retrieval and registration may return promises.
-- `Context` implements `GameServerDelegate` and assigns itself through `GameServer.setDelegate()` when starting. The server holds the delegate through a `WeakRef` and reports connection and disconnection through the delegate.
+- `InGameState` receives the game server in its constructor and implements `GameServerDelegate`. The server holds the delegate through a `WeakRef` and reports connection and disconnection through the delegate.
 - `GameServerRequestResponse.ts` defines the `OK` and `Fail` response variants. The `Fail` variant includes a message.
 - `GameObject.ts` defines a named object with a three-dimensional position using `GameVector3D`.
 - `Translation.ts` defines abstract string getters for translated messages, including server request errors. `GameServer` receives the selected translation through its constructor.

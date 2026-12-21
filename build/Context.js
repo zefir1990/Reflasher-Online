@@ -20,22 +20,9 @@ export class Context {
         this.sceneController = new SceneController(canvas, physicsController, false, gameSettings, false);
         debugPrint("Game Context Initialized...");
     }
-    start(state, gameServer) {
-        this.gameServer = gameServer;
-        gameServer.setDelegate(this);
-        this.state = state;
+    start(state) {
         this.isRunning = true;
-        gameServer.connect();
-    }
-    gameServerConnected(sender) {
-        if (sender === this.gameServer) {
-            this.transitionTo(this.state);
-        }
-    }
-    gameServerDisconnected(sender, reason) {
-        if (sender === this.gameServer) {
-            this.isRunning = false;
-        }
+        this.transitionTo(state);
     }
     raiseCriticalError(error) {
         if (this.debugEnabled) {
@@ -49,7 +36,7 @@ export class Context {
     transitionTo(state) {
         debugPrint(`Transitioning to ${state.name}`);
         this.state = state;
-        this.state.initialize(this.gameServer);
+        this.state.initialize();
     }
     step() {
         this.state.step();

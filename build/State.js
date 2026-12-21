@@ -3,4 +3,5 @@ export class State {
         this.name = name;
         this.context = context;
     }
+    initialize() { }
 }

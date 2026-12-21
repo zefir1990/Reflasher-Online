@@ -14,11 +14,16 @@ import { GameVector2D } from "./GameVector2D.js";
 import { GameMapTileEntity } from "./GameMapTileEntity.js";
 import { Paths } from "./Paths.js";
 import { GameCover } from "./GameCover.js";
+import { GameServerDisconnectionReasonType } from "./GameServerDisconnectionReason.js";
+import { MainMenuState } from "./MainMenuState.js";
+import { StateName } from "./StateName.js";
 import { GameServerRequestResponseType } from "./GameServerRequestResponse.js";
 import { GameObjectsSceneSynchronizer } from "./GameObjectsSceneSynchronizer.js";
 export class InGameState {
-    constructor(name, canvas, context) {
+    constructor(name, canvas, context, gameServer) {
+        this.gameServer = gameServer;
         this.isLoading = false;
+        this.hasEnded = false;
         this.gameObject = [];
         this.gameObjectsLabels = Object.create(null);
         this.projectileRotation = GameVector3D.zero();
@@ -40,20 +45,45 @@ export class InGameState {
         this.mapAdapter = new MapAdapter(context);
         this.gameCover = new GameCover(InGameState.gameCoverVisibleMilliseconds);
     }
-    async initialize(gameServer) {
+    initialize() {
         this.isLoading = true;
-        this.gameServer = gameServer;
+        this.gameServer.setDelegate(this);
+        this.gameServer.connect();
+    }
+    gameServerConnected(sender) {
+        if (sender === this.gameServer) {
+            void this.startGame();
+        }
+    }
+    gameServerDisconnected(sender, reason) {
+        if (sender !== this.gameServer || this.hasEnded) {
+            return;
+        }
+        this.hasEnded = true;
+        const message = reason.type === GameServerDisconnectionReasonType.Error
+            ? reason.message
+            : reason.type === GameServerDisconnectionReasonType.ConnectionLost
+                ? this.context.translation.gameServerConnectionError
+                : undefined;
+        this.gameCover.hide();
+        this.context.transitionTo(new MainMenuState(StateName.MainMenu, this.context, message));
+    }
+    async startGame() {
+        this.isLoading = true;
         const playerName = `Player-${Utils.generateUUID()}`;
         let registration;
         try {
-            registration = await gameServer.registerNewGameUser(playerName);
+            registration = await this.gameServer.registerNewGameUser(playerName);
         }
         catch (error) {
-            this.context.raiseCriticalError(error);
+            this.endGame(error instanceof Error ? error.message : this.context.translation.gameServerRequestError);
+            return;
+        }
+        if (this.hasEnded) {
             return;
         }
         if (registration.type === GameServerRequestResponseType.Fail) {
-            this.context.raiseCriticalError(registration.message);
+            this.endGame(registration.message);
             return;
         }
         this.currentPlayerGameObjectName = playerName;
@@ -65,6 +95,15 @@ export class InGameState {
         debugPrint(this.inputController);
         this.context.sceneController.addLight();
         await this.initializeLevel();
+    }
+    endGame(message) {
+        if (this.hasEnded) {
+            return;
+        }
+        this.hasEnded = true;
+        this.gameServer.disconnect();
+        this.gameCover.hide();
+        this.context.transitionTo(new MainMenuState(StateName.MainMenu, this.context, message));
     }
     fireProjectile() {
         if (this.projectile) {
@@ -216,7 +255,10 @@ export class InGameState {
             map = await this.gameServer.getMap(this.levelCount === 1 ? "StartMap" : `Level${this.levelCount}`);
         }
         catch (error) {
-            this.context.raiseCriticalError(error);
+            this.endGame(error instanceof Error ? error.message : this.context.translation.gameServerRequestError);
+            return;
+        }
+        if (this.hasEnded) {
             return;
         }
         if (this.projectile) {
@@ -333,7 +375,7 @@ export class InGameState {
         if (this.isLoading) {
             return;
         }
-        this.gameObject = this.context.gameServer.getGameObjects();
+        this.gameObject = this.gameServer.getGameObjects();
         this.gameObjectsScene.synchronize(this.gameObject, this.currentPlayerGameObjectName);
         this.updateGameCover();
         this.moveProjectile();

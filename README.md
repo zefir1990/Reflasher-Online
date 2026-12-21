@@ -87,7 +87,7 @@ The tests use Node's built-in test runner. To test an existing build, run `node 
 
 ## WebSocket game server
 
-`WebsocketsGameServer` is a browser client. The default game uses `SinglePlayerGameServer`. Pass a WebSocket URL in the `server` query parameter to use a remote server. An HTTPS page should use a `wss://` endpoint.
+`WebsocketsGameServer` is a browser client. After the company splash, choose Singleplayer or Multiplayer in the main menu. Multiplayer defaults to port 8081 on the page hostname, using `ws://` for HTTP and `wss://` for HTTPS. Pass a WebSocket URL in the `server` query parameter to override the endpoint.
 
 The [Rust game server](rust-server/README.md) implements this protocol. Run `cargo run --manifest-path rust-server/Cargo.toml` and open `http://localhost:8080/?server=ws%3A%2F%2F127.0.0.1%3A8081%2F` with the static game server running.
 
@@ -144,6 +144,7 @@ The game is a small state machine driven by `Context`:
 
 ```text
 CompanyLogoState
+  → MainMenuState
   → InGameState
   ↺ level 1 after level 100
 ```
