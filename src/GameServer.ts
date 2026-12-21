@@ -16,8 +16,8 @@ export abstract class GameServer {
 
     abstract connect(): void
     abstract disconnect(): void
-    abstract getMap(mapId: string): GameMap
+    abstract getMap(mapId: string): GameMap | Promise<GameMap>
     abstract getGameObjects(): GameObject[]
     abstract applyHeroPosition(position: GameVector3D): void
-    abstract registerNewGameUser(name: string): GameServerRequestResponse
+    abstract registerNewGameUser(name: string): GameServerRequestResponse | Promise<GameServerRequestResponse>
 }

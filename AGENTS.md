@@ -60,6 +60,7 @@ Tests live in `tests/` and use `node:test` and `node:assert`. Keep tests indepen
 | `tests/GameServer.test.mjs` | Abstract server construction and the `getMap(mapId)` contract |
 | `tests/GameObject.test.mjs` | Object name and three-dimensional position |
 | `tests/SinglePlayerGameServer.test.mjs` | Map generation, caching, game object retrieval, and user registration |
+| `tests/WebsocketsGameServer.test.mjs` | WebSocket requests, map decoding, position updates, and disconnection |
 | `tests/GameLoop.test.mjs` | Frame timing and stopping when the context stops |
 | `tests/MapController.test.mjs` | Tile queries, footprint collision checks, and entity removal |
 | `tests/MapGenerator.test.mjs` | Region bounds, existing tiles, random entities, rooms, and teleport paths |
@@ -99,7 +100,7 @@ Key modules in `src/` (compiled counterparts live in `build/`):
 - `BackgroundMusic.ts` loops `music.mp3` and resumes playback on the first pointer or key press if autoplay is blocked.
 - `SceneController.ts` wraps Three.js renderers, models, lighting, shadows, CSS3D overlays, and camera-based visible tile bounds.
 - `GameCover.ts` shows the `GameCover.jpg` curtain for 5 seconds.
-- `GameServer.ts` defines `connect()`, `disconnect()`, map retrieval, game object retrieval, and `registerNewGameUser(name)` returning a `GameServerRequestResponse`.
+- `GameServer.ts` defines connection, map retrieval, game object retrieval, hero position updates, and user registration. Map retrieval and registration may return promises.
 - `Context` implements `GameServerDelegate` and assigns itself through `GameServer.setDelegate()` when starting. The server holds the delegate through a `WeakRef` and reports connection and disconnection through the delegate.
 - `GameServerRequestResponse.ts` defines the `OK` and `Fail` response variants. The `Fail` variant includes a message.
 - `GameObject.ts` defines a named object with a three-dimensional position using `GameVector3D`.
@@ -107,6 +108,7 @@ Key modules in `src/` (compiled counterparts live in `build/`):
 - `TranslationFactory.ts` selects English or Russian from client language preferences, defaulting to English.
 - `Context.ts` receives the selected translation from `Main.ts`.
 - `SinglePlayerGameServer.ts` generates maps on demand, caches them by identifier, and holds the game object collection.
+- `WebsocketsGameServer.ts` connects to a remote server using the browser WebSocket API. `GameServerProtocol.ts` decodes server messages into game objects and maps.
 - `MapController.ts` owns the logical tile grid and handles tile queries and updates.
 - `MapGenerator.ts` generates procedural regions, rooms, entities, and teleport paths.
 - `MapAdapter.ts` mirrors visible map tiles and entities into the 3D scene.

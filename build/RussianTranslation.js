@@ -9,4 +9,13 @@ export class RussianTranslation extends Translation {
     get userNameAlreadyExistsError() {
         return "Имя пользователя уже существует";
     }
+    get gameServerConnectionError() {
+        return "Не удалось подключиться к игровому серверу";
+    }
+    get gameServerRequestError() {
+        return "Запрос к игровому серверу не выполнен";
+    }
+    get gameServerResponseError() {
+        return "Некорректный ответ игрового сервера";
+    }
 }

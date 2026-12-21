@@ -10,4 +10,13 @@ export class EnglishTranslation extends Translation {
     get userNameAlreadyExistsError(): string {
         return "User name already exists"
     }
+    get gameServerConnectionError(): string {
+        return "Unable to connect to the game server"
+    }
+    get gameServerRequestError(): string {
+        return "Game server request failed"
+    }
+    get gameServerResponseError(): string {
+        return "Invalid game server response"
+    }
 }

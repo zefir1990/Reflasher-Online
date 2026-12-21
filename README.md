@@ -85,6 +85,16 @@ npm test
 
 The tests use Node's built-in test runner. To test an existing build, run `node --test`.
 
+## WebSocket game server
+
+`WebsocketsGameServer` is a browser client. The default game uses `SinglePlayerGameServer`. To use a remote server, construct `WebsocketsGameServer` with the translation and WebSocket URL in `Main.ts`. An HTTPS page should use a `wss://` endpoint. A compatible remote service must be provided separately.
+
+Messages are JSON text. Requests include `type: "request"`, a numeric `id`, `method`, and `parameters`. The methods are `registerNewGameUser` with `{ "name": "Bear" }` and `getMap` with `{ "mapId": "StartMap" }`. Reply with `{ "type": "response", "id": 0, "result": ... }` or `{ "type": "error", "id": 0 }` using the request identifier.
+
+Registration results are `{ "type": "OK" }` or `{ "type": "Fail", "message": "..." }`. Map results contain a `tiles` object keyed by the same coordinate strings used by `GameMap`, such as `"0-0"`. Each tile contains `isSolid` and an `entity` string from `GameMapTileEntity`.
+
+The client sends `{ "type": "applyHeroPosition", "position": { "x": 0, "y": 0, "z": 0 } }` when the hero moves. The service sends `{ "type": "gameObjects", "objects": [{ "name": "Bear", "position": { "x": 0, "y": 0, "z": 0 } }] }` to replace the current object snapshot.
+
 ## Project structure
 
 ```text

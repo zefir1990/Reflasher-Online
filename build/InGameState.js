@@ -17,6 +17,7 @@ import { GameCover } from "./GameCover.js";
 import { GameServerRequestResponseType } from "./GameServerRequestResponse.js";
 export class InGameState {
     constructor(name, canvas, context) {
+        this.isLoading = false;
         this.gameObject = [];
         this.gameObjectsLabels = Object.create(null);
         this.projectileRotation = GameVector3D.zero();
@@ -37,10 +38,18 @@ export class InGameState {
         this.mapAdapter = new MapAdapter(context);
         this.gameCover = new GameCover(InGameState.gameCoverVisibleMilliseconds);
     }
-    initialize(gameServer) {
+    async initialize(gameServer) {
+        this.isLoading = true;
         this.gameServer = gameServer;
         const playerName = `Player-${Utils.generateUUID()}`;
-        const registration = gameServer.registerNewGameUser(playerName);
+        let registration;
+        try {
+            registration = await gameServer.registerNewGameUser(playerName);
+        }
+        catch (error) {
+            this.context.raiseCriticalError(error);
+            return;
+        }
         if (registration.type === GameServerRequestResponseType.Fail) {
             this.context.raiseCriticalError(registration.message);
             return;
@@ -53,7 +62,7 @@ export class InGameState {
         debugPrint(this.canvas);
         debugPrint(this.inputController);
         this.context.sceneController.addLight();
-        this.initializeLevel();
+        await this.initializeLevel();
     }
     fireProjectile() {
         if (this.projectile) {
@@ -198,12 +207,21 @@ export class InGameState {
             }
         });
     }
-    initializeLevel() {
+    async initializeLevel() {
+        this.isLoading = true;
+        let map;
+        try {
+            map = await this.gameServer.getMap(this.levelCount === 1 ? "StartMap" : `Level${this.levelCount}`);
+        }
+        catch (error) {
+            this.context.raiseCriticalError(error);
+            return;
+        }
         if (this.projectile) {
             this.hideProjectile();
         }
         this.context.sceneController.removeAllSceneObjectsExceptCamera();
-        this.mapController = new MapController(this.gameServer.getMap(this.levelCount === 1 ? "StartMap" : `Level${this.levelCount}`));
+        this.mapController = new MapController(map);
         this.mapAdapter = new MapAdapter(this.context);
         this.mapGenerator = new MapGenerator(this.mapController.map);
         this.context.sceneController.switchSkyboxIfNeeded({
@@ -232,6 +250,7 @@ export class InGameState {
         this.preCacheApple();
         this.preCacheSnowball();
         this.addHud();
+        this.isLoading = false;
     }
     preCacheApple() {
         this.context.sceneController.addModelAt({
@@ -306,6 +325,9 @@ export class InGameState {
         this.gameCover.hide();
     }
     step() {
+        if (this.isLoading) {
+            return;
+        }
         this.gameObject = this.context.gameServer.getGameObjects();
         this.updateGameCover();
         this.moveProjectile();
@@ -412,9 +434,15 @@ export class InGameState {
         });
     }
     inputControllerDidRequestFire(_) {
+        if (this.isLoading) {
+            return;
+        }
         this.fireProjectile();
     }
     inputControllerDidReceive(_, inputEvent) {
+        if (this.isLoading) {
+            return;
+        }
         if (inputEvent instanceof GameInputMouseEvent) {
             const inputDiffX = inputEvent.value.x;
             const inputDiffY = inputEvent.value.y;

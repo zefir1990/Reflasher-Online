@@ -1,0 +1,97 @@
+import { strict as assert } from "node:assert"
+import { test } from "node:test"
+import { EnglishTranslation } from "../build/EnglishTranslation.js"
+import { GameMap } from "../build/GameMap.js"
+import { GameMapTileEntity } from "../build/GameMapTileEntity.js"
+import { GameServerDisconnectionReasonType } from "../build/GameServerDisconnectionReason.js"
+import { GameServerRequestResponseType } from "../build/GameServerRequestResponse.js"
+import { GameVector3D } from "../build/GameVector3D.js"
+import { WebsocketsGameServer } from "../build/WebsocketsGameServer.js"
+
+class TestSocket extends EventTarget {
+    readyState = 0
+    messages = []
+    open() {
+        this.readyState = 1
+        this.dispatchEvent(new Event("open"))
+    }
+    send(message) {
+        this.messages.push(JSON.parse(message))
+    }
+    receive(message) {
+        this.dispatchEvent(new MessageEvent("message", { data: JSON.stringify(message) }))
+    }
+    close() {
+        this.readyState = 3
+        this.dispatchEvent(new Event("close"))
+    }
+}
+
+function createServer() {
+    const socket = new TestSocket()
+    const server = new WebsocketsGameServer(new EnglishTranslation(), "ws://localhost:8081", () => socket)
+    server.connect()
+    socket.open()
+    return { server, socket }
+}
+
+test("the WebSocket server correlates requests and restores maps", async () => {
+    const { server, socket } = createServer()
+    const registration = server.registerNewGameUser("Bear")
+    const mapRequest = server.getMap("StartMap")
+    assert.deepEqual(socket.messages.map(message => message.method), ["registerNewGameUser", "getMap"])
+    assert.deepEqual(socket.messages[0].parameters, { name: "Bear" })
+    socket.receive({
+        type: "response",
+        id: socket.messages[1].id,
+        result: { tiles: { "0-0": { isSolid: false, entity: GameMapTileEntity.Apple } } }
+    })
+    socket.receive({ type: "response", id: socket.messages[0].id, result: { type: "OK" } })
+    const map = await mapRequest
+    assert.ok(map instanceof GameMap)
+    assert.ok(map.tileAt({ position: { x: 0, y: 0 } }).isApple())
+    assert.equal(await server.getMap("StartMap"), map)
+    assert.deepEqual(await registration, { type: GameServerRequestResponseType.OK })
+    assert.equal(socket.messages.length, 2)
+    server.disconnect()
+})
+
+test("the WebSocket server sends positions and receives game objects", () => {
+    const { server, socket } = createServer()
+    server.applyHeroPosition(new GameVector3D(1, 2, 3))
+    assert.deepEqual(socket.messages[0], { type: "applyHeroPosition", position: { x: 1, y: 2, z: 3 } })
+    socket.receive({ type: "gameObjects", objects: [{ name: "Bear", position: { x: 1, y: 2, z: 3 } }] })
+    assert.deepEqual(server.getGameObjects()[0].position, new GameVector3D(1, 2, 3))
+    socket.receive({ type: "gameObjects", objects: [{ name: "Invalid", position: {} }] })
+    assert.equal(server.getGameObjects()[0].name, "Bear")
+    server.disconnect()
+})
+
+test("disconnect rejects pending requests and notifies the delegate once", async () => {
+    const { server } = createServer()
+    const reasons = []
+    const delegate = {
+        gameServerConnected() {},
+        gameServerDisconnected(sender, reason) {
+            assert.equal(sender, server)
+            reasons.push(reason.type)
+        }
+    }
+    server.setDelegate(delegate)
+    const registration = server.registerNewGameUser("Bear")
+    server.disconnect()
+    await assert.rejects(registration, /Unable to connect/)
+    assert.deepEqual(reasons, [GameServerDisconnectionReasonType.Requested])
+    await assert.rejects(server.getMap("StartMap"), /request failed/)
+})
+
+test("invalid responses and request errors are reported", async () => {
+    const { server, socket } = createServer()
+    const mapRequest = server.getMap("StartMap")
+    socket.receive({ type: "response", id: socket.messages[0].id, result: { tiles: { invalid: {} } } })
+    await assert.rejects(mapRequest, /Invalid game server response/)
+    const registration = server.registerNewGameUser("Bear")
+    socket.receive({ type: "error", id: socket.messages[1].id })
+    await assert.rejects(registration, /request failed/)
+    server.disconnect()
+})

@@ -17,6 +17,8 @@ import { GameMapTileEntity } from "./GameMapTileEntity.js"
 import { Paths } from "./Paths.js"
 import { GameCover } from "./GameCover.js"
 import type { GameServer } from "./GameServer.js"
+import type { GameServerRequestResponse } from "./GameServerRequestResponse.js"
+import type { GameMap } from "./GameMap.js"
 import type { GameObject } from "./GameObject.js"
 import type { StateName } from "./StateName.js"
 import { GameServerRequestResponseType } from "./GameServerRequestResponse.js"
@@ -42,6 +44,7 @@ export class InGameState {
     private declare mapGenerator: MapGenerator
     private declare gameServer: GameServer
     private declare currentPlayerGameObjectName: string
+    private isLoading = false
     private gameObject: GameObject[] = []
     private readonly gameObjectsLabels: Record<string, string> = Object.create(null)
     declare static initialApplesCount: number
@@ -78,10 +81,17 @@ export class InGameState {
         this.mapAdapter = new MapAdapter(context)
         this.gameCover = new GameCover(InGameState.gameCoverVisibleMilliseconds)
     }
-    initialize(gameServer: GameServer) {
+    async initialize(gameServer: GameServer): Promise<void> {
+        this.isLoading = true
         this.gameServer = gameServer
         const playerName = `Player-${Utils.generateUUID()}`
-        const registration = gameServer.registerNewGameUser(playerName)
+        let registration: GameServerRequestResponse
+        try {
+            registration = await gameServer.registerNewGameUser(playerName)
+        } catch (error) {
+            this.context.raiseCriticalError(error)
+            return
+        }
         if (registration.type === GameServerRequestResponseType.Fail) {
             this.context.raiseCriticalError(registration.message)
             return
@@ -94,7 +104,7 @@ export class InGameState {
         debugPrint(this.canvas)
         debugPrint(this.inputController)
         this.context.sceneController.addLight()
-        this.initializeLevel()
+        await this.initializeLevel()
     }
     fireProjectile() {
         if (this.projectile) {
@@ -239,12 +249,20 @@ export class InGameState {
             }
         })
     }
-    initializeLevel() {
+    async initializeLevel(): Promise<void> {
+        this.isLoading = true
+        let map: GameMap
+        try {
+            map = await this.gameServer.getMap(this.levelCount === 1 ? "StartMap" : `Level${this.levelCount}`)
+        } catch (error) {
+            this.context.raiseCriticalError(error)
+            return
+        }
         if (this.projectile) {
             this.hideProjectile()
         }
         this.context.sceneController.removeAllSceneObjectsExceptCamera()
-        this.mapController = new MapController(this.gameServer.getMap(this.levelCount === 1 ? "StartMap" : `Level${this.levelCount}`))
+        this.mapController = new MapController(map)
         this.mapAdapter = new MapAdapter(this.context)
         this.mapGenerator = new MapGenerator(this.mapController.map)
         this.context.sceneController.switchSkyboxIfNeeded({
@@ -273,6 +291,7 @@ export class InGameState {
         this.preCacheApple()
         this.preCacheSnowball()
         this.addHud()
+        this.isLoading = false
     }
     preCacheApple() {
         this.context.sceneController.addModelAt({
@@ -347,6 +366,9 @@ export class InGameState {
         this.gameCover.hide()
     }
     step() {
+        if (this.isLoading) {
+            return
+        }
         this.gameObject = this.context.gameServer.getGameObjects()
         this.updateGameCover()
         this.moveProjectile()
@@ -453,9 +475,15 @@ export class InGameState {
         })
     }
     inputControllerDidRequestFire(_: unknown) {
+        if (this.isLoading) {
+            return
+        }
         this.fireProjectile()
     }
     inputControllerDidReceive(_: unknown, inputEvent: GameTypes.GameInputMouseEvent) {
+        if (this.isLoading) {
+            return
+        }
         if (inputEvent instanceof GameInputMouseEvent) {
             const inputDiffX = inputEvent.value.x
             const inputDiffY = inputEvent.value.y
