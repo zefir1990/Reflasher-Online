@@ -58,6 +58,7 @@ Tests live in `tests/` and use `node:test` and `node:assert`. Keep tests indepen
 | Test file | Coverage |
 | --- | --- |
 | `tests/GameServer.test.mjs` | Abstract server construction and the `getMap(mapId)` contract |
+| `tests/GameLoop.test.mjs` | Frame timing and stopping when the context stops |
 | `tests/MapController.test.mjs` | Tile queries, footprint collision checks, and entity removal |
 | `tests/MapGenerator.test.mjs` | Region bounds, existing tiles, random entities, rooms, and teleport paths |
 
@@ -88,7 +89,8 @@ CompanyLogoState -> InGameState -> InGameState restarts at level 1 after level 1
 
 Key modules in `src/` (compiled counterparts live in `build/`):
 
-- `Main.ts` starts the game and the animation loop.
+- `Main.ts` starts the game.
+- `GameLoop.ts` schedules animation frames and steps the game at up to 60 FPS.
 - `Context.ts` owns the canvas, scene controller, background music, translator, and current state.
 - `BackgroundMusic.ts` loops `music.mp3` and resumes playback on the first pointer or key press if autoplay is blocked.
 - `SceneController.ts` wraps Three.js renderers, models, lighting, shadows, CSS3D overlays, and camera-based visible tile bounds.

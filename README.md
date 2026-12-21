@@ -104,7 +104,8 @@ Arctica-Game/
 │   ├── *.skybox.*              Cube-map faces and HDR environments
 │   └── CREDITS.md              Asset attribution
 └── build/
-    ├── Main.js                 Bootstrap and animation loop
+    ├── Main.js                 Game bootstrap
+    ├── GameLoop.js             Animation frame scheduling and timing
     ├── GameServer.js           Abstract game server base class
     ├── Context.js              Application context and state machine
     ├── SceneController.js      Three.js scene, renderers, models, CSS3D

@@ -1,6 +1,7 @@
 import { Context } from "./Context.js"
 import { raiseCriticalError } from "./Runtime.js"
 import { CompanyLogoState } from "./CompanyLogoState.js"
+import { GameLoop } from "./GameLoop.js"
 function main(options: { debugEnabled?: string } = {}) {
     const debugEnabled = options["debugEnabled"] === "true"
     const context = new Context(debugEnabled)
@@ -8,20 +9,7 @@ function main(options: { debugEnabled?: string } = {}) {
     if (canvas) {
         const startState = new CompanyLogoState("CompanyLogo", context)
         context.start(startState)
-        let lastFrameTime = 0
-        const fpsInterval = 1000 / 60
-        function step(timestamp: number) {
-            if (!context.isRunning) {
-                return
-            }
-            const elapsed = timestamp - lastFrameTime
-            if (elapsed > fpsInterval) {
-                lastFrameTime = timestamp - (elapsed % fpsInterval)
-                context.step()
-            }
-            requestAnimationFrame(step)
-        }
-        requestAnimationFrame(step)
+        new GameLoop(context).start()
     }
     else {
         raiseCriticalError("Can't start game Canvas is null!!!")
