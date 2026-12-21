@@ -6,6 +6,7 @@ import { BackgroundMusic } from './backgroundMusic.js';
 import { SimplePhysicsController } from './simplePhysicsController.js';
 import { GameSettings } from './gameSettings.js';
 import { debugPrint } from './runtime.js';
+import type { GameState } from "./gameTypes.js";
 export class Context {
     declare isRunning: boolean;
     declare translator: Translator;
@@ -13,7 +14,7 @@ export class Context {
     declare backgroundMusic: BackgroundMusic;
     declare debugEnabled: boolean;
     declare gameData: GameData;
-    declare state: IdleState;
+    declare state: GameState;
     declare sceneController: SceneController;
     constructor(debugEnabled: boolean) {
         this.isRunning = false;
@@ -32,21 +33,21 @@ export class Context {
         this.sceneController = new SceneController(canvas, physicsController, false, gameSettings, false);
         debugPrint("Game Context Initialized...");
     }
-    start(state: any) {
+    start(state: GameState) {
         this.state = state;
         this.isRunning = true;
         this.transitionTo(this.state);
     }
-    raiseCriticalError(error: any) {
+    raiseCriticalError(error: unknown) {
         if (this.debugEnabled) {
             console.error(error);
         }
         else {
-            alert(error);
+            alert(String(error));
         }
         this.isRunning = false;
     }
-    transitionTo(state: any) {
+    transitionTo(state: GameState) {
         debugPrint(`Transitioning to ${state.name}`);
         this.state = state;
         this.state.initialize();

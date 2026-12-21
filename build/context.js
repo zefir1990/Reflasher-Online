@@ -34,7 +34,7 @@ export class Context {
             console.error(error);
         }
         else {
-            alert(error);
+            alert(String(error));
         }
         this.isRunning = false;
     }

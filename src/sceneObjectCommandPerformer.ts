@@ -1,18 +1,19 @@
+import type * as GameTypes from "./gameTypes.js";
 import * as THREE from "three";
 import { SceneObjectCommandTranslate } from "./sceneObjectCommandTranslate.js";
 import { SceneObjectCommandRotate } from "./sceneObjectCommandRotate.js";
 import { SceneObjectCommandJump } from "./sceneObjectCommandJump.js";
 import { SceneObjectCommandTeleport } from "./sceneObjectCommandTeleport.js";
 export class SceneObjectCommandPerformer {
-    declare objectName: any;
-    declare delegate: any;
-    declare dataSource: any;
-    constructor(objectName: any, delegate: any, dataSource: any) {
+    declare objectName: string;
+    declare delegate: GameTypes.SceneController;
+    declare dataSource: GameTypes.SceneController;
+    constructor(objectName: string, delegate: GameTypes.SceneController, dataSource: GameTypes.SceneController) {
         this.objectName = objectName;
         this.delegate = delegate;
         this.dataSource = dataSource;
     }
-    handleCommand(command: any) {
+    handleCommand(command: GameTypes.SceneObjectCommand) {
         if (command instanceof SceneObjectCommandTranslate) {
             this.performTranslate(command);
         }
@@ -27,13 +28,13 @@ export class SceneObjectCommandPerformer {
         }
         command.step();
     }
-    performTranslate(command: any) {
+    performTranslate(command: GameTypes.SceneObjectCommandTranslate) {
         const x = command.translate.x;
         const y = command.translate.y;
         const z = command.translate.z;
         this.delegate.controlsRequireObjectTranslate(this, this.objectName, x, y, z);
     }
-    performRotate(command: any) {
+    performRotate(command: GameTypes.SceneObjectCommandRotate) {
         const x = command.rotate.x;
         const y = command.rotate.y;
         const z = command.rotate.z;
@@ -45,15 +46,15 @@ export class SceneObjectCommandPerformer {
         euler.z += z;
         this.delegate.controlsRequireObjectRotation(this, this.objectName, euler);
     }
-    performJump(_: any) {
+    performJump(_: unknown) {
         this.delegate.controlsRequireJump(this, this.objectName);
     }
-    performTeleport(command: any) {
+    performTeleport(command: GameTypes.SceneObjectCommandTeleport) {
         const x = command.position.x;
         const y = command.position.y;
         const z = command.position.z;
         this.delegate.controlsRequireObjectTeleport(this, this.objectName, x, y, z);
     }
-    step(_: any) {
+    step(_: unknown) {
     }
 }

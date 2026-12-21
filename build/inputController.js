@@ -14,10 +14,10 @@ export class InputController {
         this.delegate = delegate;
         this.joystick = new VirtualJoystick(180);
         const inputController = this;
-        window.addEventListener('pointerdown', (e) => inputController.onPointerDown(e), true);
-        window.addEventListener('pointermove', (e) => inputController.onPointerMove(e), true);
-        window.addEventListener('pointerup', (e) => inputController.onPointerUp(e), true);
-        window.addEventListener('pointercancel', (e) => inputController.onPointerUp(e), true);
+        window.addEventListener('pointerdown', (event) => inputController.onPointerDown(event), true);
+        window.addEventListener('pointermove', (event) => inputController.onPointerMove(event), true);
+        window.addEventListener('pointerup', (event) => inputController.onPointerUp(event), true);
+        window.addEventListener('pointercancel', (event) => inputController.onPointerUp(event), true);
         window.addEventListener('blur', () => inputController.endInput());
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) {

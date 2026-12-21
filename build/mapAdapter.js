@@ -87,9 +87,9 @@ export class MapAdapter {
                 }
             }
         }
-        const unusedTiles = new Set([...oldTiles].filter((x) => !newTiles.has(x)));
-        unusedTiles.forEach((x) => this.deleteTile({
-            name: x
+        const unusedTiles = new Set([...oldTiles].filter((name) => !newTiles.has(name)));
+        unusedTiles.forEach((name) => this.deleteTile({
+            name
         }));
     }
     removeApple(args) {

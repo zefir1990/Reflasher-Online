@@ -1,3 +1,4 @@
+import type * as GameTypes from "./gameTypes.js";
 import { DecorControls } from "./decorControls.js";
 import { GameMapTileEntity as GameMapTileEntity } from "./gameMapTileEntity.js";
 import { GameVector2D } from "./gameVector2D.js";
@@ -10,8 +11,8 @@ export class MapAdapter {
     declare apples: Set<string>;
     declare teleports: Set<string>;
     declare sharks: Set<string>;
-    declare context: any;
-    constructor(context: any) {
+    declare context: GameTypes.Context;
+    constructor(context: GameTypes.Context) {
         this.addedTilesNames = new Set();
         this.apples = new Set();
         this.teleports = new Set();
@@ -19,7 +20,7 @@ export class MapAdapter {
         this.context = context;
         debugPrint(this.context);
     }
-    adaptRegion(args: any) {
+    adaptRegion(args: { bounds: GameTypes.MapBounds; map: GameTypes.GameMap }) {
         let newTiles = new Set();
         const oldTiles = new Set(this.addedTilesNames);
         const map = args.map;
@@ -92,12 +93,12 @@ export class MapAdapter {
                 }
             }
         }
-        const unusedTiles = new Set([...oldTiles].filter((x: any) => !newTiles.has(x)));
-        unusedTiles.forEach((x: any) => this.deleteTile({
-            name: x
+        const unusedTiles = new Set([...oldTiles].filter((name: string) => !newTiles.has(name)));
+        unusedTiles.forEach((name: string) => this.deleteTile({
+            name
         }));
     }
-    removeApple(args: any) {
+    removeApple(args: { cursor: GameTypes.MapPosition }) {
         const cursor = args.cursor;
         const appleName = `apple-cube-${cursor.x}-${cursor.y}`;
         if (this.apples.has(appleName)) {
@@ -105,7 +106,7 @@ export class MapAdapter {
             this.apples.delete(appleName);
         }
     }
-    removeShark(args: any) {
+    removeShark(args: { cursor: GameTypes.MapPosition }) {
         const cursor = args.cursor;
         const sharkName = `shark-cube-${cursor.x}-${cursor.y}`;
         if (this.sharks.has(sharkName)) {
@@ -113,7 +114,7 @@ export class MapAdapter {
             this.sharks.delete(sharkName);
         }
     }
-    deleteTile(args: any) {
+    deleteTile(args: { name: string }) {
         const name = args.name;
         this.context.sceneController.removeSceneObjectWithName(args.name);
         this.addedTilesNames.delete(args.name);

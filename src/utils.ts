@@ -1,21 +1,20 @@
 export class Utils {
-    static showHtmlElement(args: any) {
+    static showHtmlElement(args: { name: string }) {
         const element = document.getElementsByClassName(args.name)[0] as HTMLElement;
         if (element.style.display != "block") {
             element.style.display = "block";
         }
     }
-    static hideHtmlElement(args: any) {
+    static hideHtmlElement(args: { name: string }) {
         const element = document.getElementsByClassName(args.name)[0] as HTMLElement;
         if (element.style.display != "none") {
             element.style.display = "none";
         }
     }
     static getCanvas() {
-        var _a;
-        return (_a = document.querySelector("canvas")) !== null && _a !== void 0 ? _a : null;
+        return document.querySelector("canvas");
     }
-    static showHtmlFlexElement(args: any) {
+    static showHtmlFlexElement(args: { name: string }) {
         const element = document.getElementsByClassName(args.name)[0] as HTMLElement;
         if (element.style.display != "flex") {
             element.style.display = "flex";
@@ -27,13 +26,13 @@ export class Utils {
             return v.toString(16);
         });
     }
-    static degreesToRadians(angle: any) {
+    static degreesToRadians(angle: number) {
         return angle * Math.PI / 180;
     }
-    static randomInt(max: any) {
+    static randomInt(max: number) {
         return Math.floor(Math.random() * max);
     }
-    static randomFloat(max: any) {
+    static randomFloat(max: number) {
         return Math.random() * max;
     }
     static randomBool() {
@@ -41,13 +40,13 @@ export class Utils {
         const randomBool = random < 50;
         return randomBool;
     }
-    static radiansToAngle(radians: any) {
+    static radiansToAngle(radians: number) {
         return radians * 180 / 3.14;
     }
-    static shuffle(array: any) {
-        let currentIndex = array.length, randomIndex;
+    static shuffle<Value>(array: Value[]): Value[] {
+        let currentIndex = array.length;
         while (currentIndex != 0) {
-            randomIndex = Math.floor(Math.random() * currentIndex);
+            const randomIndex = Math.floor(Math.random() * currentIndex);
             currentIndex--;
             [array[currentIndex], array[randomIndex]] = [
                 array[randomIndex], array[currentIndex]
@@ -55,7 +54,7 @@ export class Utils {
         }
         return array;
     }
-    static isOperable(value: any) {
+    static isOperable(value: unknown) {
         if (value == null) {
             return false;
         }
@@ -64,21 +63,16 @@ export class Utils {
         }
         return true;
     }
-    static isNumber(value: any) {
-        if (this.isOperable(value) == false) {
-            return false;
-        }
-        else {
-            return isNaN(value) == false;
-        }
+    static isNumber(value: unknown): value is number {
+        return typeof value === "number" && !Number.isNaN(value);
     }
-    static numberOrConstant(value: any, constant: any) {
+    static numberOrConstant(value: unknown, constant: number): number {
         return this.isNumber(value) ? value : constant;
     }
     static timestamp() {
         return new Date().getTime();
     }
-    static getCookieValue(cookieName: any) {
+    static getCookieValue(cookieName: string) {
         var name = cookieName + "=";
         var decodedCookie = decodeURIComponent(document.cookie);
         var cookieArray = decodedCookie.split(';');
@@ -90,7 +84,7 @@ export class Utils {
         }
         return null;
     }
-    static distanceBetweenPositions(positionA: any, positionB: any) {
+    static distanceBetweenPositions(positionA: { latitude: number; longitude: number }, positionB: { latitude: number; longitude: number }) {
         const earthRadius = 6371000;
         const lat1 = positionA.latitude;
         const lon1 = positionA.longitude;

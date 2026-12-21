@@ -1,17 +1,18 @@
+import type * as GameTypes from "./gameTypes.js";
 import { SceneObjectCommandPerformer } from "./sceneObjectCommandPerformer.js";
 export class DecorControls extends SceneObjectCommandPerformer {
-    declare decorControlsDataSource: any;
-    declare command: any;
-    constructor(objectName: any, startCommand: any, delegate: any, dataSource: any, decorControlsDataSource: any) {
+    declare decorControlsDataSource: GameTypes.SceneController;
+    declare command: GameTypes.SceneObjectCommand;
+    constructor(objectName: string, startCommand: GameTypes.SceneObjectCommand, delegate: GameTypes.SceneController, dataSource: GameTypes.SceneController, decorControlsDataSource: GameTypes.SceneController) {
         super(objectName, delegate, dataSource);
         this.setCommand(startCommand);
         this.decorControlsDataSource = decorControlsDataSource;
     }
-    setCommand(command: any) {
+    setCommand(command: GameTypes.SceneObjectCommand) {
         command.reset();
         this.command = command;
     }
-    step(delta: any) {
+    step(delta: number) {
         super.step(delta);
         if (this.command != null) {
             if (this.command.isExpired()) {

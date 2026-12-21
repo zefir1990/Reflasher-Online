@@ -1,3 +1,4 @@
+import type * as GameTypes from "./gameTypes.js";
 import * as THREE from "three";
 import { PhysicsControllerCollision } from "./physicsControllerCollision.js";
 import { PhysicsControllerCollisionDirection } from "./physicsControllerCollisionDirection.js";
@@ -5,13 +6,13 @@ import { debugPrint } from "./runtime.js";
 import { SimplePhysicsControllerBody } from "./simplePhysicsControllerBody.js";
 import { raiseCriticalError } from "./runtime.js";
 export class SimplePhysicsController {
-    declare delegate: any;
-    declare simplePhysicsControllerDelegate: any;
-    declare sceneObjects: any;
-    declare sceneObjectToPhysicsBody: any;
+    declare delegate: GameTypes.SceneController | null;
+    declare simplePhysicsControllerDelegate: GameTypes.SceneController | null;
+    declare sceneObjects: GameTypes.SceneObject[];
+    declare sceneObjectToPhysicsBody: Record<string, GameTypes.SimplePhysicsControllerBody>;
     declare rayDebugEnabled: boolean;
     declare enabled: boolean;
-    declare raycaster: any;
+    declare raycaster: THREE.Raycaster;
     constructor(rayDebugEnabled = false) {
         this.sceneObjects = [];
         this.sceneObjectToPhysicsBody = {};
@@ -20,22 +21,22 @@ export class SimplePhysicsController {
         this.rayDebugEnabled = rayDebugEnabled;
         this.raycaster = new THREE.Raycaster();
     }
-    addSceneObject(sceneObject: any) {
+    addSceneObject(sceneObject: GameTypes.SceneObject) {
         this.sceneObjects.push(sceneObject);
         const physicsBody = new SimplePhysicsControllerBody();
         this.sceneObjectToPhysicsBody[sceneObject.name] = physicsBody;
     }
-    removeSceneObject(sceneObject: any) {
-        const index = this.sceneObjects.findIndex((a: any) => a == sceneObject);
+    removeSceneObject(sceneObject: GameTypes.SceneObject) {
+        const index = this.sceneObjects.findIndex((a: unknown) => a == sceneObject);
         if (index == -1) {
             raiseCriticalError("Can't find object to remove in sceneObjects!!!");
             return;
         }
         delete this.sceneObjects[index];
     }
-    step(delta: any) {
+    step(delta: number) {
         const self = this;
-        this.sceneObjects.forEach((alice: any) => {
+        this.sceneObjects.forEach((alice: GameTypes.SceneObject) => {
             if (!alice.isMovable) {
                 return;
             }
@@ -61,30 +62,28 @@ export class SimplePhysicsController {
             self.emitRay(alice, delta, backVector, PhysicsControllerCollisionDirection.Back, 0x00FFFF);
         });
     }
-    requireJump(sceneObject: any) {
+    requireJump(sceneObject: GameTypes.SceneObject) {
         const physicBody = this.sceneObjectToPhysicsBody[sceneObject.name];
         if (physicBody.verticalForce == 0) {
             physicBody.verticalForce += 0.04;
         }
     }
-    emitRay(alice: any, _: any, directionVector: any, direction: any, hex: any) {
-        var _a, _b, _c, _d;
+    emitRay(alice: GameTypes.SceneObject, _: unknown, directionVector: THREE.Vector3, direction: GameTypes.PhysicsControllerCollisionDirection, hex: number) {
         if (this.enabled == false) {
             const collision = new PhysicsControllerCollision(alice, alice, 0, direction);
-            (_a = this.delegate) === null || _a === void 0 ? void 0 : _a.physicsControllerDidDetectDistance(this, collision);
-            (_b = this.delegate) === null || _b === void 0 ? void 0 : _b.physicsControllerDidDetectFreeSpace(this, alice, direction);
+            this.delegate?.physicsControllerDidDetectDistance(this, collision);
+            this.delegate?.physicsControllerDidDetectFreeSpace(this, alice, direction);
             return;
         }
-        var arrowHelper = null;
         const origin = new THREE.Vector3(alice.threeObject.position.x, alice.threeObject.position.y, alice.threeObject.position.z);
         if (this.rayDebugEnabled) {
             const length = 10;
-            arrowHelper = new THREE.ArrowHelper(directionVector, origin, length, hex);
-            (_c = this.simplePhysicsControllerDelegate) === null || _c === void 0 ? void 0 : _c.simplePhysicControllerRequireToAddArrowHelperToScene(this, arrowHelper);
+            const arrowHelper = new THREE.ArrowHelper(directionVector, origin, length, hex);
+            this.simplePhysicsControllerDelegate?.simplePhysicControllerRequireToAddArrowHelperToScene(this, arrowHelper);
         }
         this.raycaster.set(origin, directionVector);
         var didDetectCollision = false;
-        this.sceneObjects.forEach((bob: any) => {
+        this.sceneObjects.forEach((bob: GameTypes.SceneObject) => {
             if (alice.name == bob.name) {
                 return;
             }
@@ -118,7 +117,7 @@ export class SimplePhysicsController {
             }
         });
         if (didDetectCollision == false) {
-            (_d = this.delegate) === null || _d === void 0 ? void 0 : _d.physicsControllerDidDetectFreeSpace(this, alice, direction);
+            this.delegate?.physicsControllerDidDetectFreeSpace(this, alice, direction);
         }
     }
 }

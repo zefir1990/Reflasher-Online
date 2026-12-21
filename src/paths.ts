@@ -6,31 +6,31 @@ export class Paths {
     declare static modelSuffix: string;
     declare static textureSuffix: string;
     declare static skyboxEnvironmentSuffix: string;
-    static modelPath(name: any) {
+    static modelPath(name: string) {
         return "./" + this.assetsDirectory + "/" + name + this.modelSuffix + this.modelExtension;
     }
-    static texturePath(name: any) {
+    static texturePath(name: string) {
         return "./" + this.assetsDirectory + "/" + name + this.textureSuffix + this.textureExtension;
     }
-    static environmentPath(name: any) {
+    static environmentPath(name: string) {
         return name + this.skyboxEnvironmentSuffix + this.skyboxEnvironmentExtension;
     }
-    static skyboxFrontTexturePath(name: any) {
+    static skyboxFrontTexturePath(name: string) {
         return name + ".skybox.front";
     }
-    static skyboxBackTexturePath(name: any) {
+    static skyboxBackTexturePath(name: string) {
         return name + ".skybox.back";
     }
-    static skyboxTopTexturePath(name: any) {
+    static skyboxTopTexturePath(name: string) {
         return name + ".skybox.top";
     }
-    static skyboxBottomTexturePath(name: any) {
+    static skyboxBottomTexturePath(name: string) {
         return name + ".skybox.bottom";
     }
-    static skyboxLeftTexturePath(name: any) {
+    static skyboxLeftTexturePath(name: string) {
         return name + ".skybox.left";
     }
-    static skyboxRightTexturePath(name: any) {
+    static skyboxRightTexturePath(name: string) {
         return name + ".skybox.right";
     }
 }

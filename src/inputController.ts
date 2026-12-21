@@ -1,20 +1,21 @@
+import type * as GameTypes from "./gameTypes.js";
 import { GameInputMouseEvent } from "./gameInputMouseEvent.js";
 import { GameVector2D } from "./gameVector2D.js";
 import { GameInputMouseEventNames } from "./gameInputMouseEventNames.js";
 import { VirtualJoystick } from "./virtualJoystick.js";
 export class InputController {
     declare isPressed: boolean;
-    declare pointerId: any;
+    declare pointerId: number | null;
     declare lastPressTime: number;
     declare lastPressX: number;
     declare lastPressY: number;
-    declare lastPressPointerType: any;
-    declare canvas: any;
-    declare delegate: any;
+    declare lastPressPointerType: string | null;
+    declare canvas: HTMLCanvasElement;
+    declare delegate: GameTypes.InputDelegate;
     declare joystick: VirtualJoystick;
     declare static doublePressMaxDelayMilliseconds: number;
     declare static doublePressMaxDistancePixels: number;
-    constructor(canvas: any, delegate: any) {
+    constructor(canvas: HTMLCanvasElement, delegate: GameTypes.InputDelegate) {
         this.isPressed = false;
         this.pointerId = null;
         this.lastPressTime = 0;
@@ -25,10 +26,10 @@ export class InputController {
         this.delegate = delegate;
         this.joystick = new VirtualJoystick(180);
         const inputController = this;
-        window.addEventListener('pointerdown', (e: any) => inputController.onPointerDown(e), true);
-        window.addEventListener('pointermove', (e: any) => inputController.onPointerMove(e), true);
-        window.addEventListener('pointerup', (e: any) => inputController.onPointerUp(e), true);
-        window.addEventListener('pointercancel', (e: any) => inputController.onPointerUp(e), true);
+        window.addEventListener('pointerdown', (event: PointerEvent) => inputController.onPointerDown(event), true);
+        window.addEventListener('pointermove', (event: PointerEvent) => inputController.onPointerMove(event), true);
+        window.addEventListener('pointerup', (event: PointerEvent) => inputController.onPointerUp(event), true);
+        window.addEventListener('pointercancel', (event: PointerEvent) => inputController.onPointerUp(event), true);
         window.addEventListener('blur', () => inputController.endInput());
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) {
@@ -36,7 +37,7 @@ export class InputController {
             }
         });
     }
-    onPointerDown(event: any) {
+    onPointerDown(event: PointerEvent) {
         if (this.isPressed) {
             return;
         }
@@ -52,7 +53,7 @@ export class InputController {
         this.pointerId = event.pointerId;
         this.joystick.showAt(event.clientX, event.clientY);
     }
-    detectDoublePress(event: any) {
+    detectDoublePress(event: PointerEvent) {
         const currentTime = Date.now();
         const isSamePointerType = event.pointerType == this.lastPressPointerType;
         const isWithinDelay = currentTime - this.lastPressTime <= InputController.doublePressMaxDelayMilliseconds;
@@ -67,14 +68,14 @@ export class InputController {
         this.lastPressY = event.clientY;
         this.lastPressPointerType = event.pointerType;
     }
-    onPointerMove(event: any) {
+    onPointerMove(event: PointerEvent) {
         if (this.isPressed == false || event.pointerId != this.pointerId) {
             return;
         }
         event.preventDefault();
         this.joystick.moveTo(event.clientX, event.clientY);
     }
-    onPointerUp(event: any) {
+    onPointerUp(event: PointerEvent) {
         if (this.isPressed == false || event.pointerId != this.pointerId) {
             return;
         }
@@ -85,7 +86,7 @@ export class InputController {
         this.pointerId = null;
         this.joystick.hide();
     }
-    isUserInterfaceTarget(target: any) {
+    isUserInterfaceTarget(target: EventTarget | null) {
         return target instanceof Element && target.closest('img, button, a, input, select, textarea, [onclick]') != null;
     }
     step() {

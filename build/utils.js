@@ -12,8 +12,7 @@ export class Utils {
         }
     }
     static getCanvas() {
-        var _a;
-        return (_a = document.querySelector("canvas")) !== null && _a !== void 0 ? _a : null;
+        return document.querySelector("canvas");
     }
     static showHtmlFlexElement(args) {
         const element = document.getElementsByClassName(args.name)[0];
@@ -45,9 +44,9 @@ export class Utils {
         return radians * 180 / 3.14;
     }
     static shuffle(array) {
-        let currentIndex = array.length, randomIndex;
+        let currentIndex = array.length;
         while (currentIndex != 0) {
-            randomIndex = Math.floor(Math.random() * currentIndex);
+            const randomIndex = Math.floor(Math.random() * currentIndex);
             currentIndex--;
             [array[currentIndex], array[randomIndex]] = [
                 array[randomIndex], array[currentIndex]
@@ -65,12 +64,7 @@ export class Utils {
         return true;
     }
     static isNumber(value) {
-        if (this.isOperable(value) == false) {
-            return false;
-        }
-        else {
-            return isNaN(value) == false;
-        }
+        return typeof value === "number" && !Number.isNaN(value);
     }
     static numberOrConstant(value, constant) {
         return this.isNumber(value) ? value : constant;

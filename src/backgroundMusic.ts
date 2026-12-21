@@ -1,6 +1,6 @@
 export class BackgroundMusic {
     declare audio: HTMLAudioElement;
-    constructor(audioPath: any, volume: any) {
+    constructor(audioPath: string, volume: number) {
         this.audio = new Audio(audioPath);
         this.audio.loop = true;
         this.audio.preload = "auto";

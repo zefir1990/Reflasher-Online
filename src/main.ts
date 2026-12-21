@@ -10,7 +10,7 @@ function main(options: { debugEnabled?: string } = {}) {
         context.start(startState);
         let lastFrameTime = 0;
         const fpsInterval = 1000 / 60;
-        function step(timestamp: any) {
+        function step(timestamp: number) {
             if (!context.isRunning) {
                 return;
             }

@@ -5,8 +5,11 @@ export class GameSettings {
         return new GameSettings(4, 0);
     }
     static fromJson(savedGameSettings) {
-        const mouseSensitivity = Utils.numberOrConstant(savedGameSettings.mouseSensitivity, 1);
-        const frameDelay = Utils.numberOrConstant(savedGameSettings.frameDelay, 0);
+        if (typeof savedGameSettings !== "object" || savedGameSettings === null) {
+            return GameSettings.default();
+        }
+        const mouseSensitivity = Utils.numberOrConstant("mouseSensitivity" in savedGameSettings ? savedGameSettings.mouseSensitivity : undefined, 1);
+        const frameDelay = Utils.numberOrConstant("frameDelay" in savedGameSettings ? savedGameSettings.frameDelay : undefined, 0);
         return new GameSettings(mouseSensitivity, frameDelay);
     }
     constructor(mouseSensitivity, frameDelay) {
@@ -20,10 +23,7 @@ export class GameSettings {
     }
     static loadOrDefault() {
         const savedGameSettingsJson = window.localStorage.getItem(GameSettings.databaseKey);
-        var savedGameSettings = null;
-        if (savedGameSettingsJson != null) {
-            savedGameSettings = JSON.parse(savedGameSettingsJson);
-        }
+        const savedGameSettings = savedGameSettingsJson === null ? null : JSON.parse(savedGameSettingsJson);
         const gameSettings = savedGameSettings != null ? GameSettings.fromJson(savedGameSettings) : GameSettings.default();
         return gameSettings;
     }

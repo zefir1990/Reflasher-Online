@@ -1,10 +1,11 @@
+import type * as GameTypes from "./gameTypes.js";
 import * as THREE from "three";
 import { GameVector3 } from "./gameVector3.js";
 export class GameCssObject3D extends THREE.Object3D {
     declare isTop: boolean;
     declare stickToCamera: boolean;
-    declare originalRotation: any;
-    declare originalPosition: any;
+    declare originalRotation: GameTypes.Vector3Position;
+    declare originalPosition: GameTypes.Vector3Position;
     constructor() {
         super();
         this.isTop = true;

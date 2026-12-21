@@ -1,9 +1,9 @@
 import { Utils } from "./utils.js";
 export class GameCover {
-    declare visibleMilliseconds: any;
+    declare visibleMilliseconds: number;
     declare visibleSinceMilliseconds: number;
     declare isVisible: boolean;
-    constructor(visibleMilliseconds: any) {
+    constructor(visibleMilliseconds: number) {
         this.visibleMilliseconds = visibleMilliseconds;
         this.visibleSinceMilliseconds = 0;
         this.isVisible = false;
@@ -25,7 +25,7 @@ export class GameCover {
         const elapsedMilliseconds = Utils.timestamp() - this.visibleSinceMilliseconds;
         return elapsedMilliseconds >= this.visibleMilliseconds;
     }
-    setElementDisplay(display: any) {
+    setElementDisplay(display: string) {
         const gameCoverElement = document.querySelector<HTMLElement>(".gameCover");
         if (gameCoverElement == null) {
             return;

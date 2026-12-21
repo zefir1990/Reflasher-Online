@@ -8,6 +8,8 @@ The entry point is `index.html`, which loads `build/main.js` through an import m
 
 Edit TypeScript sources in `src/`. Run `npm ci` to install development dependencies and `npm run build` to compile into `build/`. Commit the generated browser modules alongside their sources.
 
+Do not use explicit or inferred unrestricted types in game source. The build checks for them with `scripts/check-types.mjs`.
+
 ## Running And Verification
 
 Serve the project over HTTP from the repository root:

@@ -61,19 +61,17 @@ export class SimplePhysicsController {
         }
     }
     emitRay(alice, _, directionVector, direction, hex) {
-        var _a, _b, _c, _d;
         if (this.enabled == false) {
             const collision = new PhysicsControllerCollision(alice, alice, 0, direction);
-            (_a = this.delegate) === null || _a === void 0 ? void 0 : _a.physicsControllerDidDetectDistance(this, collision);
-            (_b = this.delegate) === null || _b === void 0 ? void 0 : _b.physicsControllerDidDetectFreeSpace(this, alice, direction);
+            this.delegate?.physicsControllerDidDetectDistance(this, collision);
+            this.delegate?.physicsControllerDidDetectFreeSpace(this, alice, direction);
             return;
         }
-        var arrowHelper = null;
         const origin = new THREE.Vector3(alice.threeObject.position.x, alice.threeObject.position.y, alice.threeObject.position.z);
         if (this.rayDebugEnabled) {
             const length = 10;
-            arrowHelper = new THREE.ArrowHelper(directionVector, origin, length, hex);
-            (_c = this.simplePhysicsControllerDelegate) === null || _c === void 0 ? void 0 : _c.simplePhysicControllerRequireToAddArrowHelperToScene(this, arrowHelper);
+            const arrowHelper = new THREE.ArrowHelper(directionVector, origin, length, hex);
+            this.simplePhysicsControllerDelegate?.simplePhysicControllerRequireToAddArrowHelperToScene(this, arrowHelper);
         }
         this.raycaster.set(origin, directionVector);
         var didDetectCollision = false;
@@ -111,7 +109,7 @@ export class SimplePhysicsController {
             }
         });
         if (didDetectCollision == false) {
-            (_d = this.delegate) === null || _d === void 0 ? void 0 : _d.physicsControllerDidDetectFreeSpace(this, alice, direction);
+            this.delegate?.physicsControllerDidDetectFreeSpace(this, alice, direction);
         }
     }
 }

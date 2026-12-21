@@ -1,6 +1,6 @@
-export function debugPrint(_: any) {
+export function debugPrint(_: unknown) {
 }
 ;
-export function raiseCriticalError(text: any) {
+export function raiseCriticalError(text: string) {
     console.error(text);
 }

@@ -1,8 +1,9 @@
+import type * as GameTypes from "./gameTypes.js";
 export class VirtualJoystick {
-    declare size: any;
-    declare radius: any;
-    declare handleRadius: any;
-    declare center: any;
+    declare size: number;
+    declare radius: number;
+    declare handleRadius: number;
+    declare center: GameTypes.GameVector2D | { x: number; y: number };
     declare normalizedX: number;
     declare normalizedY: number;
     declare handleOffsetX: number;
@@ -10,8 +11,8 @@ export class VirtualJoystick {
     declare originX: number;
     declare originY: number;
     declare isDragging: boolean;
-    declare canvas: any;
-    declare context: any;
+    declare canvas: HTMLCanvasElement;
+    declare context: CanvasRenderingContext2D;
     constructor(size = 180) {
         this.size = size;
         this.radius = size * 0.3125;
@@ -28,7 +29,7 @@ export class VirtualJoystick {
         this.originY = 0;
         this.isDragging = false;
         this.canvas = document.createElement("canvas");
-        this.context = this.canvas.getContext("2d");
+        this.context = this.canvas.getContext("2d")!;
         this.canvas.style.position = "fixed";
         this.canvas.style.display = "none";
         this.canvas.style.width = `${this.size}px`;
@@ -46,7 +47,7 @@ export class VirtualJoystick {
         this.context.scale(pixelRatio, pixelRatio);
         document.body.appendChild(this.canvas);
     }
-    showAt(clientX: any, clientY: any) {
+    showAt(clientX: number, clientY: number) {
         const visualViewport = window.visualViewport;
         const viewportWidth = visualViewport ? visualViewport.width : window.innerWidth;
         const viewportHeight = visualViewport ? visualViewport.height : window.innerHeight;
@@ -60,7 +61,7 @@ export class VirtualJoystick {
         this.isDragging = true;
         this.moveTo(clientX, clientY);
     }
-    moveTo(clientX: any, clientY: any) {
+    moveTo(clientX: number, clientY: number) {
         let offsetX = clientX - this.originX;
         let offsetY = clientY - this.originY;
         const distance = Math.sqrt(offsetX * offsetX + offsetY * offsetY);

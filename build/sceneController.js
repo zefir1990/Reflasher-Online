@@ -21,7 +21,6 @@ import { GameVector3 } from "./gameVector3.js";
 import { GameCssObject3D } from "./gameCssObject3D.js";
 export class SceneController {
     constructor(canvas, physicsController, physicsEnabled, gameSettings, flyMode = false) {
-        var _a, _b;
         this.userObjectName = "";
         this.stepCounter = 0;
         this.texturesToLoad = [];
@@ -65,7 +64,7 @@ export class SceneController {
         this.objects[Names.Camera] = cameraSceneObject;
         this.css3DRendererBottom = new CSS3DRenderer();
         this.css3DRendererBottom.domElement.style.position = "absolute";
-        (_a = document.querySelector("#css-canvas-bottom")) === null || _a === void 0 ? void 0 : _a.appendChild(this.css3DRendererBottom.domElement);
+        document.querySelector("#css-canvas-bottom")?.appendChild(this.css3DRendererBottom.domElement);
         this.renderer = new THREE.WebGLRenderer({
             canvas: canvas,
             antialias: true,
@@ -75,7 +74,7 @@ export class SceneController {
         this.renderer.domElement.style.top = '0';
         this.css3DRendererTop = new CSS3DRenderer();
         this.css3DRendererTop.domElement.style.position = "absolute";
-        (_b = document.querySelector("#css-canvas-top")) === null || _b === void 0 ? void 0 : _b.appendChild(this.css3DRendererTop.domElement);
+        document.querySelector("#css-canvas-top")?.appendChild(this.css3DRendererTop.domElement);
         this.renderers.push(this.css3DRendererBottom);
         this.renderers.push(this.renderer);
         this.renderers.push(this.css3DRendererTop);
@@ -117,7 +116,7 @@ export class SceneController {
         const height = this.windowHeight();
         this.camera.aspect = width / height;
         this.camera.updateProjectionMatrix();
-        this.renderers.forEach((renderer) => {
+        this.renderers.forEach(renderer => {
             renderer.setSize(width, height);
         });
         if (this.highQuality) {
@@ -158,7 +157,7 @@ export class SceneController {
             new THREE.Vector2(1, 1)
         ];
         const groundPoints = [];
-        viewCorners.forEach((viewCorner) => {
+        viewCorners.forEach(viewCorner => {
             raycaster.setFromCamera(viewCorner, this.camera);
             const groundPoint = new THREE.Vector3();
             if (raycaster.ray.intersectPlane(groundPlane, groundPoint) != null) {
@@ -405,7 +404,7 @@ export class SceneController {
                 return;
             }
             const object = animationContainer.sceneObject;
-            const animation = object.animations.find((e) => { return e.name == animationContainer.animationName; });
+            const animation = object.animations.find(clip => clip.name == animationContainer.animationName);
             if (animation == null) {
                 return;
             }
@@ -427,7 +426,7 @@ export class SceneController {
         object.rotation.copy(this.camera.rotation);
     }
     render() {
-        this.renderers.forEach((renderer) => {
+        this.renderers.forEach(renderer => {
             if (renderer == this.css3DRendererBottom || renderer == this.css3DRendererTop) {
                 Object.keys(this.cssObjects3D).map((k) => {
                     const object = this.cssObjects3D[k];
@@ -525,12 +524,12 @@ export class SceneController {
         const object = this.cssObjects3D[name];
         this.scene.remove(object);
         const cssObjectsForDeletion = [];
-        object.traverse((child) => {
-            if (child.isCSS3DObject) {
+        object.traverse(child => {
+            if (child instanceof CSS3DObject) {
                 cssObjectsForDeletion.push(child);
             }
         });
-        cssObjectsForDeletion.forEach((victim) => {
+        cssObjectsForDeletion.forEach(victim => {
             object.remove(victim);
         });
         delete this.cssObjects3D[name];
@@ -755,7 +754,7 @@ export class SceneController {
         new RGBELoader()
             .setDataType(THREE.HalfFloatType)
             .setPath("./" + Paths.assetsDirectory + "/")
-            .load(Paths.environmentPath(args.name), (texture) => {
+            .load(Paths.environmentPath(args.name), texture => {
             var environmentMap = pmremGenerator.fromEquirectangular(texture).texture;
             this.scene.environment = environmentMap;
             texture.dispose();
@@ -789,7 +788,7 @@ export class SceneController {
         box.rotation.y = args.rotation.y;
         box.rotation.z = args.rotation.z;
         const sceneController = this;
-        const sceneObject = new SceneObject(args.name, "Model", "NONE", args.modelName, box, args.isMovable, args.controls, new Date().getTime());
+        const sceneObject = new SceneObject(args.name, "Model", "NONE", args.modelName, box, args.isMovable, args.controls ?? null, new Date().getTime());
         sceneController.addSceneObject(sceneObject);
         const modelLoader = this.modelLoader;
         const modelPath = Paths.modelPath(args.modelName);
@@ -810,22 +809,25 @@ export class SceneController {
             self.scene.remove(box);
             sceneObject.threeObject = model;
             sceneObject.animations = container.animations;
-            model.traverse((entity) => {
-                if (entity.isMesh) {
+            model.traverse(entity => {
+                if (entity instanceof THREE.Mesh) {
                     const mesh = entity;
                     if (self.shadowsEnabled) {
                         mesh.castShadow = true;
                         mesh.receiveShadow = true;
                     }
-                    if (transparent) {
-                        mesh.material.transparent = true;
-                        mesh.material.opacity = opacity;
-                    }
+                    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+                    materials.forEach(material => {
+                        if (transparent) {
+                            material.transparent = true;
+                            material.opacity = opacity;
+                        }
+                        if (sceneController.wireframeRenderer && "wireframe" in material) {
+                            material.wireframe = true;
+                            material.needsUpdate = true;
+                        }
+                    });
                     sceneObject.meshes.push(mesh);
-                    if (sceneController.wireframeRenderer) {
-                        mesh.material.wireframe = true;
-                        mesh.material.needsUpdate = true;
-                    }
                 }
             });
             if (self.shadowsEnabled) {
@@ -875,7 +877,7 @@ export class SceneController {
         });
         const newMaterial = new THREE.MeshStandardMaterial({
             color: color,
-            map: this.textureLoader.load(texturePath, (texture) => {
+            map: this.textureLoader.load(texturePath, texture => {
                 material.map = texture;
                 material.needsUpdate;
             }, (error) => {
@@ -926,7 +928,7 @@ export class SceneController {
         });
         const newMaterial = new THREE.MeshStandardMaterial({
             color: color,
-            map: this.textureLoader.load(texturePath, (texture) => {
+            map: this.textureLoader.load(texturePath, texture => {
                 material.map = texture;
                 material.needsUpdate = true;
             }, (error) => {

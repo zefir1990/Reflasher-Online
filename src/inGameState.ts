@@ -1,3 +1,5 @@
+import type * as GameTypes from "./gameTypes.js";
+import type * as THREE from "three";
 import { debugPrint } from "./runtime.js";
 import { DecorControls } from "./decorControls.js";
 import { SceneObjectCommandIdle } from "./sceneObjectCommandIdle.js";
@@ -15,41 +17,41 @@ import { GameMapTileEntity } from "./gameMapTileEntity.js";
 import { Paths } from "./paths.js";
 import { GameCover } from "./gameCover.js";
 export class InGameState {
-    declare projectileRotation: any;
+    declare projectileRotation: THREE.Euler | GameTypes.GameVector3;
     declare projectileDistance: number;
     declare isMoveAnimationPlaying: boolean;
     declare mapController: MapController;
     declare previousHeroPosition: GameVector2D;
-    declare previousVisionBounds: any;
-    declare heroHeading: any;
+    declare previousVisionBounds: GameTypes.MapBounds | null;
+    declare heroHeading: number;
     declare levelCount: number;
     declare lastLevel: number;
-    declare applesCount: any;
-    declare name: any;
-    declare context: any;
-    declare canvas: any;
+    declare applesCount: number;
+    declare name: string;
+    declare context: GameTypes.Context;
+    declare canvas: HTMLCanvasElement;
     declare inputController: InputController;
     declare mapAdapter: MapAdapter;
     declare gameCover: GameCover;
-    declare projectile: any;
-    declare hud: any;
+    declare projectile: string | null;
+    declare hud: HTMLDivElement | undefined;
     declare mapGenerator: MapGenerator;
     declare static initialApplesCount: number;
-    declare static appleStartHeight: any;
+    declare static appleStartHeight: number;
     declare static snowballRadius: number;
     declare static snowballHeight: number;
     declare static snowballMaximumDistance: number;
     declare static snowballSharkRemoveProbability: number;
     declare static heroCollisionHalfSize: number;
     declare static heroMaximumSpeed: number;
-    declare static heroMaximumTurnPerStep: any;
-    declare static initialHeroHeading: any;
+    declare static heroMaximumTurnPerStep: number;
+    declare static initialHeroHeading: number;
     declare static lightHeight: number;
     declare static maximumLightOffset: number;
     declare static lightOffsetStep: number;
     declare static lightClearance: number;
     declare static gameCoverVisibleMilliseconds: number;
-    constructor(name: any, canvas: any, context: any) {
+    constructor(name: string, canvas: HTMLCanvasElement, context: GameTypes.Context) {
         this.projectileRotation = GameVector3.zero();
         this.projectileDistance = 0;
         this.isMoveAnimationPlaying = false;
@@ -88,7 +90,7 @@ export class InGameState {
         }
         this.launchProjectile("snowball");
     }
-    launchProjectile(name: any) {
+    launchProjectile(name: string) {
         this.projectile = name;
         this.projectileDistance = 0;
         const startPosition = this.context.sceneController.sceneObjectPosition(Names.Hero).clone();
@@ -298,7 +300,7 @@ export class InGameState {
         const lightPosition = new GameVector3(heroPosition.x + directionX * offset, heroPosition.y + InGameState.lightHeight, heroPosition.z + directionZ * offset);
         this.context.sceneController.moveLight({ position: lightPosition });
     }
-    lightOffset(args: any) {
+    lightOffset(args: { origin: GameTypes.Vector3Position; directionX: number; directionZ: number }) {
         const { origin, directionX, directionZ } = args;
         const stepCount = Math.floor(InGameState.maximumLightOffset / InGameState.lightOffsetStep);
         let safeOffset = 0;
@@ -313,7 +315,7 @@ export class InGameState {
         }
         return safeOffset;
     }
-    isLightPositionClear(args: any) {
+    isLightPositionClear(args: { x: number; z: number }) {
         const tileX = Math.floor(args.x + 0.5);
         const tileY = Math.floor(args.z + 0.5);
         const tile = this.mapController.map.tileAt({ position: new GameVector2D(tileX, tileY) });
@@ -402,7 +404,7 @@ export class InGameState {
         });
         this.adaptMap(bounds);
     }
-    visionBoundsEqual(firstBounds: any, secondBounds: any) {
+    visionBoundsEqual(firstBounds: GameTypes.MapBounds | null, secondBounds: GameTypes.MapBounds | null) {
         if (firstBounds == null || secondBounds == null) {
             return false;
         }
@@ -417,10 +419,10 @@ export class InGameState {
             map: this.mapController.map
         });
     }
-    inputControllerDidRequestFire(_: any) {
+    inputControllerDidRequestFire(_: unknown) {
         this.fireProjectile();
     }
-    inputControllerDidReceive(_: any, inputEvent: any) {
+    inputControllerDidReceive(_: unknown, inputEvent: GameTypes.GameInputMouseEvent) {
         if (inputEvent instanceof GameInputMouseEvent) {
             const inputDiffX = inputEvent.value.x;
             const inputDiffY = inputEvent.value.y;
@@ -435,7 +437,7 @@ export class InGameState {
             }
         }
     }
-    moveHero(args: any) {
+    moveHero(args: { directionX: number; directionY: number }) {
         const joystickMagnitude = Math.min(1, Math.hypot(args.directionX, args.directionY));
         if (joystickMagnitude > 0) {
             this.turnHero({
@@ -471,14 +473,14 @@ export class InGameState {
             });
         }
     }
-    turnHero(args: any) {
+    turnHero(args: { directionX: number; directionY: number; magnitude: number }) {
         const targetHeading = Math.atan2(args.directionX, args.directionY);
         const headingDifference = this.normalizedAngle(targetHeading - this.heroHeading);
         const maximumTurn = InGameState.heroMaximumTurnPerStep * args.magnitude;
         const turn = Math.max(-maximumTurn, Math.min(maximumTurn, headingDifference));
         this.heroHeading = this.normalizedAngle(this.heroHeading + turn);
     }
-    normalizedAngle(radians: any) {
+    normalizedAngle(radians: number) {
         return Math.atan2(Math.sin(radians), Math.cos(radians));
     }
     applyHeroRotation() {
@@ -487,7 +489,7 @@ export class InGameState {
             rotation: new GameVector3(0, Utils.degreesToRadians(180) + this.heroHeading, 0)
         });
     }
-    canOccupyPosition(position: any) {
+    canOccupyPosition(position: GameTypes.Vector3Position) {
         return this.mapController.isAreaWalkable({
             position: new GameVector2D(position.x, position.z),
             halfSize: InGameState.heroCollisionHalfSize
