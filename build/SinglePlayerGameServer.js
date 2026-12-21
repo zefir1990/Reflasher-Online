@@ -4,18 +4,20 @@ import { GameServer } from "./GameServer.js";
 import { GameVector2D } from "./GameVector2D.js";
 import { MapGenerator } from "./MapGenerator.js";
 export class SinglePlayerGameServer extends GameServer {
-    constructor(initialBounds = {
+    constructor(delegate, initialBounds = {
         minimumX: -4,
         maximumX: 4,
         minimumY: -4,
         maximumY: 4
     }) {
-        super();
+        super(delegate);
         this.initialBounds = initialBounds;
         this.cachedMaps = new Map();
         this.gameObjects = [];
         this.gameUserNames = new Set();
     }
+    connect() { }
+    disconnect() { }
     getGameObjects() {
         return this.gameObjects;
     }

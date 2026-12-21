@@ -13,7 +13,7 @@ function main(options = {}) {
         raiseCriticalError(translation.canvasIsNullError);
         return;
     }
-    const context = new Context(canvas, debugEnabled, new SinglePlayerGameServer(), translation);
+    const context = new Context(canvas, debugEnabled, new SinglePlayerGameServer({}), translation);
     const startState = new CompanyLogoState(StateName.CompanyLogo, context);
     context.start(startState);
     new GameLoop(context).start();

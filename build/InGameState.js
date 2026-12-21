@@ -14,6 +14,7 @@ import { GameVector2D } from "./GameVector2D.js";
 import { GameMapTileEntity } from "./GameMapTileEntity.js";
 import { Paths } from "./Paths.js";
 import { GameCover } from "./GameCover.js";
+import { GameServerRequestResponseType } from "./GameServerRequestResponse.js";
 export class InGameState {
     constructor(name, canvas, context) {
         this.projectileRotation = GameVector3D.zero();
@@ -26,6 +27,7 @@ export class InGameState {
         this.levelCount = 1;
         this.lastLevel = 100;
         this.applesCount = InGameState.initialApplesCount;
+        this.currentPlayerGameObjectName = "";
         this.name = name;
         this.context = context;
         this.canvas = canvas;
@@ -35,6 +37,13 @@ export class InGameState {
     }
     initialize(gameServer) {
         this.gameServer = gameServer;
+        const playerName = `Player-${Utils.generateUUID()}`;
+        const registration = gameServer.registerNewGameUser(playerName);
+        if (registration.type === GameServerRequestResponseType.Fail) {
+            this.context.raiseCriticalError(registration.message);
+            return;
+        }
+        this.currentPlayerGameObjectName = playerName;
         document.__global_arctica_inGameState = this;
         this.gameCover.show();
         debugPrint("InGameState initialized");

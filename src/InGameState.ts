@@ -18,6 +18,7 @@ import { Paths } from "./Paths.js"
 import { GameCover } from "./GameCover.js"
 import type { GameServer } from "./GameServer.js"
 import type { StateName } from "./StateName.js"
+import { GameServerRequestResponseType } from "./GameServerRequestResponse.js"
 export class InGameState {
     declare projectileRotation: THREE.Euler | GameTypes.GameVector3D
     declare projectileDistance: number
@@ -39,6 +40,7 @@ export class InGameState {
     declare hud: HTMLDivElement | undefined
     declare mapGenerator: MapGenerator
     declare gameServer: GameServer
+    declare currentPlayerGameObjectName: string
     declare static initialApplesCount: number
     declare static appleStartHeight: number
     declare static snowballRadius: number
@@ -65,6 +67,7 @@ export class InGameState {
         this.levelCount = 1
         this.lastLevel = 100
         this.applesCount = InGameState.initialApplesCount
+        this.currentPlayerGameObjectName = ""
         this.name = name
         this.context = context
         this.canvas = canvas
@@ -74,6 +77,13 @@ export class InGameState {
     }
     initialize(gameServer: GameServer) {
         this.gameServer = gameServer
+        const playerName = `Player-${Utils.generateUUID()}`
+        const registration = gameServer.registerNewGameUser(playerName)
+        if (registration.type === GameServerRequestResponseType.Fail) {
+            this.context.raiseCriticalError(registration.message)
+            return
+        }
+        this.currentPlayerGameObjectName = playerName
         document.__global_arctica_inGameState = this
         this.gameCover.show()
         debugPrint("InGameState initialized")

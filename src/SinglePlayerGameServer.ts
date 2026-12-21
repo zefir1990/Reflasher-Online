@@ -6,20 +6,25 @@ import type { MapBounds } from "./GameMap.js"
 import { GameServer } from "./GameServer.js"
 import { GameVector2D } from "./GameVector2D.js"
 import { MapGenerator } from "./MapGenerator.js"
+import type { GameServerDelegate } from "./GameServerDelegate.js"
 
 export class SinglePlayerGameServer extends GameServer {
     private readonly cachedMaps = new Map<string, GameMap>()
     private readonly gameObjects: GameObject[] = []
     private readonly gameUserNames = new Set<string>()
 
-    constructor(private readonly initialBounds: MapBounds = {
+    constructor(delegate: GameServerDelegate, private readonly initialBounds: MapBounds = {
         minimumX: -4,
         maximumX: 4,
         minimumY: -4,
         maximumY: 4
     }) {
-        super()
+        super(delegate)
     }
+
+    connect(): void {}
+
+    disconnect(): void {}
 
     getGameObjects(): GameObject[] {
         return this.gameObjects

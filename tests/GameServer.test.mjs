@@ -7,6 +7,11 @@ import { GameServerRequestResponseType } from "../build/GameServerRequestRespons
 test("a server can implement getMap with a map identifier", () => {
     const map = new GameMap();
     class TestGameServer extends GameServer {
+        getDelegate() {
+            return this.delegate.deref();
+        }
+        connect() {}
+        disconnect() {}
         getMap(mapId) {
             assert.equal(mapId, "example");
             return map;
@@ -18,6 +23,9 @@ test("a server can implement getMap with a map identifier", () => {
             return { type: GameServerRequestResponseType.OK };
         }
     }
-    assert.equal(new TestGameServer().getMap("example"), map);
+    const delegate = {};
+    const server = new TestGameServer(delegate);
+    assert.equal(server.getDelegate(), delegate);
+    assert.equal(server.getMap("example"), map);
     assert.ok(map instanceof GameMap);
 });

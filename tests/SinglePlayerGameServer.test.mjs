@@ -6,13 +6,19 @@ import { GameServerRequestResponseType } from "../build/GameServerRequestRespons
 import { SinglePlayerGameServer } from "../build/SinglePlayerGameServer.js"
 import { GameVector2D } from "../build/GameVector2D.js"
 
+test("the server connects and disconnects", () => {
+    const server = new SinglePlayerGameServer({})
+    assert.doesNotThrow(() => server.connect())
+    assert.doesNotThrow(() => server.disconnect())
+})
+
 test("the server exposes its game objects", () => {
-    const server = new SinglePlayerGameServer()
+    const server = new SinglePlayerGameServer({})
     assert.deepEqual(server.getGameObjects(), [])
 })
 
 test("the server registers unique nonempty user names", () => {
-    const server = new SinglePlayerGameServer()
+    const server = new SinglePlayerGameServer({})
     assert.deepEqual(server.registerNewGameUser(" Hero "), { type: GameServerRequestResponseType.OK })
     assert.deepEqual(server.registerNewGameUser("Hero"), { type: GameServerRequestResponseType.Fail, message: "User name already exists" })
     assert.deepEqual(server.registerNewGameUser("  "), { type: GameServerRequestResponseType.Fail, message: "User name must not be empty" })
@@ -22,7 +28,7 @@ test("the server registers unique nonempty user names", () => {
 test("the server generates and caches maps by identifier", context => {
     context.mock.method(Math, "random", () => 0.5)
     const bounds = { minimumX: -2, maximumX: 2, minimumY: -2, maximumY: 2 }
-    const server = new SinglePlayerGameServer(bounds)
+    const server = new SinglePlayerGameServer({}, bounds)
     const firstMap = server.getMap("first")
     assert.ok(server instanceof GameServer)
     assert.ok(firstMap instanceof GameMap)
@@ -35,7 +41,7 @@ test("the server generates and caches maps by identifier", context => {
 
 test("generated maps include walls and a walkable starting area", context => {
     context.mock.method(Math, "random", () => 0)
-    const server = new SinglePlayerGameServer()
+    const server = new SinglePlayerGameServer({})
     const map = server.getMap("walls")
     assert.equal(map.tileAt({ position: new GameVector2D(2, 2) })?.isSolid, true)
     assert.equal(map.tileAt({ position: new GameVector2D(0, 0) })?.isSolid, false)

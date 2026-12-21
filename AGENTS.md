@@ -99,7 +99,8 @@ Key modules in `src/` (compiled counterparts live in `build/`):
 - `BackgroundMusic.ts` loops `music.mp3` and resumes playback on the first pointer or key press if autoplay is blocked.
 - `SceneController.ts` wraps Three.js renderers, models, lighting, shadows, CSS3D overlays, and camera-based visible tile bounds.
 - `GameCover.ts` shows the `GameCover.jpg` curtain for 5 seconds.
-- `GameServer.ts` defines map retrieval, game object retrieval, and `registerNewGameUser(name)` returning a `GameServerRequestResponse`.
+- `GameServer.ts` defines `connect()`, `disconnect()`, map retrieval, game object retrieval, and `registerNewGameUser(name)` returning a `GameServerRequestResponse`.
+- `GameServer.ts` holds its `GameServerDelegate` through a `WeakRef`.
 - `GameServerRequestResponse.ts` defines the `OK` and `Fail` response variants. The `Fail` variant includes a message.
 - `GameObject.ts` defines a named object with a three-dimensional position using `GameVector3D`.
 - `Translation.ts` defines abstract string getters for translated messages.
@@ -111,7 +112,7 @@ Key modules in `src/` (compiled counterparts live in `build/`):
 - `MapAdapter.ts` mirrors visible map tiles and entities into the 3D scene.
 - `InputController.ts` handles mouse and touch input.
 - `VirtualJoystick.ts` renders the virtual joystick.
-- `InGameState.ts` loads `StartMap` from the server during initialization and contains gameplay rules, movement, lighting, and level transitions.
+- `InGameState.ts` registers a randomly named player during initialization, stores the name in `currentPlayerGameObjectName`, and loads `StartMap` from the server.
 - `Paths.ts` defines asset naming and extensions.
 
 ## Conventions
