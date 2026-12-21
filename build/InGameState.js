@@ -17,6 +17,7 @@ import { GameCover } from "./GameCover.js";
 import { GameServerRequestResponseType } from "./GameServerRequestResponse.js";
 export class InGameState {
     constructor(name, canvas, context) {
+        this.gameObject = [];
         this.projectileRotation = GameVector3D.zero();
         this.projectileDistance = 0;
         this.isMoveAnimationPlaying = false;
@@ -303,6 +304,7 @@ export class InGameState {
         this.gameCover.hide();
     }
     step() {
+        this.gameObject = this.context.gameServer.getGameObjects();
         this.updateGameCover();
         this.moveProjectile();
         this.moveLight();

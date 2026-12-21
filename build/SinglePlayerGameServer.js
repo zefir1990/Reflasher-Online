@@ -1,21 +1,22 @@
 import { GameMap } from "./GameMap.js";
+import { GameObject } from "./GameObject.js";
 import { GameServerRequestResponseType } from "./GameServerRequestResponse.js";
 import { GameServer } from "./GameServer.js";
 import { GameServerDisconnectionReasonType } from "./GameServerDisconnectionReason.js";
 import { GameVector2D } from "./GameVector2D.js";
+import { GameVector3D } from "./GameVector3D.js";
 import { MapGenerator } from "./MapGenerator.js";
 export class SinglePlayerGameServer extends GameServer {
-    constructor(initialBounds = {
+    constructor(translation, initialBounds = {
         minimumX: -4,
         maximumX: 4,
         minimumY: -4,
         maximumY: 4
     }) {
-        super();
+        super(translation);
         this.initialBounds = initialBounds;
         this.cachedMaps = new Map();
         this.gameObjects = [];
-        this.gameUserNames = new Set();
     }
     connect() {
         this.delegate?.deref()?.gameServerConnected(this);
@@ -29,12 +30,12 @@ export class SinglePlayerGameServer extends GameServer {
     registerNewGameUser(name) {
         const normalizedName = name.trim();
         if (!normalizedName) {
-            return { type: GameServerRequestResponseType.Fail, message: "User name must not be empty" };
+            return { type: GameServerRequestResponseType.Fail, message: this.translation.userNameIsEmptyError };
         }
-        if (this.gameUserNames.has(normalizedName)) {
-            return { type: GameServerRequestResponseType.Fail, message: "User name already exists" };
+        if (this.gameObjects.some(gameObject => gameObject.name === normalizedName)) {
+            return { type: GameServerRequestResponseType.Fail, message: this.translation.userNameAlreadyExistsError };
         }
-        this.gameUserNames.add(normalizedName);
+        this.gameObjects.push(new GameObject(normalizedName, GameVector3D.zero()));
         return { type: GameServerRequestResponseType.OK };
     }
     getMap(mapId) {

@@ -103,7 +103,7 @@ Key modules in `src/` (compiled counterparts live in `build/`):
 - `Context` implements `GameServerDelegate` and assigns itself through `GameServer.setDelegate()` when starting. The server holds the delegate through a `WeakRef` and reports connection and disconnection through the delegate.
 - `GameServerRequestResponse.ts` defines the `OK` and `Fail` response variants. The `Fail` variant includes a message.
 - `GameObject.ts` defines a named object with a three-dimensional position using `GameVector3D`.
-- `Translation.ts` defines abstract string getters for translated messages.
+- `Translation.ts` defines abstract string getters for translated messages, including server request errors. `GameServer` receives the selected translation through its constructor.
 - `TranslationFactory.ts` selects English or Russian from client language preferences, defaulting to English.
 - `Context.ts` receives the selected translation from `Main.ts`.
 - `SinglePlayerGameServer.ts` generates maps on demand, caches them by identifier, and holds the game object collection.

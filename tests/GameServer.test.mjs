@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { GameServer } from "../build/GameServer.js";
 import { GameMap } from "../build/GameMap.js";
 import { GameServerRequestResponseType } from "../build/GameServerRequestResponse.js";
+import { EnglishTranslation } from "../build/EnglishTranslation.js";
 
 test("a server can implement getMap with a map identifier", () => {
     const map = new GameMap();
@@ -27,7 +28,7 @@ test("a server can implement getMap with a map identifier", () => {
         gameServerConnected() {},
         gameServerDisconnected() {}
     };
-    const server = new TestGameServer();
+    const server = new TestGameServer(new EnglishTranslation());
     server.setDelegate(delegate);
     assert.equal(server.getDelegate(), delegate);
     assert.equal(server.getMap("example"), map);

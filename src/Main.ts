@@ -15,7 +15,7 @@ function main(options: { debugEnabled?: string } = {}) {
     }
     const context = new Context(canvas, debugEnabled, translation)
     const startState = new CompanyLogoState(StateName.CompanyLogo, context)
-    context.start(startState, new SinglePlayerGameServer())
+    context.start(startState, new SinglePlayerGameServer(translation))
     new GameLoop(context).start()
 }
 main()

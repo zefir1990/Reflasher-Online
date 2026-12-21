@@ -17,6 +17,7 @@ import { GameMapTileEntity } from "./GameMapTileEntity.js"
 import { Paths } from "./Paths.js"
 import { GameCover } from "./GameCover.js"
 import type { GameServer } from "./GameServer.js"
+import type { GameObject } from "./GameObject.js"
 import type { StateName } from "./StateName.js"
 import { GameServerRequestResponseType } from "./GameServerRequestResponse.js"
 export class InGameState {
@@ -41,6 +42,7 @@ export class InGameState {
     private declare mapGenerator: MapGenerator
     private declare gameServer: GameServer
     private declare currentPlayerGameObjectName: string
+    private gameObject: GameObject[] = []
     declare static initialApplesCount: number
     declare static appleStartHeight: number
     declare static snowballRadius: number
@@ -343,6 +345,7 @@ export class InGameState {
         this.gameCover.hide()
     }
     step() {
+        this.gameObject = this.context.gameServer.getGameObjects()
         this.updateGameCover()
         this.moveProjectile()
         this.moveLight()

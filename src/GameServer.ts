@@ -2,9 +2,12 @@ import type { GameMap } from "./GameMap.js"
 import type { GameObject } from "./GameObject.js"
 import type { GameServerRequestResponse } from "./GameServerRequestResponse.js"
 import type { GameServerDelegate } from "./GameServerDelegate.js"
+import type { Translation } from "./Translation.js"
 
 export abstract class GameServer {
     protected delegate?: WeakRef<GameServerDelegate>
+
+    constructor(protected readonly translation: Translation) {}
 
     setDelegate(delegate: GameServerDelegate): void {
         this.delegate = new WeakRef(delegate)

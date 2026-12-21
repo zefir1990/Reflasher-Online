@@ -1,25 +1,26 @@
 import { GameMap } from "./GameMap.js"
-import type { GameObject } from "./GameObject.js"
+import { GameObject } from "./GameObject.js"
 import { GameServerRequestResponseType } from "./GameServerRequestResponse.js"
 import type { GameServerRequestResponse } from "./GameServerRequestResponse.js"
 import type { MapBounds } from "./GameMap.js"
 import { GameServer } from "./GameServer.js"
 import { GameServerDisconnectionReasonType } from "./GameServerDisconnectionReason.js"
 import { GameVector2D } from "./GameVector2D.js"
+import { GameVector3D } from "./GameVector3D.js"
 import { MapGenerator } from "./MapGenerator.js"
+import type { Translation } from "./Translation.js"
 
 export class SinglePlayerGameServer extends GameServer {
     private readonly cachedMaps = new Map<string, GameMap>()
     private readonly gameObjects: GameObject[] = []
-    private readonly gameUserNames = new Set<string>()
 
-    constructor(private readonly initialBounds: MapBounds = {
+    constructor(translation: Translation, private readonly initialBounds: MapBounds = {
         minimumX: -4,
         maximumX: 4,
         minimumY: -4,
         maximumY: 4
     }) {
-        super()
+        super(translation)
     }
 
     connect(): void {
@@ -37,12 +38,12 @@ export class SinglePlayerGameServer extends GameServer {
     registerNewGameUser(name: string): GameServerRequestResponse {
         const normalizedName = name.trim()
         if (!normalizedName) {
-            return { type: GameServerRequestResponseType.Fail, message: "User name must not be empty" }
+            return { type: GameServerRequestResponseType.Fail, message: this.translation.userNameIsEmptyError }
         }
-        if (this.gameUserNames.has(normalizedName)) {
-            return { type: GameServerRequestResponseType.Fail, message: "User name already exists" }
+        if (this.gameObjects.some(gameObject => gameObject.name === normalizedName)) {
+            return { type: GameServerRequestResponseType.Fail, message: this.translation.userNameAlreadyExistsError }
         }
-        this.gameUserNames.add(normalizedName)
+        this.gameObjects.push(new GameObject(normalizedName, GameVector3D.zero()))
         return { type: GameServerRequestResponseType.OK }
     }
 
