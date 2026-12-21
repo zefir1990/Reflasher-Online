@@ -3,14 +3,16 @@ import { raiseCriticalError } from "./Runtime.js";
 import { CompanyLogoState } from "./CompanyLogoState.js";
 import { GameLoop } from "./GameLoop.js";
 import { SinglePlayerGameServer } from "./SinglePlayerGameServer.js";
+import { TranslationFactory } from "./TranslationFactory.js";
 function main(options = {}) {
     const debugEnabled = options["debugEnabled"] === "true";
+    const translation = TranslationFactory.translationInstanceFromClientLocale();
     const canvas = document.querySelector("canvas");
     if (!canvas) {
-        raiseCriticalError("Can't start game Canvas is null!!!");
+        raiseCriticalError(translation.canvasIsNullError);
         return;
     }
-    const context = new Context(canvas, debugEnabled, new SinglePlayerGameServer());
+    const context = new Context(canvas, debugEnabled, new SinglePlayerGameServer(), translation);
     const startState = new CompanyLogoState("CompanyLogo", context);
     context.start(startState);
     new GameLoop(context).start();

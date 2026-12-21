@@ -108,6 +108,10 @@ Arctica-Game/
     ├── GameLoop.js             Animation frame scheduling and timing
     ├── GameServer.js           Abstract game server base class
     ├── GameObject.js           Named object with a three-dimensional position
+    ├── Translation.js          Abstract translated string getters
+    ├── TranslationFactory.js   Client language selection
+    ├── EnglishTranslation.js  English messages
+    ├── RussianTranslation.js  Russian messages
     ├── SinglePlayerGameServer.js   On-demand map generation, caching, and game objects
     ├── Context.js              Application context and state machine
     ├── SceneController.js      Three.js scene, renderers, models, CSS3D
@@ -131,7 +135,7 @@ CompanyLogoState
   ↺ level 1 after level 100
 ```
 
-- `Context` owns the canvas, renderer, scene controller, background music, translator, current state, and game server passed to state initialization.
+- `Context` owns the canvas, renderer, scene controller, background music, current state, and game server passed to state initialization.
 - `SceneController` wraps Three.js: renderers, camera, lights, models, animations, picking, and CSS3D objects.
 - `GameCover` shows the `GameCover.jpg` curtain for 5 seconds while `InGameState` loads the level behind it.
 - `MapController` owns the logical tile grid and handles tile queries and updates.
@@ -139,7 +143,6 @@ CompanyLogoState
 - `MapAdapter` mirrors the logical grid into 3D scene objects and removes tiles outside the visible region.
 - `SimplePhysicsController` performs raycast-based collision checks for movable objects.
 - `DecorControls` and the `SceneObjectCommand*` classes provide small command-based animations.
-- `Translator` reads strings from `LocalizedStrings.js` and selects the locale from the browser's preferred languages.
 
 The visible map area is derived from the camera frustum's intersection with the ground plane, so generated and rendered tiles follow the camera position and viewport. The main loop is capped at roughly 60 FPS in `build/Main.js`.
 
@@ -170,7 +173,6 @@ The Draco decoder lives at `build/three/examples/jsm/libs/draco/`. Keep those fi
 - `build/Runtime.js` defines a no-op `debugPrint`. Uncomment its `console.log` to enable logging.
 - The debug flag is read in `build/Main.js` as `options.debugEnabled === "true"`. Pass options to `main(...)` if you need `Context` to print errors instead of showing alerts.
 - `InGameState` exposes itself as `document.__global_arctica_inGameState`; `fireProjectile()` and level state can be inspected from the browser console.
-- Localization keys are defined in `build/LocalizedStrings.js`.
 - Gameplay tuning values live in `build/InGameState.js` (`lastLevel`, `applesCount`, `snowballSharkRemoveProbability`) and `build/Options.js` (`roomSizeLimit`).
 
 ## Known issues
