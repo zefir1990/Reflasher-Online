@@ -7,7 +7,8 @@ import { SimplePhysicsController } from './SimplePhysicsController.js';
 import { GameSettings } from './GameSettings.js';
 import { debugPrint } from './Runtime.js';
 export class Context {
-    constructor(debugEnabled) {
+    constructor(debugEnabled, gameServer) {
+        this.gameServer = gameServer;
         this.isRunning = false;
         this.translator = new Translator();
         this.canvas = document.querySelector("canvas");
@@ -41,7 +42,7 @@ export class Context {
     transitionTo(state) {
         debugPrint(`Transitioning to ${state.name}`);
         this.state = state;
-        this.state.initialize();
+        this.state.initialize(this.gameServer);
     }
     step() {
         this.state.step();

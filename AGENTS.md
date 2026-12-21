@@ -92,7 +92,7 @@ Key modules in `src/` (compiled counterparts live in `build/`):
 
 - `Main.ts` starts the game.
 - `GameLoop.ts` schedules animation frames and steps the game at up to 60 FPS.
-- `Context.ts` owns the canvas, scene controller, background music, translator, and current state.
+- `Context.ts` owns the canvas, scene controller, background music, translator, current state, and game server passed to state initialization.
 - `BackgroundMusic.ts` loops `music.mp3` and resumes playback on the first pointer or key press if autoplay is blocked.
 - `SceneController.ts` wraps Three.js renderers, models, lighting, shadows, CSS3D overlays, and camera-based visible tile bounds.
 - `GameCover.ts` shows the `GameCover.jpg` curtain for 5 seconds.
@@ -103,7 +103,7 @@ Key modules in `src/` (compiled counterparts live in `build/`):
 - `MapAdapter.ts` mirrors visible map tiles and entities into the 3D scene.
 - `InputController.ts` handles mouse and touch input.
 - `VirtualJoystick.ts` renders the virtual joystick.
-- `InGameState.ts` contains gameplay rules, movement, lighting, and level transitions.
+- `InGameState.ts` loads `StartMap` from the server during initialization and contains gameplay rules, movement, lighting, and level transitions.
 - `Paths.ts` defines asset naming and extensions.
 
 ## Conventions

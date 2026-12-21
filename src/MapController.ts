@@ -4,8 +4,8 @@ import { GameMapTileEntity } from "./GameMapTileEntity.js"
 import type { MapPosition, TilePosition } from "./GameMap.js"
 export class MapController {
     declare map: GameMap
-    constructor() {
-        this.map = new GameMap()
+    constructor(map: GameMap = new GameMap()) {
+        this.map = map
     }
     isTeleport(args: TilePosition) {
         const tile = this.map.tileAt({ position: args.position })

@@ -2,8 +2,8 @@ import { GameMap } from "./GameMap.js";
 import { GameVector2D } from "./GameVector2D.js";
 import { GameMapTileEntity } from "./GameMapTileEntity.js";
 export class MapController {
-    constructor() {
-        this.map = new GameMap();
+    constructor(map = new GameMap()) {
+        this.map = map;
     }
     isTeleport(args) {
         const tile = this.map.tileAt({ position: args.position });

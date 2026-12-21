@@ -33,7 +33,8 @@ export class InGameState {
         this.mapAdapter = new MapAdapter(context);
         this.gameCover = new GameCover(InGameState.gameCoverVisibleMilliseconds);
     }
-    initialize() {
+    initialize(gameServer) {
+        this.gameServer = gameServer;
         document.__global_arctica_inGameState = this;
         this.gameCover.show();
         debugPrint("InGameState initialized");
@@ -191,7 +192,7 @@ export class InGameState {
             this.hideProjectile();
         }
         this.context.sceneController.removeAllSceneObjectsExceptCamera();
-        this.mapController = new MapController();
+        this.mapController = new MapController(this.gameServer.getMap(this.levelCount === 1 ? "StartMap" : `Level${this.levelCount}`));
         this.mapAdapter = new MapAdapter(this.context);
         this.mapGenerator = new MapGenerator(this.mapController.map);
         this.context.sceneController.switchSkyboxIfNeeded({
@@ -210,19 +211,8 @@ export class InGameState {
         this.moveCamera();
         debugPrint(this.previousHeroPosition);
         this.previousHeroPosition = startHeroPosition;
-        const heroPosition = this.context.sceneController.sceneObjectPosition(Names.Hero);
-        const heroPositionX = Math.floor(heroPosition.x);
-        const heroPositionY = Math.floor(heroPosition.z);
-        const centerCursor = new GameVector2D(heroPositionX, heroPositionY);
         const bounds = this.context.sceneController.visibleTileBounds();
-        this.mapGenerator.generateRegion({
-            bounds,
-            onlyFloor: true,
-            overwrite: false
-        });
-        this.mapGenerator.putTeleportRandomly({
-            startCursor: centerCursor
-        });
+        this.mapGenerator.generateRegion({ bounds, onlyFloor: true });
         this.previousVisionBounds = bounds;
         this.adaptMap(bounds);
         this.heroHeading = InGameState.initialHeroHeading;

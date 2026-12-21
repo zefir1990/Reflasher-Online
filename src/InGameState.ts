@@ -16,6 +16,7 @@ import { GameVector2D } from "./GameVector2D.js"
 import { GameMapTileEntity } from "./GameMapTileEntity.js"
 import { Paths } from "./Paths.js"
 import { GameCover } from "./GameCover.js"
+import type { GameServer } from "./GameServer.js"
 export class InGameState {
     declare projectileRotation: THREE.Euler | GameTypes.GameVector3
     declare projectileDistance: number
@@ -36,6 +37,7 @@ export class InGameState {
     declare projectile: string | null
     declare hud: HTMLDivElement | undefined
     declare mapGenerator: MapGenerator
+    declare gameServer: GameServer
     declare static initialApplesCount: number
     declare static appleStartHeight: number
     declare static snowballRadius: number
@@ -69,7 +71,8 @@ export class InGameState {
         this.mapAdapter = new MapAdapter(context)
         this.gameCover = new GameCover(InGameState.gameCoverVisibleMilliseconds)
     }
-    initialize() {
+    initialize(gameServer: GameServer) {
+        this.gameServer = gameServer
         document.__global_arctica_inGameState = this
         this.gameCover.show()
         debugPrint("InGameState initialized")
@@ -227,7 +230,7 @@ export class InGameState {
             this.hideProjectile()
         }
         this.context.sceneController.removeAllSceneObjectsExceptCamera()
-        this.mapController = new MapController()
+        this.mapController = new MapController(this.gameServer.getMap(this.levelCount === 1 ? "StartMap" : `Level${this.levelCount}`))
         this.mapAdapter = new MapAdapter(this.context)
         this.mapGenerator = new MapGenerator(this.mapController.map)
         this.context.sceneController.switchSkyboxIfNeeded({
@@ -246,19 +249,8 @@ export class InGameState {
         this.moveCamera()
         debugPrint(this.previousHeroPosition)
         this.previousHeroPosition = startHeroPosition
-        const heroPosition = this.context.sceneController.sceneObjectPosition(Names.Hero)
-        const heroPositionX = Math.floor(heroPosition.x)
-        const heroPositionY = Math.floor(heroPosition.z)
-        const centerCursor = new GameVector2D(heroPositionX, heroPositionY)
         const bounds = this.context.sceneController.visibleTileBounds()
-        this.mapGenerator.generateRegion({
-            bounds,
-            onlyFloor: true,
-            overwrite: false
-        })
-        this.mapGenerator.putTeleportRandomly({
-            startCursor: centerCursor
-        })
+        this.mapGenerator.generateRegion({ bounds, onlyFloor: true })
         this.previousVisionBounds = bounds
         this.adaptMap(bounds)
         this.heroHeading = InGameState.initialHeroHeading

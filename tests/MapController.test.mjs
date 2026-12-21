@@ -2,6 +2,13 @@ import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { GameVector2D } from "../build/GameVector2D.js";
 import { MapController } from "../build/MapController.js";
+import { GameMap } from "../build/GameMap.js";
+
+test("the controller uses the supplied map", () => {
+    const map = new GameMap();
+    const controller = new MapController(map);
+    assert.equal(controller.map, map);
+});
 
 test("tile queries distinguish floors, walls, entities, and unknown positions", () => {
     const controller = new MapController();

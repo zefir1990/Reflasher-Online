@@ -7,6 +7,7 @@ import { SimplePhysicsController } from './SimplePhysicsController.js'
 import { GameSettings } from './GameSettings.js'
 import { debugPrint } from './Runtime.js'
 import type { GameState } from "./GameTypes.js"
+import type { GameServer } from "./GameServer.js"
 export class Context {
     declare isRunning: boolean
     declare translator: Translator
@@ -16,7 +17,7 @@ export class Context {
     declare gameData: GameData
     declare state: GameState
     declare sceneController: SceneController
-    constructor(debugEnabled: boolean) {
+    constructor(debugEnabled: boolean, readonly gameServer: GameServer) {
         this.isRunning = false
         this.translator = new Translator()
         this.canvas = document.querySelector("canvas")!
@@ -50,7 +51,7 @@ export class Context {
     transitionTo(state: GameState) {
         debugPrint(`Transitioning to ${state.name}`)
         this.state = state
-        this.state.initialize()
+        this.state.initialize(this.gameServer)
     }
     step() {
         this.state.step()

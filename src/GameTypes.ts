@@ -1,4 +1,5 @@
 import type { Context } from "./Context.js"
+import type { GameServer } from "./GameServer.js"
 import type { DecorControls } from "./DecorControls.js"
 import type { GameInputMouseEvent } from "./GameInputMouseEvent.js"
 import type { Vector3Position } from "./GameVector3.js"
@@ -40,7 +41,7 @@ export interface SceneDelegate {
 
 export interface GameState {
     name: string
-    initialize(): void
+    initialize(gameServer: GameServer): void
     step(): void
 }
 

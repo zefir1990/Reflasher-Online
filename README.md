@@ -130,7 +130,7 @@ CompanyLogoState
   ↺ level 1 after level 100
 ```
 
-- `Context` owns the canvas, renderer, scene controller, background music, translator, and current state.
+- `Context` owns the canvas, renderer, scene controller, background music, translator, current state, and game server passed to state initialization.
 - `SceneController` wraps Three.js: renderers, camera, lights, models, animations, picking, and CSS3D objects.
 - `GameCover` shows the `GameCover.jpg` curtain for 5 seconds while `InGameState` loads the level behind it.
 - `MapController` owns the logical tile grid and handles tile queries and updates.

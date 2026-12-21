@@ -2,9 +2,10 @@ import { Context } from "./Context.js";
 import { raiseCriticalError } from "./Runtime.js";
 import { CompanyLogoState } from "./CompanyLogoState.js";
 import { GameLoop } from "./GameLoop.js";
+import { SinglePlayerServer } from "./SinglePlayerServer.js";
 function main(options = {}) {
     const debugEnabled = options["debugEnabled"] === "true";
-    const context = new Context(debugEnabled);
+    const context = new Context(debugEnabled, new SinglePlayerServer());
     const canvas = context.canvas;
     if (canvas) {
         const startState = new CompanyLogoState("CompanyLogo", context);
