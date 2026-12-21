@@ -59,7 +59,7 @@ Tests live in `tests/` and use `node:test` and `node:assert`. Keep tests indepen
 | --- | --- |
 | `tests/GameServer.test.mjs` | Abstract server construction and the `getMap(mapId)` contract |
 | `tests/GameObject.test.mjs` | Object name and three-dimensional position |
-| `tests/SinglePlayerServer.test.mjs` | Map generation and caching by identifier |
+| `tests/SinglePlayerGameServer.test.mjs` | Map generation, caching, game object retrieval, and user registration |
 | `tests/GameLoop.test.mjs` | Frame timing and stopping when the context stops |
 | `tests/MapController.test.mjs` | Tile queries, footprint collision checks, and entity removal |
 | `tests/MapGenerator.test.mjs` | Region bounds, existing tiles, random entities, rooms, and teleport paths |
@@ -93,13 +93,15 @@ Key modules in `src/` (compiled counterparts live in `build/`):
 
 - `Main.ts` starts the game.
 - `GameLoop.ts` schedules animation frames and steps the game at up to 60 FPS.
-- `Context.ts` owns the canvas, scene controller, background music, translator, current state, and game server passed to state initialization.
+- `Main.ts` resolves the canvas and passes it to `Context` along with the game server.
+- `Context.ts` owns the scene controller, background music, translator, current state, and game server passed to state initialization.
 - `BackgroundMusic.ts` loops `music.mp3` and resumes playback on the first pointer or key press if autoplay is blocked.
 - `SceneController.ts` wraps Three.js renderers, models, lighting, shadows, CSS3D overlays, and camera-based visible tile bounds.
 - `GameCover.ts` shows the `GameCover.jpg` curtain for 5 seconds.
-- `GameServer.ts` defines the abstract server interface, including `getMap(mapId)` returning a `GameMap`.
+- `GameServer.ts` defines map retrieval, game object retrieval, and `registerNewGameUser(name)` returning a `GameServerRequestResponse`.
+- `GameServerRequestResponse.ts` defines the `OK` and `Fail` response variants. The `Fail` variant includes a message.
 - `GameObject.ts` defines a named object with a three-dimensional position using `GameVector3D`.
-- `SinglePlayerServer.ts` generates maps on demand and caches them by identifier.
+- `SinglePlayerGameServer.ts` generates maps on demand, caches them by identifier, and holds the game object collection.
 - `MapController.ts` owns the logical tile grid and handles tile queries and updates.
 - `MapGenerator.ts` generates procedural regions, rooms, entities, and teleport paths.
 - `MapAdapter.ts` mirrors visible map tiles and entities into the 3D scene.

@@ -7,19 +7,15 @@ import { SimplePhysicsController } from './SimplePhysicsController.js';
 import { GameSettings } from './GameSettings.js';
 import { debugPrint } from './Runtime.js';
 export class Context {
-    constructor(debugEnabled, gameServer) {
+    constructor(canvas, debugEnabled, gameServer) {
         this.gameServer = gameServer;
         this.isRunning = false;
         this.translator = new Translator();
-        this.canvas = document.querySelector("canvas");
+        this.canvas = canvas;
         this.backgroundMusic = new BackgroundMusic("./music.mp3", 0.7);
         this.debugEnabled = debugEnabled;
         this.gameData = new GameData();
         this.state = new IdleState("Idle State", this);
-        if (!this.canvas || this.canvas == undefined) {
-            this.raiseCriticalError("1Canvas in NULL!!!!");
-        }
-        const canvas = this.canvas;
         const physicsController = new SimplePhysicsController();
         const gameSettings = GameSettings.default();
         this.sceneController = new SceneController(canvas, physicsController, false, gameSettings, false);

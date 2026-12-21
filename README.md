@@ -108,7 +108,7 @@ Arctica-Game/
     ├── GameLoop.js             Animation frame scheduling and timing
     ├── GameServer.js           Abstract game server base class
     ├── GameObject.js           Named object with a three-dimensional position
-    ├── SinglePlayerServer.js   On-demand map generation and caching
+    ├── SinglePlayerGameServer.js   On-demand map generation, caching, and game objects
     ├── Context.js              Application context and state machine
     ├── SceneController.js      Three.js scene, renderers, models, CSS3D
     ├── MapController.js        Tile queries and updates

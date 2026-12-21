@@ -1,8 +1,9 @@
 import { GameMap } from "./GameMap.js";
+import { GameServerRequestResponseType } from "./GameServerRequestResponse.js";
 import { GameServer } from "./GameServer.js";
 import { GameVector2D } from "./GameVector2D.js";
 import { MapGenerator } from "./MapGenerator.js";
-export class SinglePlayerServer extends GameServer {
+export class SinglePlayerGameServer extends GameServer {
     constructor(initialBounds = {
         minimumX: -4,
         maximumX: 4,
@@ -12,6 +13,22 @@ export class SinglePlayerServer extends GameServer {
         super();
         this.initialBounds = initialBounds;
         this.cachedMaps = new Map();
+        this.gameObjects = [];
+        this.gameUserNames = new Set();
+    }
+    getGameObjects() {
+        return this.gameObjects;
+    }
+    registerNewGameUser(name) {
+        const normalizedName = name.trim();
+        if (!normalizedName) {
+            return { type: GameServerRequestResponseType.Fail, message: "User name must not be empty" };
+        }
+        if (this.gameUserNames.has(normalizedName)) {
+            return { type: GameServerRequestResponseType.Fail, message: "User name already exists" };
+        }
+        this.gameUserNames.add(normalizedName);
+        return { type: GameServerRequestResponseType.OK };
     }
     getMap(mapId) {
         const cachedMap = this.cachedMaps.get(mapId);
