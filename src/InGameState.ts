@@ -84,7 +84,7 @@ export class InGameState {
             return
         }
         this.currentPlayerGameObjectName = playerName
-        document.__global_arctica_inGameState = this
+        document.__global_reflasherOnline_inGameState = this
         this.gameCover.show()
         debugPrint("InGameState initialized")
         debugPrint(this.context)
@@ -213,7 +213,7 @@ export class InGameState {
     }
     addFireButton() {
         const projectileButton = document.createElement('div')
-        projectileButton.innerHTML = `<img onclick='document.__global_arctica_inGameState.fireProjectile()' src='${Paths.assetsDirectory}/space.demensdeum.arctica.attack.button.texture.png'/>`
+        projectileButton.innerHTML = `<img onclick='document.__global_reflasherOnline_inGameState.fireProjectile()' src='${Paths.assetsDirectory}/space.demensdeum.arctica.attack.button.texture.png'/>`
         projectileButton.style.color = "clear"
         projectileButton.style.backgroundColor = 'rgba(128, 128, 128, 0.0)'
         this.context.sceneController.addCssPlaneObject({
