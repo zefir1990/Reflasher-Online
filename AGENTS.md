@@ -10,6 +10,25 @@ Edit TypeScript sources in `src/`. Run `npm ci` to install development dependenc
 
 Do not use explicit or inferred unrestricted types in game source. The build checks for them with `scripts/check-types.mjs`.
 
+## Project Structure
+
+```text
+index.html              Browser entry point and import map
+style.css               Page and interface styles
+src/                    TypeScript game source
+build/                  Compiled browser modules and vendored Three.js
+build/three/            Three.js and its required addons and Draco decoder
+assets/                 Models, textures, skyboxes, and credits
+tests/                  Node.js unit tests
+scripts/check-types.mjs  TypeScript type checks
+tsconfig.json           TypeScript compiler configuration
+package.json            Build and test commands
+package-lock.json       Locked development dependencies
+run_caddy.py            Local Caddy launcher
+```
+
+Edit modules in `src/` and run `npm run build` to update their JavaScript counterparts in `build/`. Keep the vendored files under `build/three/` unchanged unless the task requires them.
+
 ## Running And Verification
 
 Serve the project over HTTP from the repository root:
@@ -33,6 +52,14 @@ npm test
 ```
 
 Tests live in `tests/` and use `node:test` and `node:assert`. Keep tests independent and control randomness when testing procedural generation. Add or update tests when changing map behavior.
+
+`npm test` checks types, compiles the game, and runs the tests against the compiled modules. Use `node --test` to run tests against an existing build.
+
+| Test file | Coverage |
+| --- | --- |
+| `tests/gameServer.test.mjs` | Abstract server construction and the `getMap(mapId)` contract |
+| `tests/mapController.test.mjs` | Tile queries, footprint collision checks, and entity removal |
+| `tests/mapGenerator.test.mjs` | Region bounds, existing tiles, random entities, rooms, and teleport paths |
 
 After changes affecting the browser game, verify the game in a browser and inspect the console. The known favicon 404 is pre-existing.
 
@@ -59,20 +86,21 @@ The game uses a small state machine:
 CompanyLogoState -> InGameState -> InGameState restarts at level 1 after level 100
 ```
 
-Key modules:
+Key modules in `src/` (compiled counterparts live in `build/`):
 
-- `build/main.js` starts the game and the animation loop.
-- `build/context.js` owns the canvas, scene controller, background music, translator, and current state.
-- `build/backgroundMusic.js` loops `music.mp3` and resumes playback on the first pointer or key press if autoplay is blocked.
-- `build/sceneController.js` wraps Three.js renderers, models, lighting, shadows, CSS3D overlays, and camera-based visible tile bounds.
-- `build/gameCover.js` shows the `GameCover.jpg` curtain for 5 seconds.
-- `build/mapController.js` owns the logical tile grid and handles tile queries and updates.
-- `build/mapGenerator.js` generates procedural regions, rooms, entities, and teleport paths.
-- `build/mapAdapter.js` mirrors visible map tiles and entities into the 3D scene.
-- `build/inputController.js` handles mouse and touch input.
-- `build/virtualJoystick.js` renders the virtual joystick.
-- `build/inGameState.js` contains gameplay rules, movement, lighting, and level transitions.
-- `build/paths.js` defines asset naming and extensions.
+- `main.ts` starts the game and the animation loop.
+- `context.ts` owns the canvas, scene controller, background music, translator, and current state.
+- `backgroundMusic.ts` loops `music.mp3` and resumes playback on the first pointer or key press if autoplay is blocked.
+- `sceneController.ts` wraps Three.js renderers, models, lighting, shadows, CSS3D overlays, and camera-based visible tile bounds.
+- `gameCover.ts` shows the `GameCover.jpg` curtain for 5 seconds.
+- `gameServer.ts` defines the abstract server interface, including `getMap(mapId)` returning a `GameMap`.
+- `mapController.ts` owns the logical tile grid and handles tile queries and updates.
+- `mapGenerator.ts` generates procedural regions, rooms, entities, and teleport paths.
+- `mapAdapter.ts` mirrors visible map tiles and entities into the 3D scene.
+- `inputController.ts` handles mouse and touch input.
+- `virtualJoystick.ts` renders the virtual joystick.
+- `inGameState.ts` contains gameplay rules, movement, lighting, and level transitions.
+- `paths.ts` defines asset naming and extensions.
 
 ## Conventions
 
@@ -82,6 +110,7 @@ Key modules:
 - Prefer clean code, single responsibility, decomposition, DRY, and established design patterns.
 - Use full variable and method names.
 - Keep `README.md` accurate when changing architecture, controls, assets, or setup.
+- Update `AGENTS.md` whenever the project architecture, directory structure, or module responsibilities change.
 - Keep changes consistent with the existing TypeScript style and rebuild generated JavaScript.
 - Do not edit vendored Three.js modules unless the task requires it.
 

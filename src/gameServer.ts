@@ -1,3 +1,5 @@
+import type { GameMap } from "./gameMap.js";
+
 export abstract class GameServer {
     constructor() {
         if (new.target === GameServer) {
@@ -7,7 +9,7 @@ export abstract class GameServer {
     run(): void {
         throw new Error("GameServer.run must be implemented");
     }
-    getMap(mapId: string): unknown {
+    getMap(mapId: string): GameMap {
         throw new Error("GameServer.getMap must be implemented");
     }
 }

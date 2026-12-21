@@ -1,6 +1,7 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { GameServer } from "../build/gameServer.js";
+import { GameMap } from "../build/gameMap.js";
 
 test("GameServer cannot be instantiated directly", () => {
     assert.throws(() => new GameServer(), TypeError);
@@ -12,10 +13,13 @@ test("getMap requires an implementation", () => {
 });
 
 test("a server can implement getMap with a map identifier", () => {
+    const map = new GameMap();
     class TestGameServer extends GameServer {
         getMap(mapId) {
-            return mapId;
+            assert.equal(mapId, "example");
+            return map;
         }
     }
-    assert.equal(new TestGameServer().getMap("example"), "example");
+    assert.equal(new TestGameServer().getMap("example"), map);
+    assert.ok(map instanceof GameMap);
 });
