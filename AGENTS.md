@@ -93,14 +93,14 @@ Key modules in `src/` (compiled counterparts live in `build/`):
 
 - `Main.ts` starts the game.
 - `GameLoop.ts` schedules animation frames and steps the game at up to 60 FPS.
-- `Main.ts` resolves the canvas and passes it to `Context` along with the game server.
+- `Main.ts` resolves the canvas and translation, creates `Context`, and passes the game server to `Context.start()`.
 - `Context.ts` owns the scene controller, background music, current state, and game server passed to state initialization.
 - `StateName.ts` defines the names used by game states.
 - `BackgroundMusic.ts` loops `music.mp3` and resumes playback on the first pointer or key press if autoplay is blocked.
 - `SceneController.ts` wraps Three.js renderers, models, lighting, shadows, CSS3D overlays, and camera-based visible tile bounds.
 - `GameCover.ts` shows the `GameCover.jpg` curtain for 5 seconds.
 - `GameServer.ts` defines `connect()`, `disconnect()`, map retrieval, game object retrieval, and `registerNewGameUser(name)` returning a `GameServerRequestResponse`.
-- `GameServer.ts` holds its `GameServerDelegate` through a `WeakRef`.
+- `Context` implements `GameServerDelegate` and assigns itself through `GameServer.setDelegate()` when starting. The server holds the delegate through a `WeakRef` and reports connection and disconnection through the delegate.
 - `GameServerRequestResponse.ts` defines the `OK` and `Fail` response variants. The `Fail` variant includes a message.
 - `GameObject.ts` defines a named object with a three-dimensional position using `GameVector3D`.
 - `Translation.ts` defines abstract string getters for translated messages.

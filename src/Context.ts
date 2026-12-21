@@ -7,9 +7,11 @@ import { GameSettings } from './GameSettings.js'
 import { debugPrint } from './Runtime.js'
 import type { GameState } from "./GameTypes.js"
 import type { GameServer } from "./GameServer.js"
+import type { GameServerDelegate } from "./GameServerDelegate.js"
+import type { GameServerDisconnectionReason } from "./GameServerDisconnectionReason.js"
 import type { Translation } from "./Translation.js"
 import { StateName } from "./StateName.js"
-export class Context {
+export class Context implements GameServerDelegate {
     declare isRunning: boolean
     declare canvas: HTMLCanvasElement
     declare backgroundMusic: BackgroundMusic
@@ -17,7 +19,8 @@ export class Context {
     declare gameData: GameData
     declare state: GameState
     declare sceneController: SceneController
-    constructor(canvas: HTMLCanvasElement, debugEnabled: boolean, readonly gameServer: GameServer, readonly translation: Translation) {
+    declare gameServer: GameServer
+    constructor(canvas: HTMLCanvasElement, debugEnabled: boolean, readonly translation: Translation) {
         this.isRunning = false
         this.canvas = canvas
         this.backgroundMusic = new BackgroundMusic("./music.mp3", 0.7)
@@ -29,10 +32,22 @@ export class Context {
         this.sceneController = new SceneController(canvas, physicsController, false, gameSettings, false)
         debugPrint("Game Context Initialized...")
     }
-    start(state: GameState) {
+    start(state: GameState, gameServer: GameServer) {
+        this.gameServer = gameServer
+        gameServer.setDelegate(this)
         this.state = state
         this.isRunning = true
-        this.transitionTo(this.state)
+        gameServer.connect()
+    }
+    gameServerConnected(sender: GameServer): void {
+        if (sender === this.gameServer) {
+            this.transitionTo(this.state)
+        }
+    }
+    gameServerDisconnected(sender: GameServer, reason: GameServerDisconnectionReason): void {
+        if (sender === this.gameServer) {
+            this.isRunning = false
+        }
     }
     raiseCriticalError(error: unknown) {
         if (this.debugEnabled) {

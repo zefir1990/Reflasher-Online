@@ -23,8 +23,12 @@ test("a server can implement getMap with a map identifier", () => {
             return { type: GameServerRequestResponseType.OK };
         }
     }
-    const delegate = {};
-    const server = new TestGameServer(delegate);
+    const delegate = {
+        gameServerConnected() {},
+        gameServerDisconnected() {}
+    };
+    const server = new TestGameServer();
+    server.setDelegate(delegate);
     assert.equal(server.getDelegate(), delegate);
     assert.equal(server.getMap("example"), map);
     assert.ok(map instanceof GameMap);

@@ -7,8 +7,7 @@ import { GameSettings } from './GameSettings.js';
 import { debugPrint } from './Runtime.js';
 import { StateName } from "./StateName.js";
 export class Context {
-    constructor(canvas, debugEnabled, gameServer, translation) {
-        this.gameServer = gameServer;
+    constructor(canvas, debugEnabled, translation) {
         this.translation = translation;
         this.isRunning = false;
         this.canvas = canvas;
@@ -21,10 +20,22 @@ export class Context {
         this.sceneController = new SceneController(canvas, physicsController, false, gameSettings, false);
         debugPrint("Game Context Initialized...");
     }
-    start(state) {
+    start(state, gameServer) {
+        this.gameServer = gameServer;
+        gameServer.setDelegate(this);
         this.state = state;
         this.isRunning = true;
-        this.transitionTo(this.state);
+        gameServer.connect();
+    }
+    gameServerConnected(sender) {
+        if (sender === this.gameServer) {
+            this.transitionTo(this.state);
+        }
+    }
+    gameServerDisconnected(sender, reason) {
+        if (sender === this.gameServer) {
+            this.isRunning = false;
+        }
     }
     raiseCriticalError(error) {
         if (this.debugEnabled) {

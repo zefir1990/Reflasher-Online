@@ -1,23 +1,28 @@
 import { GameMap } from "./GameMap.js";
 import { GameServerRequestResponseType } from "./GameServerRequestResponse.js";
 import { GameServer } from "./GameServer.js";
+import { GameServerDisconnectionReasonType } from "./GameServerDisconnectionReason.js";
 import { GameVector2D } from "./GameVector2D.js";
 import { MapGenerator } from "./MapGenerator.js";
 export class SinglePlayerGameServer extends GameServer {
-    constructor(delegate, initialBounds = {
+    constructor(initialBounds = {
         minimumX: -4,
         maximumX: 4,
         minimumY: -4,
         maximumY: 4
     }) {
-        super(delegate);
+        super();
         this.initialBounds = initialBounds;
         this.cachedMaps = new Map();
         this.gameObjects = [];
         this.gameUserNames = new Set();
     }
-    connect() { }
-    disconnect() { }
+    connect() {
+        this.delegate?.deref()?.gameServerConnected(this);
+    }
+    disconnect() {
+        this.delegate?.deref()?.gameServerDisconnected(this, { type: GameServerDisconnectionReasonType.Requested });
+    }
     getGameObjects() {
         return this.gameObjects;
     }

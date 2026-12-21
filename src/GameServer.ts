@@ -4,9 +4,9 @@ import type { GameServerRequestResponse } from "./GameServerRequestResponse.js"
 import type { GameServerDelegate } from "./GameServerDelegate.js"
 
 export abstract class GameServer {
-    protected readonly delegate: WeakRef<GameServerDelegate>
+    protected delegate?: WeakRef<GameServerDelegate>
 
-    constructor(delegate: GameServerDelegate) {
+    setDelegate(delegate: GameServerDelegate): void {
         this.delegate = new WeakRef(delegate)
     }
 

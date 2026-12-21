@@ -1,5 +1,5 @@
 export class GameServer {
-    constructor(delegate) {
+    setDelegate(delegate) {
         this.delegate = new WeakRef(delegate);
     }
 }
