@@ -81,6 +81,7 @@ Arctica-Game/
 │   └── CREDITS.md              Asset attribution
 └── build/
     ├── main.js                 Bootstrap and animation loop
+    ├── gameServer.js           Abstract game server base class
     ├── context.js              Application context and state machine
     ├── sceneController.js      Three.js scene, renderers, models, CSS3D
     ├── mapController.js        Grid/level generation logic
