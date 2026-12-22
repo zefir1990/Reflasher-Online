@@ -30,8 +30,16 @@ impl Default for Quaternion {
 #[derive(Clone, Debug, Serialize, PartialEq)]
 pub struct GameObject {
     pub name: String,
+    #[serde(rename = "type")]
+    pub object_type: GameObjectType,
     pub position: Position,
     pub rotation: Quaternion,
+}
+
+#[derive(Clone, Copy, Debug, Serialize, PartialEq)]
+pub enum GameObjectType {
+    Hero,
+    Robot,
 }
 
 #[derive(Clone, Copy, Debug, Serialize, PartialEq)]

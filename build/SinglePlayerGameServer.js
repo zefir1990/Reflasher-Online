@@ -1,5 +1,6 @@
 import { GameMap } from "./GameMap.js";
 import { GameObject } from "./GameObject.js";
+import { GameObjectType } from "./GameObjectType.js";
 import { GameServerRequestResponseType } from "./GameServerRequestResponse.js";
 import { GameServer } from "./GameServer.js";
 import { GameServerDisconnectionReasonType } from "./GameServerDisconnectionReason.js";
@@ -18,7 +19,7 @@ export class SinglePlayerGameServer extends GameServer {
         this.generatesMapsLocally = true;
         this.cachedMaps = new Map();
         this.gameObjects = [
-            new GameObject("test-game-object", new GameVector3D(1, 0, -0.5))
+            new GameObject("test-game-object", new GameVector3D(1, 0, -0.5), GameObjectType.Robot)
         ];
         this.registeredPlayerName = "";
     }

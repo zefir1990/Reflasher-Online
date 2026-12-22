@@ -1,5 +1,5 @@
 use crate::map_generator::generate_map;
-use crate::model::{GameMap, GameObject, Position, Quaternion};
+use crate::model::{GameMap, GameObject, GameObjectType, Position, Quaternion};
 use std::collections::BTreeMap;
 
 pub struct GameWorld {
@@ -11,6 +11,7 @@ impl Default for GameWorld {
     fn default() -> Self {
         let test_object = GameObject {
             name: "test-game-object".into(),
+            object_type: GameObjectType::Robot,
             position: Position {
                 x: 1.0,
                 y: 0.0,
@@ -43,6 +44,7 @@ impl GameWorld {
             name.into(),
             GameObject {
                 name: name.into(),
+                object_type: GameObjectType::Hero,
                 position: Position::default(),
                 rotation: Quaternion::default(),
             },

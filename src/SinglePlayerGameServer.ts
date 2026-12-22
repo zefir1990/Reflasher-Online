@@ -1,6 +1,7 @@
 import type { HeroUpdate } from "./HeroUpdate.js"
 import { GameMap } from "./GameMap.js"
 import { GameObject } from "./GameObject.js"
+import { GameObjectType } from "./GameObjectType.js"
 import { GameServerRequestResponseType } from "./GameServerRequestResponse.js"
 import type { GameServerRequestResponse } from "./GameServerRequestResponse.js"
 import type { MapBounds } from "./GameMap.js"
@@ -15,7 +16,7 @@ export class SinglePlayerGameServer extends GameServer {
     override readonly generatesMapsLocally = true
     private readonly cachedMaps = new Map<string, GameMap>()
     private readonly gameObjects: GameObject[] = [
-        new GameObject("test-game-object", new GameVector3D(1, 0, -0.5))
+        new GameObject("test-game-object", new GameVector3D(1, 0, -0.5), GameObjectType.Robot)
     ]
     private registeredPlayerName = ""
 

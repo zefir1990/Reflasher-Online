@@ -63,7 +63,7 @@ test("the WebSocket server sends positions and receives game objects", () => {
     const { server, socket } = createServer()
     server.applyHeroUpdates(new HeroUpdate(new GameVector3D(1, 2, 3), new GameQuaternion(0, 1, 0, 0)))
     assert.deepEqual(socket.messages[0], { type: "applyHeroUpdates", position: { x: 1, y: 2, z: 3 }, rotation: { x: 0, y: 1, z: 0, w: 0 } })
-    socket.receive({ type: "gameObjects", objects: [{ name: "Bear", position: { x: 1, y: 2, z: 3 }, rotation: { x: 0, y: 1, z: 0, w: 0 } }] })
+    socket.receive({ type: "gameObjects", objects: [{ name: "Bear", type: "Hero", position: { x: 1, y: 2, z: 3 }, rotation: { x: 0, y: 1, z: 0, w: 0 } }] })
     assert.deepEqual(server.getGameObjects()[0].position, new GameVector3D(1, 2, 3))
     socket.receive({ type: "gameObjects", objects: [{ name: "Invalid", position: {} }] })
     assert.equal(server.getGameObjects()[0].name, "Bear")
@@ -118,8 +118,8 @@ test("two clients send hero updates and synchronize only the other player's tran
     first.server.applyHeroUpdates(new HeroUpdate(new GameVector3D(3, 0, -2), new GameQuaternion(0, 1, 0, 0)))
     second.server.applyHeroUpdates(new HeroUpdate(new GameVector3D(-4, 0, 5), GameQuaternion.identity()))
     const objects = [
-        { name: "First", position: first.socket.messages[0].position, rotation: first.socket.messages[0].rotation },
-        { name: "Second", position: second.socket.messages[0].position, rotation: second.socket.messages[0].rotation }
+        { name: "First", type: "Hero", position: first.socket.messages[0].position, rotation: first.socket.messages[0].rotation },
+        { name: "Second", type: "Hero", position: second.socket.messages[0].position, rotation: second.socket.messages[0].rotation }
     ]
     first.socket.receive({ type: "gameObjects", objects })
     second.socket.receive({ type: "gameObjects", objects })

@@ -2,6 +2,7 @@ import { GameMap } from "./GameMap.js";
 import { GameMapTile } from "./GameMapTile.js";
 import { GameMapTileEntity } from "./GameMapTileEntity.js";
 import { GameObject } from "./GameObject.js";
+import { GameObjectType } from "./GameObjectType.js";
 import { GameQuaternion } from "./GameQuaternion.js";
 import { GameVector3D } from "./GameVector3D.js";
 import { GameServerRequestResponseType } from "./GameServerRequestResponse.js";
@@ -49,7 +50,11 @@ export function decodeGameObjects(value) {
             !Number.isFinite(rotationZ) || !Number.isFinite(rotationW)) {
             return undefined;
         }
-        objects.push(new GameObject(object.name, new GameVector3D(x, y, z), new GameQuaternion(rotationX, rotationY, rotationZ, rotationW)));
+        const type = Object.values(GameObjectType).find(type => type === object.type);
+        if (type === undefined) {
+            return undefined;
+        }
+        objects.push(new GameObject(object.name, new GameVector3D(x, y, z), type, new GameQuaternion(rotationX, rotationY, rotationZ, rotationW)));
     }
     return objects;
 }

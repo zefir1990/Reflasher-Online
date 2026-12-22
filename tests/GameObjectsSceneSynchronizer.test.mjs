@@ -54,3 +54,16 @@ test("objects are recreated after the scene resets", () => {
     synchronizer.synchronize(objects, "Player")
     assert.ok(scene.objects.has("gameObject:Other"))
 })
+import { GameObjectType } from "../build/GameObjectType.js"
+
+test("robots use the robot model and type changes replace the scene model", () => {
+    const scene = new TestScene()
+    const synchronizer = new GameObjectsSceneSynchronizer(scene)
+    const position = GameVector3D.zero()
+    synchronizer.synchronize([new GameObject("Other", position, GameObjectType.Robot)], "Player")
+    const robot = scene.objects.get("gameObject:Other")
+    assert.equal(robot.modelName, "site.zefir.reflasher.online.robot")
+    synchronizer.synchronize([new GameObject("Other", position, GameObjectType.Hero)], "Player")
+    assert.notEqual(scene.objects.get("gameObject:Other"), robot)
+    assert.equal(scene.objects.get("gameObject:Other").modelName, GameObjectsSceneSynchronizer.bearModelName)
+})

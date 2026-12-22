@@ -1,6 +1,6 @@
 use crate::game_world::GameWorld;
 use crate::map_generator::generate_map;
-use crate::model::{Position, Quaternion, TileEntity};
+use crate::model::{GameObjectType, Position, Quaternion, TileEntity};
 use serde_json::json;
 
 #[test]
@@ -17,8 +17,16 @@ fn maps_are_deterministic_and_have_a_connected_teleport() {
 #[test]
 fn players_are_registered_updated_and_removed() {
     let mut world = GameWorld::default();
+    assert_eq!(world.objects()[0].object_type, GameObjectType::Robot);
     assert!(world.register("").is_err());
     assert!(world.register("Bear").is_ok());
+    let player = world
+        .objects()
+        .into_iter()
+        .find(|object| object.name == "Bear")
+        .unwrap();
+    assert_eq!(player.object_type, GameObjectType::Hero);
+    assert_eq!(serde_json::to_value(player).unwrap()["type"], "Hero");
     assert!(world.register("Bear").is_err());
     let position = Position {
         x: 2.0,

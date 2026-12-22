@@ -32,7 +32,7 @@ test("the server connects and disconnects", () => {
 
 test("the server exposes its game objects", () => {
     const server = new SinglePlayerGameServer(new EnglishTranslation())
-    assert.deepEqual(server.getGameObjects(), [new GameObject("test-game-object", new GameVector3D(1, 0, -0.5))])
+    assert.deepEqual(server.getGameObjects(), [new GameObject("test-game-object", new GameVector3D(1, 0, -0.5), GameObjectType.Robot)])
 })
 
 test("the server registers unique nonempty user names", () => {
@@ -103,3 +103,4 @@ test("generated maps include walls and a walkable starting area", context => {
     map.setApple({ position: new GameVector2D(0, 0) })
     assert.equal(server.getMap("walls").tileAt({ position: new GameVector2D(0, 0) })?.isApple(), true)
 })
+import { GameObjectType } from "../build/GameObjectType.js"
