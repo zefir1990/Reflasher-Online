@@ -2,7 +2,7 @@ import type { GameObject } from "./GameObject.js"
 import type { SceneController } from "./SceneController.js"
 import { GameVector3D } from "./GameVector3D.js"
 
-type GameObjectsScene = Pick<SceneController, "hasSceneObjectWithName" | "addModelAt" | "moveObject" | "removeSceneObjectWithName">
+type GameObjectsScene = Pick<SceneController, "hasSceneObjectWithName" | "addModelAt" | "moveObject" | "rotateObjectWithQuaternion" | "removeSceneObjectWithName">
 
 export class GameObjectsSceneSynchronizer {
     static readonly bearModelName = "space.demensdeum.arctica.hero"
@@ -39,6 +39,7 @@ export class GameObjectsSceneSynchronizer {
                     isMovable: false
                 })
             }
+            this.scene.rotateObjectWithQuaternion({ name: sceneName, rotation: gameObject.rotation })
         }
     }
 }

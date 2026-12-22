@@ -64,7 +64,7 @@ async fn connected_clients_receive_positions_and_removals() {
     send(
         &mut first,
         json!({
-            "type": "applyHeroPosition", "position": { "x": 3, "y": 0, "z": -1 }
+            "type": "applyHeroUpdates", "position": { "x": 3, "y": 0, "z": -1 }, "rotation": { "x": 0, "y": 1, "z": 0, "w": 0 }
         }),
     )
     .await;

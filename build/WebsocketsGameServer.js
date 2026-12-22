@@ -1,3 +1,5 @@
+import { GameServerRequestMethod } from "./GameServerRequestMethod.js";
+import { WebsocketMessageType } from "./WebsocketMessageType.js";
 import { GameServer } from "./GameServer.js";
 import { GameServerDisconnectionReasonType } from "./GameServerDisconnectionReason.js";
 import { decodeGameMap, decodeGameObjects, decodeRegistration, isRecord } from "./GameServerProtocol.js";
@@ -62,7 +64,7 @@ export class WebsocketsGameServer extends GameServer {
         if (cachedMap) {
             return cachedMap;
         }
-        const result = await this.request("getMap", { mapId });
+        const result = await this.request(GameServerRequestMethod.GetMap, { mapId });
         const map = decodeGameMap(result);
         if (!map) {
             throw new Error(this.translation.gameServerResponseError);
@@ -71,15 +73,15 @@ export class WebsocketsGameServer extends GameServer {
         return map;
     }
     async registerNewGameUser(name) {
-        const result = await this.request("registerNewGameUser", { name });
+        const result = await this.request(GameServerRequestMethod.RegisterNewGameUser, { name });
         const registration = decodeRegistration(result);
         if (!registration) {
             throw new Error(this.translation.gameServerResponseError);
         }
         return registration;
     }
-    applyHeroPosition(position) {
-        this.send({ type: "applyHeroPosition", position });
+    applyHeroUpdates(entity) {
+        this.send({ type: WebsocketMessageType.ApplyHeroUpdates, position: entity.position, rotation: entity.rotation });
     }
     request(method, parameters) {
         const identifier = this.nextRequestIdentifier++;
@@ -89,7 +91,7 @@ export class WebsocketsGameServer extends GameServer {
                 reject(new Error(this.translation.gameServerRequestError));
             }, 10000);
             this.pendingRequests.set(identifier, { resolve, reject, timeout });
-            if (!this.send({ type: "request", id: identifier, method, parameters })) {
+            if (!this.send({ type: WebsocketMessageType.Request, id: identifier, method, parameters })) {
                 globalThis.clearTimeout(timeout);
                 this.pendingRequests.delete(identifier);
                 reject(new Error(this.translation.gameServerRequestError));
@@ -122,14 +124,14 @@ export class WebsocketsGameServer extends GameServer {
         if (!isRecord(message)) {
             return;
         }
-        if (message.type === "gameObjects") {
+        if (message.type === WebsocketMessageType.GameObjects) {
             const objects = decodeGameObjects(message.objects);
             if (objects) {
                 this.gameObjects = objects;
             }
             return;
         }
-        if ((message.type !== "response" && message.type !== "error") || typeof message.id !== "number") {
+        if ((message.type !== WebsocketMessageType.Response && message.type !== WebsocketMessageType.Error) || typeof message.id !== "number") {
             return;
         }
         const request = this.pendingRequests.get(message.id);
@@ -138,7 +140,7 @@ export class WebsocketsGameServer extends GameServer {
         }
         this.pendingRequests.delete(message.id);
         globalThis.clearTimeout(request.timeout);
-        if (message.type === "error") {
+        if (message.type === WebsocketMessageType.Error) {
             request.reject(new Error(this.translation.gameServerRequestError));
         }
         else {

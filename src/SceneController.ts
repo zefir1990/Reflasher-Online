@@ -1142,6 +1142,11 @@ export class SceneController {
         sceneObject.threeObject.position.z = args.position.z
         sceneObject.changeDate = Utils.timestamp()
     }
+    rotateObjectWithQuaternion(args: { name: string, rotation: { x: number, y: number, z: number, w: number } }): void {
+        const sceneObject = this.sceneObject(args.name)
+        sceneObject.threeObject.quaternion.set(args.rotation.x, args.rotation.y, args.rotation.z, args.rotation.w)
+        sceneObject.changeDate = Utils.timestamp()
+    }
     rotateObject(args: { name: string, rotation: GameTypes.Vector3Position }) {
         const sceneObject = this.sceneObject(args.name)
         sceneObject.threeObject.rotation.x = args.rotation.x

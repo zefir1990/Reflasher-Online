@@ -8,10 +8,30 @@ pub struct Position {
     pub z: f64,
 }
 
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq)]
+pub struct Quaternion {
+    pub x: f64,
+    pub y: f64,
+    pub z: f64,
+    pub w: f64,
+}
+
+impl Default for Quaternion {
+    fn default() -> Self {
+        Self {
+            x: 0.0,
+            y: 0.0,
+            z: 0.0,
+            w: 1.0,
+        }
+    }
+}
+
 #[derive(Clone, Debug, Serialize, PartialEq)]
 pub struct GameObject {
     pub name: String,
     pub position: Position,
+    pub rotation: Quaternion,
 }
 
 #[derive(Clone, Copy, Debug, Serialize, PartialEq)]

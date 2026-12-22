@@ -2,6 +2,7 @@ import { GameMap } from "./GameMap.js";
 import { GameMapTile } from "./GameMapTile.js";
 import { GameMapTileEntity } from "./GameMapTileEntity.js";
 import { GameObject } from "./GameObject.js";
+import { GameQuaternion } from "./GameQuaternion.js";
 import { GameVector3D } from "./GameVector3D.js";
 import { GameServerRequestResponseType } from "./GameServerRequestResponse.js";
 export function isRecord(value) {
@@ -29,7 +30,7 @@ export function decodeGameObjects(value) {
     }
     const objects = [];
     for (const object of value) {
-        if (!isRecord(object) || typeof object.name !== "string" || !isRecord(object.position)) {
+        if (!isRecord(object) || typeof object.name !== "string" || !isRecord(object.position) || !isRecord(object.rotation)) {
             return undefined;
         }
         const { x, y, z } = object.position;
@@ -37,7 +38,18 @@ export function decodeGameObjects(value) {
             !Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) {
             return undefined;
         }
-        objects.push(new GameObject(object.name, new GameVector3D(x, y, z)));
+        const rotation = object.rotation;
+        const rotationX = rotation.x;
+        const rotationY = rotation.y;
+        const rotationZ = rotation.z;
+        const rotationW = rotation.w;
+        if (typeof rotationX !== "number" || typeof rotationY !== "number" ||
+            typeof rotationZ !== "number" || typeof rotationW !== "number" ||
+            !Number.isFinite(rotationX) || !Number.isFinite(rotationY) ||
+            !Number.isFinite(rotationZ) || !Number.isFinite(rotationW)) {
+            return undefined;
+        }
+        objects.push(new GameObject(object.name, new GameVector3D(x, y, z), new GameQuaternion(rotationX, rotationY, rotationZ, rotationW)));
     }
     return objects;
 }

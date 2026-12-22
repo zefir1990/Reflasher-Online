@@ -1,5 +1,6 @@
 import { strict as assert } from "node:assert"
 import { test } from "node:test"
+import { GameQuaternion } from "../build/GameQuaternion.js"
 import { GameObject } from "../build/GameObject.js"
 import { GameObjectsSceneSynchronizer } from "../build/GameObjectsSceneSynchronizer.js"
 import { GameVector3D } from "../build/GameVector3D.js"
@@ -14,6 +15,9 @@ class TestScene {
     }
     moveObject({ name, position }) {
         this.objects.get(name).position = position
+    }
+    rotateObjectWithQuaternion({ name, rotation }) {
+        this.objects.get(name).quaternion = rotation
     }
     removeSceneObjectWithName(name) {
         this.objects.delete(name)
@@ -31,9 +35,11 @@ test("other game objects are added, moved, and removed without replacing the pla
     assert.equal(model.modelName, GameObjectsSceneSynchronizer.bearModelName)
     assert.deepEqual(model.rotation, GameVector3D.zero())
     other.position.populate(new GameVector3D(4, 0, 1))
+    other.rotation.populate(new GameQuaternion(0, 1, 0, 0))
     synchronizer.synchronize([player, other], player.name)
     assert.equal(scene.objects.get("gameObject:Other"), model)
     assert.deepEqual(model.position, new GameVector3D(4, 0, 1))
+    assert.deepEqual(model.quaternion, new GameQuaternion(0, 1, 0, 0))
     synchronizer.synchronize([player], player.name)
     assert.equal(scene.objects.size, 0)
 })

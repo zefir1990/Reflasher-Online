@@ -5,6 +5,8 @@ import { GameMap } from "../build/GameMap.js"
 import { GameMapTileEntity } from "../build/GameMapTileEntity.js"
 import { GameServerDisconnectionReasonType } from "../build/GameServerDisconnectionReason.js"
 import { GameServerRequestResponseType } from "../build/GameServerRequestResponse.js"
+import { HeroUpdate } from "../build/HeroUpdate.js"
+import { GameQuaternion } from "../build/GameQuaternion.js"
 import { GameVector3D } from "../build/GameVector3D.js"
 import { WebsocketsGameServer } from "../build/WebsocketsGameServer.js"
 
@@ -58,9 +60,9 @@ test("the WebSocket server correlates requests and restores maps", async () => {
 
 test("the WebSocket server sends positions and receives game objects", () => {
     const { server, socket } = createServer()
-    server.applyHeroPosition(new GameVector3D(1, 2, 3))
-    assert.deepEqual(socket.messages[0], { type: "applyHeroPosition", position: { x: 1, y: 2, z: 3 } })
-    socket.receive({ type: "gameObjects", objects: [{ name: "Bear", position: { x: 1, y: 2, z: 3 } }] })
+    server.applyHeroUpdates(new HeroUpdate(new GameVector3D(1, 2, 3), new GameQuaternion(0, 1, 0, 0)))
+    assert.deepEqual(socket.messages[0], { type: "applyHeroUpdates", position: { x: 1, y: 2, z: 3 }, rotation: { x: 0, y: 1, z: 0, w: 0 } })
+    socket.receive({ type: "gameObjects", objects: [{ name: "Bear", position: { x: 1, y: 2, z: 3 }, rotation: { x: 0, y: 1, z: 0, w: 0 } }] })
     assert.deepEqual(server.getGameObjects()[0].position, new GameVector3D(1, 2, 3))
     socket.receive({ type: "gameObjects", objects: [{ name: "Invalid", position: {} }] })
     assert.equal(server.getGameObjects()[0].name, "Bear")

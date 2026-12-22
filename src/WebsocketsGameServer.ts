@@ -1,3 +1,5 @@
+import { GameServerRequestMethod } from "./GameServerRequestMethod.js"
+import { WebsocketMessageType } from "./WebsocketMessageType.js"
 import { GameServer } from "./GameServer.js"
 import { GameServerDisconnectionReasonType } from "./GameServerDisconnectionReason.js"
 import { decodeGameMap, decodeGameObjects, decodeRegistration, isRecord } from "./GameServerProtocol.js"
@@ -5,7 +7,7 @@ import type { GameServerDisconnectionReason } from "./GameServerDisconnectionRea
 import type { GameServerRequestResponse } from "./GameServerRequestResponse.js"
 import type { GameMap } from "./GameMap.js"
 import type { GameObject } from "./GameObject.js"
-import type { GameVector3D } from "./GameVector3D.js"
+import type { HeroUpdate } from "./HeroUpdate.js"
 import type { Translation } from "./Translation.js"
 
 interface PendingRequest {
@@ -82,7 +84,7 @@ export class WebsocketsGameServer extends GameServer {
         if (cachedMap) {
             return cachedMap
         }
-        const result = await this.request("getMap", { mapId })
+        const result = await this.request(GameServerRequestMethod.GetMap, { mapId })
         const map = decodeGameMap(result)
         if (!map) {
             throw new Error(this.translation.gameServerResponseError)
@@ -92,7 +94,7 @@ export class WebsocketsGameServer extends GameServer {
     }
 
     async registerNewGameUser(name: string): Promise<GameServerRequestResponse> {
-        const result = await this.request("registerNewGameUser", { name })
+        const result = await this.request(GameServerRequestMethod.RegisterNewGameUser, { name })
         const registration = decodeRegistration(result)
         if (!registration) {
             throw new Error(this.translation.gameServerResponseError)
@@ -100,11 +102,11 @@ export class WebsocketsGameServer extends GameServer {
         return registration
     }
 
-    applyHeroPosition(position: GameVector3D): void {
-        this.send({ type: "applyHeroPosition", position })
+    applyHeroUpdates(entity: HeroUpdate): void {
+        this.send({ type: WebsocketMessageType.ApplyHeroUpdates, position: entity.position, rotation: entity.rotation })
     }
 
-    private request(method: "getMap" | "registerNewGameUser", parameters: Record<string, string>): Promise<unknown> {
+    private request(method: GameServerRequestMethod, parameters: Record<string, string>): Promise<unknown> {
         const identifier = this.nextRequestIdentifier++
         return new Promise((resolve, reject) => {
             const timeout = globalThis.setTimeout(() => {
@@ -112,7 +114,7 @@ export class WebsocketsGameServer extends GameServer {
                 reject(new Error(this.translation.gameServerRequestError))
             }, 10000)
             this.pendingRequests.set(identifier, { resolve, reject, timeout })
-            if (!this.send({ type: "request", id: identifier, method, parameters })) {
+            if (!this.send({ type: WebsocketMessageType.Request, id: identifier, method, parameters })) {
                 globalThis.clearTimeout(timeout)
                 this.pendingRequests.delete(identifier)
                 reject(new Error(this.translation.gameServerRequestError))
@@ -145,14 +147,14 @@ export class WebsocketsGameServer extends GameServer {
         if (!isRecord(message)) {
             return
         }
-        if (message.type === "gameObjects") {
+        if (message.type === WebsocketMessageType.GameObjects) {
             const objects = decodeGameObjects(message.objects)
             if (objects) {
                 this.gameObjects = objects
             }
             return
         }
-        if ((message.type !== "response" && message.type !== "error") || typeof message.id !== "number") {
+        if ((message.type !== WebsocketMessageType.Response && message.type !== WebsocketMessageType.Error) || typeof message.id !== "number") {
             return
         }
         const request = this.pendingRequests.get(message.id)
@@ -161,7 +163,7 @@ export class WebsocketsGameServer extends GameServer {
         }
         this.pendingRequests.delete(message.id)
         globalThis.clearTimeout(request.timeout)
-        if (message.type === "error") {
+        if (message.type === WebsocketMessageType.Error) {
             request.reject(new Error(this.translation.gameServerRequestError))
         } else {
             request.resolve(message.result)

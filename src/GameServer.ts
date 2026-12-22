@@ -1,6 +1,6 @@
 import type { GameMap } from "./GameMap.js"
 import type { GameObject } from "./GameObject.js"
-import type { GameVector3D } from "./GameVector3D.js"
+import type { HeroUpdate } from "./HeroUpdate.js"
 import type { GameServerRequestResponse } from "./GameServerRequestResponse.js"
 import type { GameServerDelegate } from "./GameServerDelegate.js"
 import type { Translation } from "./Translation.js"
@@ -19,6 +19,6 @@ export abstract class GameServer {
     abstract disconnect(): void
     abstract getMap(mapId: string): GameMap | Promise<GameMap>
     abstract getGameObjects(): GameObject[]
-    abstract applyHeroPosition(position: GameVector3D): void
+    abstract applyHeroUpdates(entity: HeroUpdate): void
     abstract registerNewGameUser(name: string): GameServerRequestResponse | Promise<GameServerRequestResponse>
 }

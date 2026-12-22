@@ -1,3 +1,4 @@
+import type { HeroUpdate } from "./HeroUpdate.js"
 import { GameMap } from "./GameMap.js"
 import { GameObject } from "./GameObject.js"
 import { GameServerRequestResponseType } from "./GameServerRequestResponse.js"
@@ -39,9 +40,10 @@ export class SinglePlayerGameServer extends GameServer {
         return this.gameObjects
     }
 
-    applyHeroPosition(position: GameVector3D): void {
+    applyHeroUpdates(entity: HeroUpdate): void {
         const registeredPlayer = this.gameObjects.find(gameObject => gameObject.name === this.registeredPlayerName)
-        registeredPlayer?.position.populate(position)
+        registeredPlayer?.position.populate(entity.position)
+        registeredPlayer?.rotation.populate(entity.rotation)
     }
 
     registerNewGameUser(name: string): GameServerRequestResponse {

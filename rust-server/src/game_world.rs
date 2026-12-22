@@ -1,5 +1,5 @@
 use crate::map_generator::generate_map;
-use crate::model::{GameMap, GameObject, Position};
+use crate::model::{GameMap, GameObject, Position, Quaternion};
 use std::collections::BTreeMap;
 
 pub struct GameWorld {
@@ -16,6 +16,7 @@ impl Default for GameWorld {
                 y: 0.0,
                 z: -0.5,
             },
+            rotation: Quaternion::default(),
         };
         Self {
             maps: BTreeMap::new(),
@@ -43,15 +44,24 @@ impl GameWorld {
             GameObject {
                 name: name.into(),
                 position: Position::default(),
+                rotation: Quaternion::default(),
             },
         );
         Ok(())
     }
 
-    pub fn update_position(&mut self, name: &str, position: Position) {
-        if position.x.is_finite() && position.y.is_finite() && position.z.is_finite() {
+    pub fn apply_hero_updates(&mut self, name: &str, position: Position, rotation: Quaternion) {
+        if position.x.is_finite()
+            && position.y.is_finite()
+            && position.z.is_finite()
+            && rotation.x.is_finite()
+            && rotation.y.is_finite()
+            && rotation.z.is_finite()
+            && rotation.w.is_finite()
+        {
             if let Some(object) = self.objects.get_mut(name) {
                 object.position = position;
+                object.rotation = rotation;
             }
         }
     }

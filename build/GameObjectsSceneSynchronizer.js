@@ -34,6 +34,7 @@ export class GameObjectsSceneSynchronizer {
                     isMovable: false
                 });
             }
+            this.scene.rotateObjectWithQuaternion({ name: sceneName, rotation: gameObject.rotation });
         }
     }
 }

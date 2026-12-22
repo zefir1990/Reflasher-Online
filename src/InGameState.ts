@@ -4,6 +4,8 @@ import { debugPrint } from "./Runtime.js"
 import { DecorControls } from "./DecorControls.js"
 import { SceneObjectCommandIdle } from "./SceneObjectCommandIdle.js"
 import { Names } from "./Names.js"
+import { HeroUpdate } from "./HeroUpdate.js"
+import { GameQuaternion } from "./GameQuaternion.js"
 import { GameVector3D } from "./GameVector3D.js"
 import { Utils } from "./Utils.js"
 import { InputController } from "./InputController.js"
@@ -315,7 +317,7 @@ export class InGameState implements GameServerDelegate {
             environmentOnly: false
         })
         const startHeroPosition = new GameVector3D(0, 0, 0)
-        this.gameServer.applyHeroPosition(startHeroPosition)
+        this.gameServer.applyHeroUpdates(new HeroUpdate(startHeroPosition, GameQuaternion.identity()))
         this.context.sceneController.addModelAt({
             name: Names.Hero,
             modelName: GameObjectsSceneSynchronizer.bearModelName,
@@ -582,7 +584,12 @@ export class InGameState implements GameServerDelegate {
                 name: Names.Hero,
                 position: targetPosition
             })
-            this.gameServer.applyHeroPosition(new GameVector3D(targetPosition.x, targetPosition.y, targetPosition.z))
+        }
+        if (joystickMagnitude > 0) {
+            this.gameServer.applyHeroUpdates(new HeroUpdate(
+                new GameVector3D(targetPosition.x, targetPosition.y, targetPosition.z),
+                GameQuaternion.fromEuler({ x: 0, y: Math.PI + this.heroHeading, z: 0 })
+            ))
         }
     }
     turnHero(args: { directionX: number, directionY: number, magnitude: number }) {

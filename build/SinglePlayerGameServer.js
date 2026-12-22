@@ -31,9 +31,10 @@ export class SinglePlayerGameServer extends GameServer {
     getGameObjects() {
         return this.gameObjects;
     }
-    applyHeroPosition(position) {
+    applyHeroUpdates(entity) {
         const registeredPlayer = this.gameObjects.find(gameObject => gameObject.name === this.registeredPlayerName);
-        registeredPlayer?.position.populate(position);
+        registeredPlayer?.position.populate(entity.position);
+        registeredPlayer?.rotation.populate(entity.rotation);
     }
     registerNewGameUser(name) {
         if (!name) {

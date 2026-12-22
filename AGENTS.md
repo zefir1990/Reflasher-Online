@@ -63,7 +63,7 @@ The separate `rust-server/` crate implements the WebSocket service. Run `cargo t
 | `tests/GameObject.test.mjs` | Object name and three-dimensional position |
 | `tests/SinglePlayerGameServer.test.mjs` | Map generation, caching, game object retrieval, and user registration |
 | `tests/WebsocketsGameServer.test.mjs` | WebSocket requests, map decoding, position updates, and disconnection |
-| `tests/GameObjectsSceneSynchronizer.test.mjs` | Scene models added, moved, and removed from server snapshots |
+| `tests/GameObjectsSceneSynchronizer.test.mjs` | Scene models added, moved, rotated, and removed from server snapshots |
 | `tests/GameLoop.test.mjs` | Frame timing and stopping when the context stops |
 | `tests/MapController.test.mjs` | Tile queries, footprint collision checks, and entity removal |
 | `tests/MapGenerator.test.mjs` | Region bounds, existing tiles, random entities, rooms, and teleport paths |
@@ -105,14 +105,15 @@ Key modules in `src/` (compiled counterparts live in `build/`):
 - `BackgroundMusic.ts` loops `music.mp3` and resumes playback on the first pointer or key press if autoplay is blocked.
 - `SceneController.ts` wraps Three.js renderers, models, lighting, shadows, CSS3D overlays, and camera-based visible tile bounds.
 - `GameCover.ts` shows the `GameCover.jpg` curtain for 5 seconds.
-- `GameServer.ts` defines connection, map retrieval, game object retrieval, hero position updates, and user registration. Map retrieval and registration may return promises.
+- `GameServer.ts` defines connection, map retrieval, game object retrieval, hero position and rotation updates through `applyHeroUpdates`, and user registration. Map retrieval and registration may return promises.
 - `InGameState` receives the game server in its constructor and implements `GameServerDelegate`. The server holds the delegate through a `WeakRef` and reports connection and disconnection through the delegate.
 - `GameServerRequestResponse.ts` defines the `OK` and `Fail` response variants. The `Fail` variant includes a message.
-- `GameObject.ts` defines a named object with a three-dimensional position using `GameVector3D`.
+- `GameObject.ts` defines a named object with a `GameVector3D` position and `GameQuaternion` rotation. `HeroUpdate.ts` carries both values to the server.
 - `Translation.ts` defines abstract string getters for translated messages, including server request errors. `GameServer` receives the selected translation through its constructor.
 - `TranslationFactory.ts` selects English or Russian from client language preferences, defaulting to English.
 - `Context.ts` receives the selected translation from `Main.ts`.
 - `SinglePlayerGameServer.ts` generates maps on demand, caches them by identifier, and holds the game object collection.
+- `WebsocketMessageType.ts` and `GameServerRequestMethod.ts` define the WebSocket protocol message names and request methods.
 - `WebsocketsGameServer.ts` connects to a remote server using the browser WebSocket API. `GameServerProtocol.ts` decodes server messages into game objects and maps.
 - `rust-server/src/` contains the Rust WebSocket service, shared game world, protocol models, and deterministic map generator. The browser selects remote mode through the `server` query parameter.
 - `MapController.ts` owns the logical tile grid and handles tile queries and updates.

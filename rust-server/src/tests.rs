@@ -1,6 +1,6 @@
 use crate::game_world::GameWorld;
 use crate::map_generator::generate_map;
-use crate::model::{Position, TileEntity};
+use crate::model::{Position, Quaternion, TileEntity};
 use serde_json::json;
 
 #[test]
@@ -25,7 +25,7 @@ fn players_are_registered_updated_and_removed() {
         y: 0.0,
         z: -3.0,
     };
-    world.update_position("Bear", position);
+    world.apply_hero_updates("Bear", position, Quaternion::default());
     assert_eq!(
         world
             .objects()

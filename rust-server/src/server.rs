@@ -1,11 +1,11 @@
 use crate::game_world::GameWorld;
-use crate::model::Position;
+use crate::model::{GameObject, Position, Quaternion};
 use axum::extract::State;
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
 use axum::response::Response;
 use axum::{Router, routing::get};
 use futures_util::{SinkExt, StreamExt};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::sync::{Arc, Mutex};
 use tokio::sync::broadcast;
@@ -14,6 +14,13 @@ use tokio::sync::broadcast;
 pub struct Server {
     world: Arc<Mutex<GameWorld>>,
     changes: broadcast::Sender<()>,
+}
+
+#[derive(Serialize)]
+#[serde(tag = "type", rename_all = "camelCase")]
+enum ServerMessage {
+    GameObjects { objects: Vec<GameObject> },
+    Response { id: u64, result: Value },
 }
 
 #[derive(Deserialize)]
@@ -25,8 +32,11 @@ enum ClientMessage {
         #[serde(flatten)]
         method: RequestMethod,
     },
-    #[serde(rename = "applyHeroPosition", rename_all = "camelCase")]
-    ApplyHeroPosition { position: Position },
+    #[serde(rename = "applyHeroUpdates")]
+    ApplyHeroUpdates {
+        position: Position,
+        rotation: Quaternion,
+    },
 }
 
 #[derive(Deserialize)]
@@ -62,7 +72,7 @@ impl Server {
             .lock()
             .expect("Game world lock poisoned")
             .objects();
-        json!({ "type": "gameObjects", "objects": objects })
+        json!(ServerMessage::GameObjects { objects })
     }
 
     fn handle_message(&self, message: ClientMessage, player: &mut Option<String>) -> Option<Value> {
@@ -86,14 +96,14 @@ impl Server {
                         }
                     }
                 };
-                Some(json!({ "type": "response", "id": id, "result": result }))
+                Some(json!(ServerMessage::Response { id, result }))
             }
-            ClientMessage::ApplyHeroPosition { position } => {
+            ClientMessage::ApplyHeroUpdates { position, rotation } => {
                 if let Some(name) = player {
                     self.world
                         .lock()
                         .expect("Game world lock poisoned")
-                        .update_position(name, position);
+                        .apply_hero_updates(name, position, rotation);
                     let _ = self.changes.send(());
                 }
                 None
@@ -173,7 +183,7 @@ mod tests {
             })
         );
         let position = serde_json::from_value::<ClientMessage>(json!({
-            "type": "applyHeroPosition", "position": { "x": 3, "y": 0, "z": -2 }
+            "type": "applyHeroUpdates", "position": { "x": 3, "y": 0, "z": -2 }, "rotation": { "x": 0, "y": 1, "z": 0, "w": 0 }
         }))
         .unwrap();
         assert!(server.handle_message(position, &mut player).is_none());

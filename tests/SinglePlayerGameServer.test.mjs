@@ -9,6 +9,8 @@ import { GameServerRequestResponseType } from "../build/GameServerRequestRespons
 import { SinglePlayerGameServer } from "../build/SinglePlayerGameServer.js"
 import { GameVector2D } from "../build/GameVector2D.js"
 import { GameVector3D } from "../build/GameVector3D.js"
+import { HeroUpdate } from "../build/HeroUpdate.js"
+import { GameQuaternion } from "../build/GameQuaternion.js"
 import { GameObject } from "../build/GameObject.js"
 
 test("the server connects and disconnects", () => {
@@ -56,13 +58,14 @@ test("the server preserves player names exactly", () => {
 test("the server applies the hero position to the registered player", () => {
     const server = new SinglePlayerGameServer(new EnglishTranslation())
     const position = new GameVector3D(3, 1, -2)
-    server.applyHeroPosition(position)
+    server.applyHeroUpdates(new HeroUpdate(position, new GameQuaternion(0, 1, 0, 0)))
     server.registerNewGameUser("First")
     server.registerNewGameUser("Second")
-    server.applyHeroPosition(position)
+    server.applyHeroUpdates(new HeroUpdate(position, new GameQuaternion(0, 1, 0, 0)))
     const [, firstPlayer, secondPlayer] = server.getGameObjects()
     assert.deepEqual(firstPlayer.position, GameVector3D.zero())
     assert.deepEqual(secondPlayer.position, position)
+    assert.deepEqual(secondPlayer.rotation, new GameQuaternion(0, 1, 0, 0))
     position.x = 10
     assert.equal(secondPlayer.position.x, 3)
 })
