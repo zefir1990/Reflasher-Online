@@ -113,6 +113,7 @@ Key modules in `src/` (compiled counterparts live in `build/`):
 - `TranslationFactory.ts` selects English or Russian from client language preferences, defaulting to English.
 - `Context.ts` receives the selected translation from `Main.ts`.
 - `SinglePlayerGameServer.ts` generates maps on demand, caches them by identifier, and holds the game object collection.
+- `TestRobotMovement.ts` moves the test robot in a half-cell-radius circle starting at the origin and reverses it at blocked tiles. The Rust world runs the same movement on a 50 ms simulation interval.
 - `WebsocketMessageType.ts` and `GameServerRequestMethod.ts` define the WebSocket protocol message names and request methods.
 - `WebsocketsGameServer.ts` connects to a remote server using the browser WebSocket API. `GameServerProtocol.ts` decodes server messages into game objects and maps.
 - `rust-server/src/` contains the Rust WebSocket service, shared game world, protocol models, and deterministic map generator. The browser selects remote mode through the `server` query parameter.

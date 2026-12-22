@@ -32,7 +32,7 @@ test("the server connects and disconnects", () => {
 
 test("the server exposes its game objects", () => {
     const server = new SinglePlayerGameServer(new EnglishTranslation())
-    assert.deepEqual(server.getGameObjects(), [new GameObject("test-game-object", new GameVector3D(1, 0, -0.5), GameObjectType.Robot)])
+    assert.deepEqual(server.getGameObjects(), [new GameObject("test-game-object", GameVector3D.zero(), GameObjectType.Robot)])
 })
 
 test("the server registers unique nonempty user names", () => {

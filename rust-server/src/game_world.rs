@@ -5,6 +5,8 @@ use std::collections::BTreeMap;
 pub struct GameWorld {
     maps: BTreeMap<String, GameMap>,
     objects: BTreeMap<String, GameObject>,
+    robot_angle: f64,
+    robot_direction: f64,
 }
 
 impl Default for GameWorld {
@@ -12,21 +14,63 @@ impl Default for GameWorld {
         let test_object = GameObject {
             name: "test-game-object".into(),
             object_type: GameObjectType::Robot,
-            position: Position {
-                x: 1.0,
-                y: 0.0,
-                z: -0.5,
-            },
+            position: Position::default(),
             rotation: Quaternion::default(),
         };
         Self {
             maps: BTreeMap::new(),
             objects: BTreeMap::from([(test_object.name.clone(), test_object)]),
+            robot_angle: 0.0,
+            robot_direction: 1.0,
         }
     }
 }
 
 impl GameWorld {
+    pub fn step_test_robot(&mut self, elapsed_seconds: f64) {
+        let map = self
+            .maps
+            .entry("StartMap".into())
+            .or_insert_with(|| generate_map("StartMap"));
+        let Some(robot) = self.objects.get_mut("test-game-object") else {
+            return;
+        };
+        let mut remaining_angle = 1.6 * elapsed_seconds.clamp(0.0, 0.1);
+        while remaining_angle > 0.0 {
+            let angle_step = remaining_angle.min(0.05);
+            let next_angle = self.robot_angle + angle_step * self.robot_direction;
+            let next_x = 0.5 * next_angle.sin();
+            let next_z = 0.5 * (1.0 - next_angle.cos());
+            if Self::robot_can_occupy(map, next_x, next_z) {
+                robot.position.x = next_x;
+                robot.position.z = next_z;
+                self.robot_angle = next_angle;
+                remaining_angle -= angle_step;
+            } else {
+                self.robot_direction *= -1.0;
+                return;
+            }
+        }
+    }
+
+    fn robot_can_occupy(map: &GameMap, position_x: f64, position_z: f64) -> bool {
+        let half_size = 0.2;
+        let minimum_x = (position_x - half_size + 0.5).floor() as i32;
+        let maximum_x = (position_x + half_size + 0.5).floor() as i32;
+        let minimum_z = (position_z - half_size + 0.5).floor() as i32;
+        let maximum_z = (position_z + half_size + 0.5).floor() as i32;
+        for z in minimum_z..=maximum_z {
+            for x in minimum_x..=maximum_x {
+                if !map.tiles.get(&format!("{x}-{z}")).is_some_and(|tile| {
+                    !tile.is_solid && tile.entity != crate::model::TileEntity::Shark
+                }) {
+                    return false;
+                }
+            }
+        }
+        true
+    }
+
     pub fn map(&mut self, map_id: &str) -> &GameMap {
         self.maps
             .entry(map_id.into())
@@ -74,5 +118,69 @@ impl GameWorld {
 
     pub fn objects(&self) -> Vec<GameObject> {
         self.objects.values().cloned().collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::GameWorld;
+    use crate::model::{GameMap, Tile, TileEntity};
+    use std::collections::BTreeMap;
+
+    #[test]
+    fn robot_follows_a_half_cell_circle_from_the_origin() {
+        let mut world = GameWorld::default();
+        let mut tiles = BTreeMap::new();
+        for x in -1..=1 {
+            for z in -1..=1 {
+                tiles.insert(
+                    format!("{x}-{z}"),
+                    Tile {
+                        is_solid: false,
+                        entity: TileEntity::None,
+                    },
+                );
+            }
+        }
+        world.maps.insert("StartMap".into(), GameMap { tiles });
+        let mut minimum = 0.0_f64;
+        let mut maximum = 0.0_f64;
+        for _ in 0..39 {
+            world.step_test_robot(0.1);
+            let position = world.objects["test-game-object"].position;
+            assert!((position.x.hypot(position.z - 0.5) - 0.5).abs() < 0.000001);
+            minimum = minimum.min(position.x);
+            maximum = maximum.max(position.x);
+        }
+        let position = world.objects["test-game-object"].position;
+        assert!(maximum > 0.49 && minimum < -0.49);
+        assert!(position.x.hypot(position.z) < 0.05);
+    }
+
+    #[test]
+    fn robot_reverses_before_walls_and_unknown_tiles() {
+        let mut world = GameWorld::default();
+        let tiles = BTreeMap::from([
+            (
+                "0-0".into(),
+                Tile {
+                    is_solid: false,
+                    entity: TileEntity::None,
+                },
+            ),
+            (
+                "1-0".into(),
+                Tile {
+                    is_solid: true,
+                    entity: TileEntity::None,
+                },
+            ),
+        ]);
+        world.maps.insert("StartMap".into(), GameMap { tiles });
+        for _ in 0..100 {
+            world.step_test_robot(0.1);
+            let position = world.objects["test-game-object"].position;
+            assert!(position.x < 0.3 && position.z < 0.3);
+        }
     }
 }

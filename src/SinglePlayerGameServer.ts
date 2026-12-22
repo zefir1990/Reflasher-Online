@@ -10,14 +10,17 @@ import { GameServerDisconnectionReasonType } from "./GameServerDisconnectionReas
 import { GameVector2D } from "./GameVector2D.js"
 import { GameVector3D } from "./GameVector3D.js"
 import { MapGenerator } from "./MapGenerator.js"
+import { TestRobotMovement } from "./TestRobotMovement.js"
 import type { Translation } from "./Translation.js"
 
 export class SinglePlayerGameServer extends GameServer {
     override readonly generatesMapsLocally = true
     private readonly cachedMaps = new Map<string, GameMap>()
     private readonly gameObjects: GameObject[] = [
-        new GameObject("test-game-object", new GameVector3D(1, 0, -0.5), GameObjectType.Robot)
+        new GameObject("test-game-object", GameVector3D.zero(), GameObjectType.Robot)
     ]
+    private readonly testRobotMovement = new TestRobotMovement()
+    private lastRobotStepTime: number | undefined
     private registeredPlayerName = ""
 
     constructor(translation: Translation, private readonly initialBounds: MapBounds = {
@@ -34,10 +37,18 @@ export class SinglePlayerGameServer extends GameServer {
     }
 
     disconnect(): void {
+        this.lastRobotStepTime = undefined
         this.delegate?.deref()?.gameServerDisconnected(this, { type: GameServerDisconnectionReasonType.Requested })
     }
 
     getGameObjects(): GameObject[] {
+        const now = performance.now()
+        const map = this.cachedMaps.get("StartMap")
+        const robot = this.gameObjects.find(gameObject => gameObject.name === "test-game-object")
+        if (map && robot && this.lastRobotStepTime !== undefined) {
+            this.testRobotMovement.step(robot, map, (now - this.lastRobotStepTime) / 1000)
+        }
+        this.lastRobotStepTime = now
         return this.gameObjects
     }
 
