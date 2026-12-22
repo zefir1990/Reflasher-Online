@@ -1,3 +1,4 @@
+import { GameObjectsSceneSynchronizer } from "../build/GameObjectsSceneSynchronizer.js"
 import { strict as assert } from "node:assert"
 import { test } from "node:test"
 import { EnglishTranslation } from "../build/EnglishTranslation.js"
@@ -96,4 +97,41 @@ test("invalid responses and request errors are reported", async () => {
     socket.receive({ type: "error", id: socket.messages[1].id })
     await assert.rejects(registration, /request failed/)
     server.disconnect()
+})
+
+test("two clients send hero updates and synchronize only the other player's transform", () => {
+    const first = createServer()
+    const second = createServer()
+    const firstScene = new Map()
+    const secondScene = new Map()
+    function createSynchronizer(objects) {
+        return new GameObjectsSceneSynchronizer({
+            hasSceneObjectWithName: name => objects.has(name),
+            addModelAt: model => objects.set(model.name, { ...model }),
+            moveObject: ({ name, position }) => { objects.get(name).position = position },
+            rotateObjectWithQuaternion: ({ name, rotation }) => { objects.get(name).quaternion = rotation },
+            removeSceneObjectWithName: name => objects.delete(name)
+        })
+    }
+    const firstSynchronizer = createSynchronizer(firstScene)
+    const secondSynchronizer = createSynchronizer(secondScene)
+    first.server.applyHeroUpdates(new HeroUpdate(new GameVector3D(3, 0, -2), new GameQuaternion(0, 1, 0, 0)))
+    second.server.applyHeroUpdates(new HeroUpdate(new GameVector3D(-4, 0, 5), GameQuaternion.identity()))
+    const objects = [
+        { name: "First", position: first.socket.messages[0].position, rotation: first.socket.messages[0].rotation },
+        { name: "Second", position: second.socket.messages[0].position, rotation: second.socket.messages[0].rotation }
+    ]
+    first.socket.receive({ type: "gameObjects", objects })
+    second.socket.receive({ type: "gameObjects", objects })
+    firstSynchronizer.synchronize(first.server.getGameObjects(), "First")
+    secondSynchronizer.synchronize(second.server.getGameObjects(), "Second")
+    assert.deepEqual(firstScene.get("gameObject:Second").position, new GameVector3D(-4, 0, 5))
+    assert.deepEqual(secondScene.get("gameObject:First").quaternion, new GameQuaternion(0, 1, 0, 0))
+    assert.equal(firstScene.has("gameObject:First"), false)
+    assert.equal(secondScene.has("gameObject:Second"), false)
+    first.socket.receive({ type: "gameObjects", objects: [objects[0]] })
+    firstSynchronizer.synchronize(first.server.getGameObjects(), "First")
+    assert.equal(firstScene.size, 0)
+    first.server.disconnect()
+    second.server.disconnect()
 })

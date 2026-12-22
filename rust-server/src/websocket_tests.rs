@@ -31,7 +31,7 @@ async fn receive_matching(client: &mut Client, matches: impl Fn(&Value) -> bool)
 }
 
 #[tokio::test]
-async fn connected_clients_receive_positions_and_removals() {
+async fn connected_clients_exchange_transforms_and_receive_removals() {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let address = listener.local_addr().unwrap();
     let server = tokio::spawn(async move {
@@ -71,9 +71,30 @@ async fn connected_clients_receive_positions_and_removals() {
     receive_matching(&mut second, |value| {
         value["type"] == "gameObjects"
             && value["objects"].as_array().is_some_and(|objects| {
-                objects
-                    .iter()
-                    .any(|object| object["name"] == "First" && object["position"]["x"] == 3.0)
+                objects.iter().any(|object| {
+                    object["name"] == "First"
+                        && object["position"]["x"] == 3.0
+                        && object["rotation"]["y"] == 1.0
+                })
+            })
+    })
+    .await;
+    send(
+        &mut second,
+        json!({
+            "type": "applyHeroUpdates", "position": { "x": -4, "y": 0, "z": 5 },
+            "rotation": { "x": 0, "y": 0, "z": 0, "w": 1 }
+        }),
+    )
+    .await;
+    receive_matching(&mut first, |value| {
+        value["type"] == "gameObjects"
+            && value["objects"].as_array().is_some_and(|objects| {
+                objects.iter().any(|object| {
+                    object["name"] == "Second"
+                        && object["position"]["x"] == -4.0
+                        && object["rotation"]["w"] == 1.0
+                })
             })
     })
     .await;
