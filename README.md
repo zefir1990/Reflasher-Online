@@ -10,6 +10,7 @@ As a result of the machine war, humanity lives in **Terra Central City**, surrou
 
 ## Tech Stack
 
+- **Game Engine:** Flame Steel Engine 2
 - **Client:** TypeScript, Three.js (WebGL, GLTF, HDR, CSS3D, Draco decoder), native JavaScript ES modules
 - **Multiplayer Server:** Rust (`rust-server`) with WebSockets and HTTP API
 - **Master Panel:** Rust (`ReflasherMasterPanel`) with `iced` GUI
