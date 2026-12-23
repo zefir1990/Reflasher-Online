@@ -21,7 +21,7 @@ class TestElement extends EventTarget {
     }
 }
 
-test("Return Pad displays a billboard and offers return and back actions", context => {
+test("Return Pod displays a billboard and offers return and back actions", context => {
     const body = new TestElement()
     const previousDocument = globalThis.document
     globalThis.document = { body, createElement: () => new TestElement() }
@@ -38,7 +38,7 @@ test("Return Pad displays a billboard and offers return and back actions", conte
     const destinations = []
     const button = new MapTravelButton(scene, {
         objectType: GameObjectType.ReturnPad,
-        name: "Return Pad",
+        name: "Return Pod",
         destinationName: "Terra Central City",
         destinationMapId: "Terra-Central-City",
         backButtonName: "Back"
@@ -46,7 +46,7 @@ test("Return Pad displays a billboard and offers return and back actions", conte
     const pad = new GameObject("ReturnPad", new GameVector3D(2, 0, 0), GameObjectType.ReturnPad)
     button.update([pad])
     const billboard = billboards.get("mapTravelButton:ReturnPad")
-    assert.equal(billboard.textContent, "Return Pad")
+    assert.equal(billboard.textContent, "Return Pod")
     assert.deepEqual(positions.get("mapTravelButton:ReturnPad"), new GameVector3D(2, 0.55, 0))
     billboard.click()
     const firstMenu = body.children[0]

@@ -100,7 +100,7 @@ export class InGameState implements GameServerDelegate {
                 destinationMapId: "Battleground", backButtonName: "Cancel"
             }, travel),
             new MapTravelButton(context.sceneController, {
-                objectType: GameObjectType.ReturnPad, name: "Return Pad", destinationName: "Terra Central City",
+                objectType: GameObjectType.ReturnPad, name: "Return Pod", destinationName: "Terra Central City",
                 destinationMapId: "Terra-Central-City", backButtonName: "Back"
             }, travel)
         ]
