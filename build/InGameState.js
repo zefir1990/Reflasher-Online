@@ -255,7 +255,7 @@ export class InGameState {
         this.isLoading = true;
         let map;
         try {
-            map = await this.gameServer.getMap(this.levelCount === 1 ? "StartMap" : `Level${this.levelCount}`);
+            map = await this.gameServer.getMap(this.levelCount === 1 ? "Terra-Central-City" : `Level${this.levelCount}`);
         }
         catch (error) {
             this.endGame(error instanceof Error ? error.message : this.context.translation.gameServerRequestError);

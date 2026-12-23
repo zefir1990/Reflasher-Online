@@ -41,7 +41,7 @@ function createServer() {
 test("the WebSocket server correlates requests and restores maps", async () => {
     const { server, socket } = createServer()
     const registration = server.registerNewGameUser("Bear")
-    const mapRequest = server.getMap("StartMap")
+    const mapRequest = server.getMap("Terra-Central-City")
     assert.deepEqual(socket.messages.map(message => message.method), ["registerNewGameUser", "getMap"])
     assert.deepEqual(socket.messages[0].parameters, { name: "Bear" })
     socket.receive({
@@ -53,7 +53,7 @@ test("the WebSocket server correlates requests and restores maps", async () => {
     const map = await mapRequest
     assert.ok(map instanceof GameMap)
     assert.ok(map.tileAt({ position: { x: 0, y: 0 } }).isApple())
-    assert.equal(await server.getMap("StartMap"), map)
+    assert.equal(await server.getMap("Terra-Central-City"), map)
     assert.deepEqual(await registration, { type: GameServerRequestResponseType.OK })
     assert.equal(socket.messages.length, 2)
     server.disconnect()
@@ -85,12 +85,12 @@ test("disconnect rejects pending requests and notifies the delegate once", async
     server.disconnect()
     await assert.rejects(registration, /Unable to connect/)
     assert.deepEqual(reasons, [GameServerDisconnectionReasonType.Requested])
-    await assert.rejects(server.getMap("StartMap"), /request failed/)
+    await assert.rejects(server.getMap("Terra-Central-City"), /request failed/)
 })
 
 test("invalid responses and request errors are reported", async () => {
     const { server, socket } = createServer()
-    const mapRequest = server.getMap("StartMap")
+    const mapRequest = server.getMap("Terra-Central-City")
     socket.receive({ type: "response", id: socket.messages[0].id, result: { tiles: { invalid: {} } } })
     await assert.rejects(mapRequest, /Invalid game server response/)
     const registration = server.registerNewGameUser("Bear")

@@ -30,8 +30,8 @@ impl GameWorld {
     pub fn step_test_robot(&mut self, elapsed_seconds: f64) {
         let map = self
             .maps
-            .entry("StartMap".into())
-            .or_insert_with(|| generate_map("StartMap"));
+            .entry("Terra-Central-City".into())
+            .or_insert_with(|| generate_map("Terra-Central-City"));
         let Some(robot) = self.objects.get_mut("test-game-object") else {
             return;
         };
@@ -142,7 +142,7 @@ mod tests {
                 );
             }
         }
-        world.maps.insert("StartMap".into(), GameMap { tiles });
+        world.maps.insert("Terra-Central-City".into(), GameMap { tiles });
         let mut minimum = 0.0_f64;
         let mut maximum = 0.0_f64;
         for _ in 0..39 {
@@ -176,7 +176,7 @@ mod tests {
                 },
             ),
         ]);
-        world.maps.insert("StartMap".into(), GameMap { tiles });
+        world.maps.insert("Terra-Central-City".into(), GameMap { tiles });
         for _ in 0..100 {
             world.step_test_robot(0.1);
             let position = world.objects["test-game-object"].position;

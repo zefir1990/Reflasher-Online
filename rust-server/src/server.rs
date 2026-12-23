@@ -217,7 +217,7 @@ mod tests {
         let server = Server::default();
         let request = serde_json::from_value::<ClientMessage>(json!({
             "type": "request", "id": 2, "method": "getMap",
-            "parameters": { "mapId": "StartMap" }
+            "parameters": { "mapId": "Terra-Central-City" }
         }))
         .unwrap();
         let response = server.handle_message(request, &mut None).unwrap();

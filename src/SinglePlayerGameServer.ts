@@ -43,7 +43,7 @@ export class SinglePlayerGameServer extends GameServer {
 
     getGameObjects(): GameObject[] {
         const now = performance.now()
-        const map = this.cachedMaps.get("StartMap")
+        const map = this.cachedMaps.get("Terra-Central-City")
         const robot = this.gameObjects.find(gameObject => gameObject.name === "test-game-object")
         if (map && robot && this.lastRobotStepTime !== undefined) {
             this.testRobotMovement.step(robot, map, (now - this.lastRobotStepTime) / 1000)

@@ -5,8 +5,8 @@ use serde_json::json;
 
 #[test]
 fn maps_are_deterministic_and_have_a_connected_teleport() {
-    let map = generate_map("StartMap");
-    assert_eq!(map, generate_map("StartMap"));
+    let map = generate_map("Terra-Central-City");
+    assert_eq!(map, generate_map("Terra-Central-City"));
     assert_eq!(map.tiles["24-0"].entity, TileEntity::Teleport);
     for x in 0..=24 {
         assert!(!map.tiles[&format!("{x}-0")].is_solid);
@@ -50,13 +50,13 @@ fn players_are_registered_updated_and_removed() {
 #[test]
 fn maps_are_cached_by_identifier() {
     let mut world = GameWorld::default();
-    let first = world.map("StartMap").clone();
-    assert_eq!(&first, world.map("StartMap"));
+    let first = world.map("Terra-Central-City").clone();
+    assert_eq!(&first, world.map("Terra-Central-City"));
 }
 
 #[test]
 fn map_tiles_match_the_browser_protocol() {
-    let map = generate_map("StartMap");
+    let map = generate_map("Terra-Central-City");
     let value = serde_json::to_value(map).unwrap();
     assert_eq!(
         value["tiles"]["24-0"],

@@ -124,7 +124,7 @@ Key modules in `src/` (compiled counterparts live in `build/`):
 - `GameObjectsSceneSynchronizer.ts` mirrors non-player game objects into the scene as bear models.
 - `InputController.ts` handles mouse and touch input.
 - `VirtualJoystick.ts` renders the virtual joystick.
-- `InGameState.ts` registers a randomly named player during initialization, stores the name in `currentPlayerGameObjectName`, and loads `StartMap` from the server.
+- `InGameState.ts` registers a randomly named player during initialization, stores the name in `currentPlayerGameObjectName`, and loads `Terra-Central-City` from the server.
 - `Paths.ts` defines asset naming and extensions.
 
 ## Conventions

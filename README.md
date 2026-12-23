@@ -93,7 +93,7 @@ The tests use Node's built-in test runner. To test an existing build, run `node 
 
 The [Rust game server](rust-server/README.md) implements this protocol. The Python launcher starts it automatically. To run it separately, use `cargo run --manifest-path rust-server/Cargo.toml`.
 
-Messages are JSON text. Requests include `type: "request"`, a numeric `id`, `method`, and `parameters`. The methods are `registerNewGameUser` with `{ "name": "Bear" }` and `getMap` with `{ "mapId": "StartMap" }`. Reply with `{ "type": "response", "id": 0, "result": ... }` or `{ "type": "error", "id": 0 }` using the request identifier.
+Messages are JSON text. Requests include `type: "request"`, a numeric `id`, `method`, and `parameters`. The methods are `registerNewGameUser` with `{ "name": "Bear" }` and `getMap` with `{ "mapId": "Terra-Central-City" }`. Reply with `{ "type": "response", "id": 0, "result": ... }` or `{ "type": "error", "id": 0 }` using the request identifier.
 
 Registration results are `{ "type": "OK" }` or `{ "type": "Fail", "message": "..." }`. Map results contain a `tiles` object keyed by the same coordinate strings used by `GameMap`, such as `"0-0"`. Each tile contains `isSolid` and an `entity` string from `GameMapTileEntity`.
 
