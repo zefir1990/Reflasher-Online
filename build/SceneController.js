@@ -16,7 +16,7 @@ import { SceneObjectCommandTranslate } from "./SceneObjectCommandTranslate.js";
 import { ObjectsPickerController } from "./ObjectsPickerController.js";
 import { AnimationContainer } from "./AnimationContainer.js";
 import { CSS3DRenderer } from "three/examples/jsm/renderers/CSS3DRenderer.js";
-import { CSS3DObject } from "three/examples/jsm/renderers/CSS3DRenderer.js";
+import { CSS3DObject, CSS3DSprite } from "three/examples/jsm/renderers/CSS3DRenderer.js";
 import { GameVector3D } from "./GameVector3D.js";
 import { GameCssObject3D } from "./GameCssObject3D.js";
 export class SceneController {
@@ -405,7 +405,7 @@ export class SceneController {
     addCssBillboard(name, element) {
         const root = new GameCssObject3D();
         root.stickToCamera = false;
-        const cssObject = new CSS3DObject(element);
+        const cssObject = new CSS3DSprite(element);
         cssObject.scale.setScalar(0.005);
         root.add(cssObject);
         this.cssObjects3D[name] = root;
@@ -417,7 +417,6 @@ export class SceneController {
             return;
         }
         root.position.set(position.x, position.y, position.z);
-        this.camera.getWorldQuaternion(root.quaternion);
     }
     updateSceneObjectBillboard(name, position) {
         const object = this.objects[name]?.threeObject;
