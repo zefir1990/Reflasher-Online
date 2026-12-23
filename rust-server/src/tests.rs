@@ -17,7 +17,20 @@ fn maps_are_deterministic_and_have_a_connected_teleport() {
 #[test]
 fn players_are_registered_updated_and_removed() {
     let mut world = GameWorld::default();
-    assert_eq!(world.objects()[0].object_type, GameObjectType::Robot);
+    assert!(
+        world
+            .objects()
+            .iter()
+            .any(|object| object.object_type == GameObjectType::Robot)
+    );
+    let flypod = world
+        .objects()
+        .into_iter()
+        .find(|object| object.name == "Flypod")
+        .unwrap();
+    assert_eq!(flypod.object_type, GameObjectType::Flypod);
+    assert_eq!(flypod.position.x, 1.0);
+    assert_eq!(serde_json::to_value(flypod).unwrap()["type"], "Flypod");
     assert!(world.register("").is_err());
     assert!(world.register("Bear").is_ok());
     let player = world
@@ -44,7 +57,7 @@ fn players_are_registered_updated_and_removed() {
         position
     );
     world.remove("Bear");
-    assert_eq!(world.objects().len(), 1);
+    assert_eq!(world.objects().len(), 2);
 }
 
 #[test]

@@ -8,6 +8,7 @@ type GameObjectsScene = Pick<SceneController, "hasSceneObjectWithName" | "addMod
 export class GameObjectsSceneSynchronizer {
     static readonly bearModelName = "space.demensdeum.arctica.hero"
     static readonly robotModelName = "site.zefir.reflasher.online.robot"
+    static readonly flypodModelName = "space.demensdeum.arctica.enemy"
     private readonly sceneNames = new Map<string, { name: string, type: GameObjectType }>()
 
     constructor(private readonly scene: GameObjectsScene) {}
@@ -53,6 +54,7 @@ export class GameObjectsSceneSynchronizer {
         switch (type) {
             case GameObjectType.Hero: return this.bearModelName
             case GameObjectType.Robot: return this.robotModelName
+            case GameObjectType.Flypod: return this.flypodModelName
         }
     }
 }

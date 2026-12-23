@@ -20,7 +20,8 @@ export class SinglePlayerGameServer extends GameServer {
         this.generatesMapsLocally = true;
         this.cachedMaps = new Map();
         this.gameObjects = [
-            new GameObject("test-game-object", GameVector3D.zero(), GameObjectType.Robot)
+            new GameObject("test-game-object", GameVector3D.zero(), GameObjectType.Robot),
+            new GameObject("Flypod", new GameVector3D(1, 0, 0), GameObjectType.Flypod)
         ];
         this.testRobotMovement = new TestRobotMovement();
         this.registeredPlayerName = "";

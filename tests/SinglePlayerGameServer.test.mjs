@@ -32,7 +32,10 @@ test("the server connects and disconnects", () => {
 
 test("the server exposes its game objects", () => {
     const server = new SinglePlayerGameServer(new EnglishTranslation())
-    assert.deepEqual(server.getGameObjects(), [new GameObject("test-game-object", GameVector3D.zero(), GameObjectType.Robot)])
+    assert.deepEqual(server.getGameObjects(), [
+        new GameObject("test-game-object", GameVector3D.zero(), GameObjectType.Robot),
+        new GameObject("Flypod", new GameVector3D(1, 0, 0), GameObjectType.Flypod)
+    ])
 })
 
 test("the server registers unique nonempty user names", () => {
@@ -42,16 +45,16 @@ test("the server registers unique nonempty user names", () => {
     assert.deepEqual(server.registerNewGameUser(""), { type: GameServerRequestResponseType.Fail, message: "User name must not be empty" })
     assert.deepEqual(server.registerNewGameUser("Bear"), { type: GameServerRequestResponseType.OK })
     const gameObjects = server.getGameObjects()
-    assert.deepEqual(gameObjects.map(gameObject => gameObject.name), ["test-game-object", "Hero", "Bear"])
+    assert.deepEqual(gameObjects.map(gameObject => gameObject.name), ["test-game-object", "Flypod", "Hero", "Bear"])
     assert.ok(gameObjects.every(gameObject => gameObject instanceof GameObject))
-    assert.deepEqual(gameObjects.slice(1).map(gameObject => gameObject.position), [GameVector3D.zero(), GameVector3D.zero()])
-    assert.notEqual(gameObjects[1].position, gameObjects[2].position)
+    assert.deepEqual(gameObjects.slice(2).map(gameObject => gameObject.position), [GameVector3D.zero(), GameVector3D.zero()])
+    assert.notEqual(gameObjects[2].position, gameObjects[3].position)
 })
 
 test("the server preserves player names exactly", () => {
     const server = new SinglePlayerGameServer(new EnglishTranslation())
     server.registerNewGameUser(" Hero ")
-    assert.equal(server.getGameObjects()[1].name, " Hero ")
+    assert.equal(server.getGameObjects()[2].name, " Hero ")
     assert.deepEqual(server.registerNewGameUser("Hero"), { type: GameServerRequestResponseType.OK })
 })
 
@@ -62,7 +65,7 @@ test("the server applies the hero position to the registered player", () => {
     server.registerNewGameUser("First")
     server.registerNewGameUser("Second")
     server.applyHeroUpdates(new HeroUpdate(position, new GameQuaternion(0, 1, 0, 0)))
-    const [, firstPlayer, secondPlayer] = server.getGameObjects()
+    const [, , firstPlayer, secondPlayer] = server.getGameObjects()
     assert.deepEqual(firstPlayer.position, GameVector3D.zero())
     assert.deepEqual(secondPlayer.position, position)
     assert.deepEqual(secondPlayer.rotation, new GameQuaternion(0, 1, 0, 0))

@@ -17,7 +17,8 @@ export class SinglePlayerGameServer extends GameServer {
     override readonly generatesMapsLocally = true
     private readonly cachedMaps = new Map<string, GameMap>()
     private readonly gameObjects: GameObject[] = [
-        new GameObject("test-game-object", GameVector3D.zero(), GameObjectType.Robot)
+        new GameObject("test-game-object", GameVector3D.zero(), GameObjectType.Robot),
+        new GameObject("Flypod", new GameVector3D(1, 0, 0), GameObjectType.Flypod)
     ]
     private readonly testRobotMovement = new TestRobotMovement()
     private lastRobotStepTime: number | undefined

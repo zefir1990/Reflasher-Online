@@ -40,6 +40,7 @@ pub struct GameObject {
 pub enum GameObjectType {
     Hero,
     Robot,
+    Flypod,
 }
 
 #[derive(Clone, Copy, Debug, Serialize, PartialEq)]

@@ -21,6 +21,8 @@ import { MainMenuState } from "./MainMenuState.js";
 import { StateName } from "./StateName.js";
 import { GameServerRequestResponseType } from "./GameServerRequestResponse.js";
 import { GameObjectsSceneSynchronizer } from "./GameObjectsSceneSynchronizer.js";
+import { FlypodButton } from "./FlypodButton.js";
+import { GameObjectType } from "./GameObjectType.js";
 export class InGameState {
     static { this.gameObjectLabelHeight = 1.2; }
     constructor(name, canvas, context, gameServer) {
@@ -43,6 +45,7 @@ export class InGameState {
         this.name = name;
         this.context = context;
         this.gameObjectsScene = new GameObjectsSceneSynchronizer(context.sceneController);
+        this.flypodButton = new FlypodButton(context.sceneController);
         this.canvas = canvas;
         this.inputController = new InputController(this.canvas, this);
         this.mapAdapter = new MapAdapter(context);
@@ -63,6 +66,7 @@ export class InGameState {
             return;
         }
         this.hasEnded = true;
+        this.flypodButton.remove();
         const message = reason.type === GameServerDisconnectionReasonType.Error
             ? reason.message
             : reason.type === GameServerDisconnectionReasonType.ConnectionLost
@@ -104,6 +108,7 @@ export class InGameState {
             return;
         }
         this.hasEnded = true;
+        this.flypodButton.remove();
         this.gameServer.disconnect();
         this.gameCover.hide();
         this.context.transitionTo(new MainMenuState(StateName.MainMenu, this.context, message));
@@ -253,6 +258,7 @@ export class InGameState {
     }
     async initializeLevel() {
         this.isLoading = true;
+        this.flypodButton.remove();
         let map;
         try {
             map = await this.gameServer.getMap(this.levelCount === 1 ? "Terra-Central-City" : `Level${this.levelCount}`);
@@ -380,6 +386,7 @@ export class InGameState {
         }
         this.gameObject = this.gameServer.getGameObjects();
         this.gameObjectsScene.synchronize(this.gameObject, this.currentPlayerGameObjectName);
+        this.flypodButton.update(this.gameObject);
         this.updateGameCover();
         this.moveProjectile();
         this.moveLight();
@@ -405,14 +412,15 @@ export class InGameState {
     }
     updateGameObjectsLabels() {
         const sceneController = this.context.sceneController;
-        const currentNames = new Set(this.gameObject.map(gameObject => gameObject.name));
+        const labeledObjects = this.gameObject.filter(gameObject => gameObject.type !== GameObjectType.Flypod);
+        const currentNames = new Set(labeledObjects.map(gameObject => gameObject.name));
         for (const [name, labelName] of Object.entries(this.gameObjectsLabels)) {
             if (!currentNames.has(name)) {
                 sceneController.removeTextBillboard(labelName);
                 delete this.gameObjectsLabels[name];
             }
         }
-        for (const gameObject of this.gameObject) {
+        for (const gameObject of labeledObjects) {
             const labelName = this.gameObjectsLabels[gameObject.name] ?? `gameObjectLabel:${gameObject.name}`;
             this.gameObjectsLabels[gameObject.name] = labelName;
             if (!sceneController.hasSceneObjectWithName(labelName)) {

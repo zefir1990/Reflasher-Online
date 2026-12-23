@@ -402,6 +402,23 @@ export class SceneController {
         }
         this.removeSceneObjectWithName(name);
     }
+    addCssBillboard(name, element) {
+        const root = new GameCssObject3D();
+        root.stickToCamera = false;
+        const cssObject = new CSS3DObject(element);
+        cssObject.scale.setScalar(0.005);
+        root.add(cssObject);
+        this.cssObjects3D[name] = root;
+        this.scene.add(root);
+    }
+    updateCssBillboard(name, position) {
+        const root = this.cssObjects3D[name];
+        if (!root) {
+            return;
+        }
+        root.position.set(position.x, position.y, position.z);
+        this.camera.getWorldQuaternion(root.quaternion);
+    }
     updateSceneObjectBillboard(name, position) {
         const object = this.objects[name]?.threeObject;
         if (!object) {

@@ -209,7 +209,7 @@ mod tests {
                 .any(|object| object["name"] == "Bear" && object["position"]["x"] == 3.0)
         );
         server.remove_player(player);
-        assert_eq!(server.snapshot()["objects"].as_array().unwrap().len(), 1);
+        assert_eq!(server.snapshot()["objects"].as_array().unwrap().len(), 2);
     }
 
     #[test]

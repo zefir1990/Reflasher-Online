@@ -1,4 +1,5 @@
 export enum GameObjectType {
     Hero = "Hero",
-    Robot = "Robot"
+    Robot = "Robot",
+    Flypod = "Flypod"
 }

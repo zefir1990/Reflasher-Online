@@ -140,6 +140,17 @@ canvas {
     text-align: center;
 }
 
+.flypodButton {
+    padding: 6px 12px;
+    border: 1px solid #a9d9ed;
+    border-radius: 6px;
+    background: #173e53;
+    color: white;
+    font: bold 14px Arial, sans-serif;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
 .versionGUI {
     -webkit-user-select: none;
     -webkit-touch-callout: none;

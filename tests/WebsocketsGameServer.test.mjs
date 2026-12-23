@@ -9,6 +9,7 @@ import { GameServerRequestResponseType } from "../build/GameServerRequestRespons
 import { HeroUpdate } from "../build/HeroUpdate.js"
 import { GameQuaternion } from "../build/GameQuaternion.js"
 import { GameVector3D } from "../build/GameVector3D.js"
+import { GameObjectType } from "../build/GameObjectType.js"
 import { WebsocketsGameServer } from "../build/WebsocketsGameServer.js"
 
 class TestSocket extends EventTarget {
@@ -67,6 +68,14 @@ test("the WebSocket server sends positions and receives game objects", () => {
     assert.deepEqual(server.getGameObjects()[0].position, new GameVector3D(1, 2, 3))
     socket.receive({ type: "gameObjects", objects: [{ name: "Invalid", position: {} }] })
     assert.equal(server.getGameObjects()[0].name, "Bear")
+    server.disconnect()
+})
+
+test("the WebSocket server receives Flypods", () => {
+    const { server, socket } = createServer()
+    socket.receive({ type: "gameObjects", objects: [{ name: "Flypod", type: "Flypod", position: { x: 1, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } }] })
+    assert.equal(server.getGameObjects()[0].type, GameObjectType.Flypod)
+    assert.deepEqual(server.getGameObjects()[0].position, new GameVector3D(1, 0, 0))
     server.disconnect()
 })
 

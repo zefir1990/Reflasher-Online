@@ -17,9 +17,22 @@ impl Default for GameWorld {
             position: Position::default(),
             rotation: Quaternion::default(),
         };
+        let flypod = GameObject {
+            name: "Flypod".into(),
+            object_type: GameObjectType::Flypod,
+            position: Position {
+                x: 1.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            rotation: Quaternion::default(),
+        };
         Self {
             maps: BTreeMap::new(),
-            objects: BTreeMap::from([(test_object.name.clone(), test_object)]),
+            objects: BTreeMap::from([
+                (test_object.name.clone(), test_object),
+                (flypod.name.clone(), flypod),
+            ]),
             robot_angle: 0.0,
             robot_direction: 1.0,
         }
@@ -142,7 +155,9 @@ mod tests {
                 );
             }
         }
-        world.maps.insert("Terra-Central-City".into(), GameMap { tiles });
+        world
+            .maps
+            .insert("Terra-Central-City".into(), GameMap { tiles });
         let mut minimum = 0.0_f64;
         let mut maximum = 0.0_f64;
         for _ in 0..39 {
@@ -176,7 +191,9 @@ mod tests {
                 },
             ),
         ]);
-        world.maps.insert("Terra-Central-City".into(), GameMap { tiles });
+        world
+            .maps
+            .insert("Terra-Central-City".into(), GameMap { tiles });
         for _ in 0..100 {
             world.step_test_robot(0.1);
             let position = world.objects["test-game-object"].position;

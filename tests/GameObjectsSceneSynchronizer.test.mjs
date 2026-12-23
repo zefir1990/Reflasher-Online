@@ -67,3 +67,10 @@ test("robots use the robot model and type changes replace the scene model", () =
     assert.notEqual(scene.objects.get("gameObject:Other"), robot)
     assert.equal(scene.objects.get("gameObject:Other").modelName, GameObjectsSceneSynchronizer.bearModelName)
 })
+
+test("Flypods use the shark model", () => {
+    const scene = new TestScene()
+    const synchronizer = new GameObjectsSceneSynchronizer(scene)
+    synchronizer.synchronize([new GameObject("Flypod", GameVector3D.zero(), GameObjectType.Flypod)], "Player")
+    assert.equal(scene.objects.get("gameObject:Flypod").modelName, "space.demensdeum.arctica.enemy")
+})

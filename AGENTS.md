@@ -108,7 +108,9 @@ Key modules in `src/` (compiled counterparts live in `build/`):
 - `GameServer.ts` defines connection, map retrieval, game object retrieval, hero position and rotation updates through `applyHeroUpdates`, and user registration. Map retrieval and registration may return promises.
 - `InGameState` receives the game server in its constructor and implements `GameServerDelegate`. The server holds the delegate through a `WeakRef` and reports connection and disconnection through the delegate.
 - `GameServerRequestResponse.ts` defines the `OK` and `Fail` response variants. The `Fail` variant includes a message.
-- `GameObject.ts` defines a named object with a `GameVector3D` position, `GameQuaternion` rotation, and `GameObjectType`. Heroes use the bear model and robots use the robot model. `HeroUpdate.ts` carries the position and rotation to the server.
+- `GameObject.ts` defines a named object with a `GameVector3D` position, `GameQuaternion` rotation, and `GameObjectType`. Heroes use the bear model, robots use the robot model, and Flypods use the shark model. `HeroUpdate.ts` carries the position and rotation to the server.
+- `FlypodButton.ts` positions a camera-facing CSS3D button above the Flypod and displays the click alert.
+- Single-player and the Rust multiplayer world each include a stationary Flypod near the origin.
 - `Translation.ts` defines abstract string getters for translated messages, including server request errors. `GameServer` receives the selected translation through its constructor.
 - `TranslationFactory.ts` selects English or Russian from client language preferences, defaulting to English.
 - `Context.ts` receives the selected translation from `Main.ts`.

@@ -3,6 +3,7 @@ import { GameVector3D } from "./GameVector3D.js";
 export class GameObjectsSceneSynchronizer {
     static { this.bearModelName = "space.demensdeum.arctica.hero"; }
     static { this.robotModelName = "site.zefir.reflasher.online.robot"; }
+    static { this.flypodModelName = "space.demensdeum.arctica.enemy"; }
     constructor(scene) {
         this.scene = scene;
         this.sceneNames = new Map();
@@ -47,6 +48,7 @@ export class GameObjectsSceneSynchronizer {
         switch (type) {
             case GameObjectType.Hero: return this.bearModelName;
             case GameObjectType.Robot: return this.robotModelName;
+            case GameObjectType.Flypod: return this.flypodModelName;
         }
     }
 }
