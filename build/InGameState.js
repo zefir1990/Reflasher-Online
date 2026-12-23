@@ -21,7 +21,7 @@ import { MainMenuState } from "./MainMenuState.js";
 import { StateName } from "./StateName.js";
 import { GameServerRequestResponseType } from "./GameServerRequestResponse.js";
 import { GameObjectsSceneSynchronizer } from "./GameObjectsSceneSynchronizer.js";
-import { FlypodButton } from "./FlypodButton.js";
+import { MapTravelButton } from "./MapTravelButton.js";
 import { GameObjectType } from "./GameObjectType.js";
 export class InGameState {
     static { this.gameObjectLabelHeight = 1.2; }
@@ -45,11 +45,21 @@ export class InGameState {
         this.name = name;
         this.context = context;
         this.gameObjectsScene = new GameObjectsSceneSynchronizer(context.sceneController);
-        this.flypodButton = new FlypodButton(context.sceneController, mapId => {
+        const travel = (mapId) => {
             if (!this.isLoading && !this.hasEnded) {
                 void this.initializeLevel(mapId);
             }
-        });
+        };
+        this.mapTravelButtons = [
+            new MapTravelButton(context.sceneController, {
+                objectType: GameObjectType.Flypod, name: "Flypod", destinationName: "Battleground",
+                destinationMapId: "Battleground", backButtonName: "Cancel"
+            }, travel),
+            new MapTravelButton(context.sceneController, {
+                objectType: GameObjectType.ReturnPad, name: "Return Pad", destinationName: "Terra Central City",
+                destinationMapId: "Terra-Central-City", backButtonName: "Back"
+            }, travel)
+        ];
         this.canvas = canvas;
         this.inputController = new InputController(this.canvas, this);
         this.mapAdapter = new MapAdapter(context);
@@ -70,7 +80,7 @@ export class InGameState {
             return;
         }
         this.hasEnded = true;
-        this.flypodButton.remove();
+        this.removeMapTravelButtons();
         const message = reason.type === GameServerDisconnectionReasonType.Error
             ? reason.message
             : reason.type === GameServerDisconnectionReasonType.ConnectionLost
@@ -112,7 +122,7 @@ export class InGameState {
             return;
         }
         this.hasEnded = true;
-        this.flypodButton.remove();
+        this.removeMapTravelButtons();
         this.gameServer.disconnect();
         this.gameCover.hide();
         this.context.transitionTo(new MainMenuState(StateName.MainMenu, this.context, message));
@@ -262,7 +272,7 @@ export class InGameState {
     }
     async initializeLevel(mapId = this.levelCount === 1 ? "Terra-Central-City" : `Level${this.levelCount}`) {
         this.isLoading = true;
-        this.flypodButton.remove();
+        this.removeMapTravelButtons();
         let map;
         try {
             map = await this.gameServer.getMap(mapId);
@@ -385,13 +395,20 @@ export class InGameState {
         }
         this.gameCover.hide();
     }
+    removeMapTravelButtons() {
+        for (const button of this.mapTravelButtons) {
+            button.remove();
+        }
+    }
     step() {
         if (this.isLoading) {
             return;
         }
         this.gameObject = this.gameServer.getGameObjects();
         this.gameObjectsScene.synchronize(this.gameObject, this.currentPlayerGameObjectName);
-        this.flypodButton.update(this.gameObject);
+        for (const button of this.mapTravelButtons) {
+            button.update(this.gameObject);
+        }
         this.updateGameCover();
         this.moveProjectile();
         this.moveLight();
@@ -417,7 +434,7 @@ export class InGameState {
     }
     updateGameObjectsLabels() {
         const sceneController = this.context.sceneController;
-        const labeledObjects = this.gameObject.filter(gameObject => gameObject.type !== GameObjectType.Flypod);
+        const labeledObjects = this.gameObject.filter(gameObject => gameObject.type !== GameObjectType.Flypod && gameObject.type !== GameObjectType.ReturnPad);
         const currentNames = new Set(labeledObjects.map(gameObject => gameObject.name));
         for (const [name, labelName] of Object.entries(this.gameObjectsLabels)) {
             if (!currentNames.has(name)) {

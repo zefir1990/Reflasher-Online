@@ -50,10 +50,16 @@ async fn entering_battleground_separates_players_by_map() {
         value["type"] == "gameObjects"
             && value["objects"]
                 .as_array()
-                .is_some_and(|objects| objects.len() == 1)
+                .is_some_and(|objects| objects.len() == 2)
     })
     .await;
-    assert_eq!(snapshot["objects"][0]["name"], "First");
+    assert!(
+        snapshot["objects"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|object| object["type"] == "ReturnPad")
+    );
     send(
         &mut second,
         json!({
@@ -70,7 +76,7 @@ async fn entering_battleground_separates_players_by_map() {
         value["type"] == "gameObjects"
             && value["objects"]
                 .as_array()
-                .is_some_and(|objects| objects.len() == 2)
+                .is_some_and(|objects| objects.len() == 3)
     })
     .await;
     first.close(None).await.unwrap();

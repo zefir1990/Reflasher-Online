@@ -74,3 +74,10 @@ test("Flypods use the shark model", () => {
     synchronizer.synchronize([new GameObject("Flypod", GameVector3D.zero(), GameObjectType.Flypod)], "Player")
     assert.equal(scene.objects.get("gameObject:Flypod").modelName, "space.demensdeum.arctica.enemy")
 })
+
+test("Return Pads use the travel pad model", () => {
+    const scene = new TestScene()
+    const synchronizer = new GameObjectsSceneSynchronizer(scene)
+    synchronizer.synchronize([new GameObject("ReturnPad", GameVector3D.zero(), GameObjectType.ReturnPad)], "Player")
+    assert.equal(scene.objects.get("gameObject:ReturnPad").modelName, GameObjectsSceneSynchronizer.flypodModelName)
+})

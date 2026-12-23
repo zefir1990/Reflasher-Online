@@ -18,7 +18,8 @@ export class SinglePlayerGameServer extends GameServer {
     private readonly cachedMaps = new Map<string, GameMap>()
     private readonly gameObjects: GameObject[] = [
         new GameObject("test-game-object", GameVector3D.zero(), GameObjectType.Robot),
-        new GameObject("Flypod", new GameVector3D(1, 0, 0), GameObjectType.Flypod)
+        new GameObject("Flypod", new GameVector3D(1, 0, 0), GameObjectType.Flypod),
+        new GameObject("ReturnPad", new GameVector3D(2, 0, 0), GameObjectType.ReturnPad)
     ]
     private readonly testRobotMovement = new TestRobotMovement()
     private lastRobotStepTime: number | undefined
@@ -51,9 +52,13 @@ export class SinglePlayerGameServer extends GameServer {
             this.testRobotMovement.step(robot, map, (now - this.lastRobotStepTime) / 1000)
         }
         this.lastRobotStepTime = now
-        return this.currentMapId === "Terra-Central-City"
-            ? this.gameObjects
-            : this.gameObjects.filter(gameObject => gameObject.type === GameObjectType.Hero)
+        return this.gameObjects.filter(gameObject => {
+            switch (gameObject.type) {
+                case GameObjectType.Hero: return true
+                case GameObjectType.ReturnPad: return this.currentMapId === "Battleground"
+                default: return this.currentMapId === "Terra-Central-City"
+            }
+        })
     }
 
     enterMap(mapId: string): void {
@@ -86,6 +91,9 @@ export class SinglePlayerGameServer extends GameServer {
             return cachedMap
         }
         const map = new GameMap()
+        if (mapId === "Battleground") {
+            map.setFloor({ position: new GameVector2D(2, 0) })
+        }
         const generator = new MapGenerator(map)
         generator.generateRegion({
             bounds: { minimumX: -1, maximumX: 1, minimumY: -1, maximumY: 1 },

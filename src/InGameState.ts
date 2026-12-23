@@ -29,7 +29,7 @@ import type { GameObject } from "./GameObject.js"
 import { StateName } from "./StateName.js"
 import { GameServerRequestResponseType } from "./GameServerRequestResponse.js"
 import { GameObjectsSceneSynchronizer } from "./GameObjectsSceneSynchronizer.js"
-import { FlypodButton } from "./FlypodButton.js"
+import { MapTravelButton } from "./MapTravelButton.js"
 import { GameObjectType } from "./GameObjectType.js"
 export class InGameState implements GameServerDelegate {
     private declare projectileRotation: THREE.Euler | GameTypes.GameVector3D
@@ -57,7 +57,7 @@ export class InGameState implements GameServerDelegate {
     private gameObject: GameObject[] = []
     private readonly gameObjectsLabels: Record<string, string> = Object.create(null)
     private readonly gameObjectsScene: GameObjectsSceneSynchronizer
-    private readonly flypodButton: FlypodButton
+    private readonly mapTravelButtons: MapTravelButton[]
     declare static initialApplesCount: number
     declare static appleStartHeight: number
     declare static snowballRadius: number
@@ -89,11 +89,21 @@ export class InGameState implements GameServerDelegate {
         this.name = name
         this.context = context
         this.gameObjectsScene = new GameObjectsSceneSynchronizer(context.sceneController)
-        this.flypodButton = new FlypodButton(context.sceneController, mapId => {
+        const travel = (mapId: string) => {
             if (!this.isLoading && !this.hasEnded) {
                 void this.initializeLevel(mapId)
             }
-        })
+        }
+        this.mapTravelButtons = [
+            new MapTravelButton(context.sceneController, {
+                objectType: GameObjectType.Flypod, name: "Flypod", destinationName: "Battleground",
+                destinationMapId: "Battleground", backButtonName: "Cancel"
+            }, travel),
+            new MapTravelButton(context.sceneController, {
+                objectType: GameObjectType.ReturnPad, name: "Return Pad", destinationName: "Terra Central City",
+                destinationMapId: "Terra-Central-City", backButtonName: "Back"
+            }, travel)
+        ]
         this.canvas = canvas
         this.inputController = new InputController(this.canvas, this)
         this.mapAdapter = new MapAdapter(context)
@@ -114,7 +124,7 @@ export class InGameState implements GameServerDelegate {
             return
         }
         this.hasEnded = true
-        this.flypodButton.remove()
+        this.removeMapTravelButtons()
         const message = reason.type === GameServerDisconnectionReasonType.Error
             ? reason.message
             : reason.type === GameServerDisconnectionReasonType.ConnectionLost
@@ -155,7 +165,7 @@ export class InGameState implements GameServerDelegate {
             return
         }
         this.hasEnded = true
-        this.flypodButton.remove()
+        this.removeMapTravelButtons()
         this.gameServer.disconnect()
         this.gameCover.hide()
         this.context.transitionTo(new MainMenuState(StateName.MainMenu, this.context, message))
@@ -305,7 +315,7 @@ export class InGameState implements GameServerDelegate {
     }
     async initializeLevel(mapId = this.levelCount === 1 ? "Terra-Central-City" : `Level${this.levelCount}`): Promise<void> {
         this.isLoading = true
-        this.flypodButton.remove()
+        this.removeMapTravelButtons()
         let map: GameMap
         try {
             map = await this.gameServer.getMap(mapId)
@@ -427,13 +437,20 @@ export class InGameState implements GameServerDelegate {
         }
         this.gameCover.hide()
     }
+    private removeMapTravelButtons(): void {
+        for (const button of this.mapTravelButtons) {
+            button.remove()
+        }
+    }
     step() {
         if (this.isLoading) {
             return
         }
         this.gameObject = this.gameServer.getGameObjects()
         this.gameObjectsScene.synchronize(this.gameObject, this.currentPlayerGameObjectName)
-        this.flypodButton.update(this.gameObject)
+        for (const button of this.mapTravelButtons) {
+            button.update(this.gameObject)
+        }
         this.updateGameCover()
         this.moveProjectile()
         this.moveLight()
@@ -459,7 +476,8 @@ export class InGameState implements GameServerDelegate {
     }
     private updateGameObjectsLabels(): void {
         const sceneController = this.context.sceneController
-        const labeledObjects = this.gameObject.filter(gameObject => gameObject.type !== GameObjectType.Flypod)
+        const labeledObjects = this.gameObject.filter(gameObject =>
+            gameObject.type !== GameObjectType.Flypod && gameObject.type !== GameObjectType.ReturnPad)
         const currentNames = new Set(labeledObjects.map(gameObject => gameObject.name))
         for (const [name, labelName] of Object.entries(this.gameObjectsLabels)) {
             if (!currentNames.has(name)) {

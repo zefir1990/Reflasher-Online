@@ -41,6 +41,7 @@ pub enum GameObjectType {
     Hero,
     Robot,
     Flypod,
+    ReturnPad,
 }
 
 #[derive(Clone, Copy, Debug, Serialize, PartialEq)]

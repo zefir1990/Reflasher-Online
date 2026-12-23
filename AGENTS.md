@@ -110,8 +110,8 @@ Key modules in `src/` (compiled counterparts live in `build/`):
 - `InGameState` receives the game server in its constructor and implements `GameServerDelegate`. The server holds the delegate through a `WeakRef` and reports connection and disconnection through the delegate.
 - `GameServerRequestResponse.ts` defines the `OK` and `Fail` response variants. The `Fail` variant includes a message.
 - `GameObject.ts` defines a named object with a `GameVector3D` position, `GameQuaternion` rotation, and `GameObjectType`. Heroes use the bear model, robots use the robot model, and Flypods use the shark model. `HeroUpdate.ts` carries the position and rotation to the server.
-- `FlypodButton.ts` positions a camera-facing CSS3D button above the Flypod and displays the click alert.
-- Single-player and the Rust multiplayer world each include a stationary Flypod near the origin.
+- `MapTravelButton.ts` positions camera-facing CSS3D buttons above travel pads and opens their destination menus.
+- Single-player and the Rust multiplayer world include a Flypod in Terra Central City and a Return Pad in Battleground near the origin. The Return Pad travels to Terra Central City.
 - `Translation.ts` defines abstract string getters for translated messages, including server request errors. `GameServer` receives the selected translation through its constructor.
 - `TranslationFactory.ts` selects English or Russian from client language preferences, defaulting to English.
 - `Context.ts` receives the selected translation from `Main.ts`.

@@ -28,12 +28,23 @@ impl Default for GameWorld {
             },
             rotation: Quaternion::default(),
         };
+        let return_pad = GameObject {
+            name: "ReturnPad".into(),
+            object_type: GameObjectType::ReturnPad,
+            position: Position {
+                x: 2.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            rotation: Quaternion::default(),
+        };
         Self {
             maps: BTreeMap::new(),
             player_maps: BTreeMap::new(),
             objects: BTreeMap::from([
                 (test_object.name.clone(), test_object),
                 (flypod.name.clone(), flypod),
+                (return_pad.name.clone(), return_pad),
             ]),
             robot_angle: 0.0,
             robot_direction: 1.0,
@@ -155,6 +166,7 @@ impl GameWorld {
             .values()
             .filter(|object| match self.player_maps.get(&object.name) {
                 Some(player_map) => player_map == map_id,
+                None if object.object_type == GameObjectType::ReturnPad => map_id == "Battleground",
                 None => map_id == "Terra-Central-City",
             })
             .cloned()

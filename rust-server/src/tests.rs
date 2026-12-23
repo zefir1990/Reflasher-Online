@@ -57,7 +57,7 @@ fn players_are_registered_updated_and_removed() {
         position
     );
     world.remove("Bear");
-    assert_eq!(world.objects().len(), 2);
+    assert_eq!(world.objects().len(), 3);
 }
 
 #[test]
@@ -74,8 +74,17 @@ fn players_only_see_objects_in_their_current_map() {
     world.register("Second").unwrap();
     assert!(world.enter_map("First", "Battleground"));
     let first_objects = world.objects_for_player(Some("First"));
-    assert_eq!(first_objects.len(), 1);
-    assert_eq!(first_objects[0].name, "First");
+    assert_eq!(first_objects.len(), 2);
+    assert!(first_objects.iter().any(|object| object.name == "First"));
+    let return_pad = first_objects
+        .iter()
+        .find(|object| object.object_type == GameObjectType::ReturnPad)
+        .unwrap();
+    assert_eq!(return_pad.position.x, 2.0);
+    assert_eq!(
+        serde_json::to_value(return_pad).unwrap()["type"],
+        "ReturnPad"
+    );
     assert!(
         world
             .objects_for_player(Some("Second"))
@@ -83,7 +92,7 @@ fn players_only_see_objects_in_their_current_map() {
             .any(|object| object.name == "Flypod")
     );
     assert!(world.enter_map("Second", "Battleground"));
-    assert_eq!(world.objects_for_player(Some("First")).len(), 2);
+    assert_eq!(world.objects_for_player(Some("First")).len(), 3);
     assert!(!world.enter_map("Unknown", "Battleground"));
 }
 
