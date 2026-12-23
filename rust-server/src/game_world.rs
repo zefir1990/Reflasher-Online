@@ -144,11 +144,10 @@ impl GameWorld {
             && rotation.y.is_finite()
             && rotation.z.is_finite()
             && rotation.w.is_finite()
+            && let Some(object) = self.objects.get_mut(name)
         {
-            if let Some(object) = self.objects.get_mut(name) {
-                object.position = position;
-                object.rotation = rotation;
-            }
+            object.position = position;
+            object.rotation = rotation;
         }
     }
 
@@ -173,6 +172,7 @@ impl GameWorld {
             .collect()
     }
 
+    #[cfg(test)]
     pub fn objects(&self) -> Vec<GameObject> {
         self.objects.values().cloned().collect()
     }

@@ -12,3 +12,6 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "sync",
 
 [dev-dependencies]
 tokio-tungstenite = "0.29"
+
+[profile.dev]
+incremental = false

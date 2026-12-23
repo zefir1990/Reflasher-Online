@@ -177,14 +177,13 @@ async fn handle_connection(server: Server, socket: WebSocket) {
                 }
             }
         };
-        if let Some(message) = outgoing {
-            if sender
+        if let Some(message) = outgoing
+            && sender
                 .send(Message::Text(message.to_string().into()))
                 .await
                 .is_err()
-            {
-                break;
-            }
+        {
+            break;
         }
     }
     server.remove_player(player);
