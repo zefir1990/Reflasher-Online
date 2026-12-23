@@ -70,6 +70,7 @@ export class InGameState implements GameServerDelegate {
     declare static lightOffsetStep: number
     declare static lightClearance: number
     declare static gameCoverVisibleMilliseconds: number
+    private static readonly gameObjectLabelHeight = 1.2
     constructor(name: StateName, canvas: HTMLCanvasElement, context: GameTypes.Context, private readonly gameServer: GameServer) {
         this.projectileRotation = GameVector3D.zero()
         this.projectileDistance = 0
@@ -458,12 +459,10 @@ export class InGameState implements GameServerDelegate {
             if (!sceneController.hasSceneObjectWithName(labelName)) {
                 sceneController.addTextBillboard(labelName, gameObject.name)
             }
-            const position = gameObject.name === this.currentPlayerGameObjectName
-                ? sceneController.sceneObjectTopPosition(Names.Hero)
-                : gameObject.position.clone()
-            if (gameObject.name !== this.currentPlayerGameObjectName) {
-                position.y += 1.2
-            }
+            const objectPosition = gameObject.name === this.currentPlayerGameObjectName
+                ? sceneController.sceneObjectPosition(Names.Hero)
+                : gameObject.position
+            const position = new GameVector3D(objectPosition.x, InGameState.gameObjectLabelHeight, objectPosition.z)
             sceneController.updateSceneObjectBillboard(labelName, position)
         }
     }

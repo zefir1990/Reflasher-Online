@@ -22,6 +22,7 @@ import { StateName } from "./StateName.js";
 import { GameServerRequestResponseType } from "./GameServerRequestResponse.js";
 import { GameObjectsSceneSynchronizer } from "./GameObjectsSceneSynchronizer.js";
 export class InGameState {
+    static { this.gameObjectLabelHeight = 1.2; }
     constructor(name, canvas, context, gameServer) {
         this.gameServer = gameServer;
         this.isLoading = false;
@@ -417,12 +418,10 @@ export class InGameState {
             if (!sceneController.hasSceneObjectWithName(labelName)) {
                 sceneController.addTextBillboard(labelName, gameObject.name);
             }
-            const position = gameObject.name === this.currentPlayerGameObjectName
-                ? sceneController.sceneObjectTopPosition(Names.Hero)
-                : gameObject.position.clone();
-            if (gameObject.name !== this.currentPlayerGameObjectName) {
-                position.y += 1.2;
-            }
+            const objectPosition = gameObject.name === this.currentPlayerGameObjectName
+                ? sceneController.sceneObjectPosition(Names.Hero)
+                : gameObject.position;
+            const position = new GameVector3D(objectPosition.x, InGameState.gameObjectLabelHeight, objectPosition.z);
             sceneController.updateSceneObjectBillboard(labelName, position);
         }
     }
