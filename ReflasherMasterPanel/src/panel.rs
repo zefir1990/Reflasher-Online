@@ -1,6 +1,6 @@
 use crate::server_processes::ServerProcesses;
-use iced::widget::{button, column, container, row, scrollable, text};
-use iced::{Element, Length, Subscription, Theme, time};
+use iced::widget::{button, column, container, image, row, scrollable, text};
+use iced::{ContentFit, Element, Length, Subscription, Theme, time};
 use std::fs;
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpStream};
@@ -13,6 +13,7 @@ use std::time::{Duration, Instant};
 const MAX_OUTPUT_CHARS: usize = 1_000_000;
 const HEALTH_CHECK_INTERVAL: Duration = Duration::from_secs(3);
 const GAME_SERVER_ADDR: &str = "127.0.0.1:8081";
+const GAME_COVER_BYTES: &[u8] = include_bytes!("../../GameCover.jpg");
 
 pub fn run() -> iced::Result {
     iced::application(
@@ -20,6 +21,10 @@ pub fn run() -> iced::Result {
         MasterPanel::update,
         MasterPanel::view,
     )
+    .window(iced::window::Settings {
+        resizable: true,
+        ..Default::default()
+    })
     .subscription(MasterPanel::subscription)
     .theme(|_| Theme::Dark)
     .run()
@@ -120,6 +125,9 @@ impl MasterPanel {
     }
 
     fn view(&self) -> Element<'_, Message> {
+        let cover = image(image::Handle::from_bytes(GAME_COVER_BYTES))
+            .width(Length::Fill)
+            .content_fit(ContentFit::Contain);
         let server_label = if self.server_healthy {
             "Stop Server"
         } else {
@@ -139,9 +147,16 @@ impl MasterPanel {
         .width(Length::Fill)
         .height(Length::Fill);
 
-        column![controls, container(log_view).width(Length::Fill).height(Length::Fill)]
-            .spacing(12)
-            .padding(12)
+        let body = column![
+            controls,
+            container(log_view).width(Length::Fill).height(Length::Fill)
+        ]
+        .spacing(12)
+        .padding(12)
+        .width(Length::Fill)
+        .height(Length::Fill);
+
+        column![cover, body]
             .width(Length::Fill)
             .height(Length::Fill)
             .into()
