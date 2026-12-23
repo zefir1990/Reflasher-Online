@@ -11,7 +11,7 @@ export class Context {
         this.translation = translation;
         this.isRunning = false;
         this.canvas = canvas;
-        this.backgroundMusic = new BackgroundMusic("./music.mp3", 0.7);
+        this.backgroundMusic = new BackgroundMusic("./music.mp3", 0.0);
         this.debugEnabled = debugEnabled;
         this.gameData = new GameData();
         this.state = new IdleState(StateName.Idle, this);

@@ -12,6 +12,7 @@ import { GameVector3D } from "../build/GameVector3D.js"
 import { HeroUpdate } from "../build/HeroUpdate.js"
 import { GameQuaternion } from "../build/GameQuaternion.js"
 import { GameObject } from "../build/GameObject.js"
+import { GameObjectType } from "../build/GameObjectType.js"
 
 test("the server connects and disconnects", () => {
     const server = new SinglePlayerGameServer(new EnglishTranslation())
@@ -56,6 +57,17 @@ test("the server preserves player names exactly", () => {
     server.registerNewGameUser(" Hero ")
     assert.equal(server.getGameObjects()[2].name, " Hero ")
     assert.deepEqual(server.registerNewGameUser("Hero"), { type: GameServerRequestResponseType.OK })
+})
+
+test("entering a map resets the player and hides objects from the previous map", () => {
+    const server = new SinglePlayerGameServer(new EnglishTranslation())
+    server.registerNewGameUser("Hero")
+    server.applyHeroUpdates(new HeroUpdate(new GameVector3D(4, 0, 2), GameQuaternion.identity()))
+    server.enterMap("Battleground")
+    assert.deepEqual(server.getGameObjects().map(gameObject => gameObject.name), ["Hero"])
+    assert.deepEqual(server.getGameObjects()[0].position, GameVector3D.zero())
+    server.enterMap("Terra-Central-City")
+    assert.ok(server.getGameObjects().some(gameObject => gameObject.type === GameObjectType.Flypod))
 })
 
 test("the server applies the hero position to the registered player", () => {
@@ -106,4 +118,3 @@ test("generated maps include walls and a walkable starting area", context => {
     map.setApple({ position: new GameVector2D(0, 0) })
     assert.equal(server.getMap("walls").tileAt({ position: new GameVector2D(0, 0) })?.isApple(), true)
 })
-import { GameObjectType } from "../build/GameObjectType.js"

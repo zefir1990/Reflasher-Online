@@ -93,6 +93,14 @@ export class WebsocketsGameServer extends GameServer {
         return map
     }
 
+    async enterMap(mapId: string): Promise<void> {
+        const result = await this.request(GameServerRequestMethod.EnterMap, { mapId })
+        if (!isRecord(result) || result.type !== "OK") {
+            throw new Error(this.translation.gameServerResponseError)
+        }
+        this.gameObjects = []
+    }
+
     async registerNewGameUser(name: string): Promise<GameServerRequestResponse> {
         const result = await this.request(GameServerRequestMethod.RegisterNewGameUser, { name })
         const registration = decodeRegistration(result)

@@ -68,6 +68,26 @@ fn maps_are_cached_by_identifier() {
 }
 
 #[test]
+fn players_only_see_objects_in_their_current_map() {
+    let mut world = GameWorld::default();
+    world.register("First").unwrap();
+    world.register("Second").unwrap();
+    assert!(world.enter_map("First", "Battleground"));
+    let first_objects = world.objects_for_player(Some("First"));
+    assert_eq!(first_objects.len(), 1);
+    assert_eq!(first_objects[0].name, "First");
+    assert!(
+        world
+            .objects_for_player(Some("Second"))
+            .iter()
+            .any(|object| object.name == "Flypod")
+    );
+    assert!(world.enter_map("Second", "Battleground"));
+    assert_eq!(world.objects_for_player(Some("First")).len(), 2);
+    assert!(!world.enter_map("Unknown", "Battleground"));
+}
+
+#[test]
 fn map_tiles_match_the_browser_protocol() {
     let map = generate_map("Terra-Central-City");
     let value = serde_json::to_value(map).unwrap();

@@ -45,7 +45,11 @@ export class InGameState {
         this.name = name;
         this.context = context;
         this.gameObjectsScene = new GameObjectsSceneSynchronizer(context.sceneController);
-        this.flypodButton = new FlypodButton(context.sceneController);
+        this.flypodButton = new FlypodButton(context.sceneController, mapId => {
+            if (!this.isLoading && !this.hasEnded) {
+                void this.initializeLevel(mapId);
+            }
+        });
         this.canvas = canvas;
         this.inputController = new InputController(this.canvas, this);
         this.mapAdapter = new MapAdapter(context);
@@ -256,12 +260,13 @@ export class InGameState {
             }
         });
     }
-    async initializeLevel() {
+    async initializeLevel(mapId = this.levelCount === 1 ? "Terra-Central-City" : `Level${this.levelCount}`) {
         this.isLoading = true;
         this.flypodButton.remove();
         let map;
         try {
-            map = await this.gameServer.getMap(this.levelCount === 1 ? "Terra-Central-City" : `Level${this.levelCount}`);
+            map = await this.gameServer.getMap(mapId);
+            await this.gameServer.enterMap(mapId);
         }
         catch (error) {
             this.endGame(error instanceof Error ? error.message : this.context.translation.gameServerRequestError);

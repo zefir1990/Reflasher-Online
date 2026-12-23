@@ -106,6 +106,7 @@ Key modules in `src/` (compiled counterparts live in `build/`):
 - `SceneController.ts` wraps Three.js renderers, models, lighting, shadows, CSS3D overlays, and camera-based visible tile bounds.
 - `GameCover.ts` shows the `GameCover.jpg` curtain for 5 seconds.
 - `GameServer.ts` defines connection, map retrieval, game object retrieval, hero position and rotation updates through `applyHeroUpdates`, and user registration. Map retrieval and registration may return promises.
+- `GameServer.enterMap` moves the player to a map. The Flypod menu in `FlypodButton.ts` offers Battleground travel and cancellation. The Rust world sends each player objects from their current map.
 - `InGameState` receives the game server in its constructor and implements `GameServerDelegate`. The server holds the delegate through a `WeakRef` and reports connection and disconnection through the delegate.
 - `GameServerRequestResponse.ts` defines the `OK` and `Fail` response variants. The `Fail` variant includes a message.
 - `GameObject.ts` defines a named object with a `GameVector3D` position, `GameQuaternion` rotation, and `GameObjectType`. Heroes use the bear model, robots use the robot model, and Flypods use the shark model. `HeroUpdate.ts` carries the position and rotation to the server.

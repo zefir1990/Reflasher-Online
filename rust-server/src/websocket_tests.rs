@@ -7,6 +7,77 @@ use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, connect_async, tungsten
 
 type Client = WebSocketStream<MaybeTlsStream<TcpStream>>;
 
+#[tokio::test]
+async fn entering_battleground_separates_players_by_map() {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = listener.local_addr().unwrap();
+    let server = tokio::spawn(async move {
+        axum::serve(listener, Server::default().router())
+            .await
+            .unwrap();
+    });
+    let url = format!("ws://{address}/");
+    let (mut first, _) = connect_async(&url).await.unwrap();
+    let (mut second, _) = connect_async(&url).await.unwrap();
+    for (client, name) in [(&mut first, "First"), (&mut second, "Second")] {
+        send(
+            client,
+            json!({
+                "type": "request", "id": 1, "method": "registerNewGameUser",
+                "parameters": { "name": name }
+            }),
+        )
+        .await;
+        receive_matching(client, |value| {
+            value["type"] == "response" && value["id"] == 1
+        })
+        .await;
+    }
+    send(
+        &mut first,
+        json!({
+            "type": "request", "id": 2, "method": "enterMap",
+            "parameters": { "mapId": "Battleground" }
+        }),
+    )
+    .await;
+    let response = receive_matching(&mut first, |value| {
+        value["type"] == "response" && value["id"] == 2
+    })
+    .await;
+    assert_eq!(response["result"]["type"], "OK");
+    let snapshot = receive_matching(&mut first, |value| {
+        value["type"] == "gameObjects"
+            && value["objects"]
+                .as_array()
+                .is_some_and(|objects| objects.len() == 1)
+    })
+    .await;
+    assert_eq!(snapshot["objects"][0]["name"], "First");
+    send(
+        &mut second,
+        json!({
+            "type": "request", "id": 3, "method": "enterMap",
+            "parameters": { "mapId": "Battleground" }
+        }),
+    )
+    .await;
+    receive_matching(&mut second, |value| {
+        value["type"] == "response" && value["id"] == 3
+    })
+    .await;
+    receive_matching(&mut first, |value| {
+        value["type"] == "gameObjects"
+            && value["objects"]
+                .as_array()
+                .is_some_and(|objects| objects.len() == 2)
+    })
+    .await;
+    first.close(None).await.unwrap();
+    second.close(None).await.unwrap();
+    server.abort();
+}
+
 async fn send(client: &mut Client, message: Value) {
     client
         .send(Message::Text(message.to_string().into()))

@@ -89,7 +89,11 @@ export class InGameState implements GameServerDelegate {
         this.name = name
         this.context = context
         this.gameObjectsScene = new GameObjectsSceneSynchronizer(context.sceneController)
-        this.flypodButton = new FlypodButton(context.sceneController)
+        this.flypodButton = new FlypodButton(context.sceneController, mapId => {
+            if (!this.isLoading && !this.hasEnded) {
+                void this.initializeLevel(mapId)
+            }
+        })
         this.canvas = canvas
         this.inputController = new InputController(this.canvas, this)
         this.mapAdapter = new MapAdapter(context)
@@ -299,12 +303,13 @@ export class InGameState implements GameServerDelegate {
             }
         })
     }
-    async initializeLevel(): Promise<void> {
+    async initializeLevel(mapId = this.levelCount === 1 ? "Terra-Central-City" : `Level${this.levelCount}`): Promise<void> {
         this.isLoading = true
         this.flypodButton.remove()
         let map: GameMap
         try {
-            map = await this.gameServer.getMap(this.levelCount === 1 ? "Terra-Central-City" : `Level${this.levelCount}`)
+            map = await this.gameServer.getMap(mapId)
+            await this.gameServer.enterMap(mapId)
         } catch (error) {
             this.endGame(error instanceof Error ? error.message : this.context.translation.gameServerRequestError)
             return

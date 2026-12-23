@@ -23,6 +23,7 @@ export class SinglePlayerGameServer extends GameServer {
     private readonly testRobotMovement = new TestRobotMovement()
     private lastRobotStepTime: number | undefined
     private registeredPlayerName = ""
+    private currentMapId = "Terra-Central-City"
 
     constructor(translation: Translation, private readonly initialBounds: MapBounds = {
         minimumX: -4,
@@ -50,7 +51,15 @@ export class SinglePlayerGameServer extends GameServer {
             this.testRobotMovement.step(robot, map, (now - this.lastRobotStepTime) / 1000)
         }
         this.lastRobotStepTime = now
-        return this.gameObjects
+        return this.currentMapId === "Terra-Central-City"
+            ? this.gameObjects
+            : this.gameObjects.filter(gameObject => gameObject.type === GameObjectType.Hero)
+    }
+
+    enterMap(mapId: string): void {
+        this.currentMapId = mapId
+        const player = this.gameObjects.find(gameObject => gameObject.name === this.registeredPlayerName)
+        player?.position.populate(GameVector3D.zero())
     }
 
     applyHeroUpdates(entity: HeroUpdate): void {

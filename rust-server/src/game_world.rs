@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 pub struct GameWorld {
     maps: BTreeMap<String, GameMap>,
     objects: BTreeMap<String, GameObject>,
+    player_maps: BTreeMap<String, String>,
     robot_angle: f64,
     robot_direction: f64,
 }
@@ -29,6 +30,7 @@ impl Default for GameWorld {
         };
         Self {
             maps: BTreeMap::new(),
+            player_maps: BTreeMap::new(),
             objects: BTreeMap::from([
                 (test_object.name.clone(), test_object),
                 (flypod.name.clone(), flypod),
@@ -106,7 +108,21 @@ impl GameWorld {
                 rotation: Quaternion::default(),
             },
         );
+        self.player_maps
+            .insert(name.into(), "Terra-Central-City".into());
         Ok(())
+    }
+
+    pub fn enter_map(&mut self, name: &str, map_id: &str) -> bool {
+        let Some(map) = self.player_maps.get_mut(name) else {
+            return false;
+        };
+        *map = map_id.into();
+        if let Some(player) = self.objects.get_mut(name) {
+            player.position = Position::default();
+            player.rotation = Quaternion::default();
+        }
+        true
     }
 
     pub fn apply_hero_updates(&mut self, name: &str, position: Position, rotation: Quaternion) {
@@ -127,6 +143,22 @@ impl GameWorld {
 
     pub fn remove(&mut self, name: &str) {
         self.objects.remove(name);
+        self.player_maps.remove(name);
+    }
+
+    pub fn objects_for_player(&self, name: Option<&str>) -> Vec<GameObject> {
+        let map_id = name
+            .and_then(|name| self.player_maps.get(name))
+            .map(String::as_str)
+            .unwrap_or("Terra-Central-City");
+        self.objects
+            .values()
+            .filter(|object| match self.player_maps.get(&object.name) {
+                Some(player_map) => player_map == map_id,
+                None => map_id == "Terra-Central-City",
+            })
+            .cloned()
+            .collect()
     }
 
     pub fn objects(&self) -> Vec<GameObject> {

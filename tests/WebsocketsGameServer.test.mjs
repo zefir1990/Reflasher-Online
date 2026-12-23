@@ -1,3 +1,4 @@
+import { GameObjectType } from "../build/GameObjectType.js"
 import { GameObjectsSceneSynchronizer } from "../build/GameObjectsSceneSynchronizer.js"
 import { strict as assert } from "node:assert"
 import { test } from "node:test"
@@ -9,7 +10,6 @@ import { GameServerRequestResponseType } from "../build/GameServerRequestRespons
 import { HeroUpdate } from "../build/HeroUpdate.js"
 import { GameQuaternion } from "../build/GameQuaternion.js"
 import { GameVector3D } from "../build/GameVector3D.js"
-import { GameObjectType } from "../build/GameObjectType.js"
 import { WebsocketsGameServer } from "../build/WebsocketsGameServer.js"
 
 class TestSocket extends EventTarget {
@@ -76,6 +76,17 @@ test("the WebSocket server receives Flypods", () => {
     socket.receive({ type: "gameObjects", objects: [{ name: "Flypod", type: "Flypod", position: { x: 1, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } }] })
     assert.equal(server.getGameObjects()[0].type, GameObjectType.Flypod)
     assert.deepEqual(server.getGameObjects()[0].position, new GameVector3D(1, 0, 0))
+    server.disconnect()
+})
+
+test("the WebSocket server requests a map transition", async () => {
+    const { server, socket } = createServer()
+    const transition = server.enterMap("Battleground")
+    assert.deepEqual(socket.messages[0], {
+        type: "request", id: 0, method: "enterMap", parameters: { mapId: "Battleground" }
+    })
+    socket.receive({ type: "response", id: 0, result: { type: "OK" } })
+    await transition
     server.disconnect()
 })
 

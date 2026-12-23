@@ -25,6 +25,7 @@ export class SinglePlayerGameServer extends GameServer {
         ];
         this.testRobotMovement = new TestRobotMovement();
         this.registeredPlayerName = "";
+        this.currentMapId = "Terra-Central-City";
     }
     connect() {
         this.delegate?.deref()?.gameServerConnected(this);
@@ -41,7 +42,14 @@ export class SinglePlayerGameServer extends GameServer {
             this.testRobotMovement.step(robot, map, (now - this.lastRobotStepTime) / 1000);
         }
         this.lastRobotStepTime = now;
-        return this.gameObjects;
+        return this.currentMapId === "Terra-Central-City"
+            ? this.gameObjects
+            : this.gameObjects.filter(gameObject => gameObject.type === GameObjectType.Hero);
+    }
+    enterMap(mapId) {
+        this.currentMapId = mapId;
+        const player = this.gameObjects.find(gameObject => gameObject.name === this.registeredPlayerName);
+        player?.position.populate(GameVector3D.zero());
     }
     applyHeroUpdates(entity) {
         const registeredPlayer = this.gameObjects.find(gameObject => gameObject.name === this.registeredPlayerName);

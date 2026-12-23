@@ -72,6 +72,13 @@ export class WebsocketsGameServer extends GameServer {
         this.cachedMaps.set(mapId, map);
         return map;
     }
+    async enterMap(mapId) {
+        const result = await this.request(GameServerRequestMethod.EnterMap, { mapId });
+        if (!isRecord(result) || result.type !== "OK") {
+            throw new Error(this.translation.gameServerResponseError);
+        }
+        this.gameObjects = [];
+    }
     async registerNewGameUser(name) {
         const result = await this.request(GameServerRequestMethod.RegisterNewGameUser, { name });
         const registration = decodeRegistration(result);

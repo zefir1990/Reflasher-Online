@@ -46,6 +46,10 @@ enum RequestMethod {
         #[serde(rename = "mapId")]
         map_id: String,
     },
+    EnterMap {
+        #[serde(rename = "mapId")]
+        map_id: String,
+    },
     RegisterNewGameUser {
         name: String,
     },
@@ -79,12 +83,12 @@ impl Server {
         Router::new().route("/", get(upgrade)).with_state(self)
     }
 
-    fn snapshot(&self) -> Value {
+    fn snapshot(&self, player: Option<&str>) -> Value {
         let objects = self
             .world
             .lock()
             .expect("Game world lock poisoned")
-            .objects();
+            .objects_for_player(player);
         json!(ServerMessage::GameObjects { objects })
     }
 
@@ -94,6 +98,17 @@ impl Server {
                 let mut world = self.world.lock().expect("Game world lock poisoned");
                 let result = match method {
                     RequestMethod::GetMap { map_id } => json!(world.map(&map_id)),
+                    RequestMethod::EnterMap { map_id } => {
+                        if player
+                            .as_deref()
+                            .is_some_and(|name| world.enter_map(name, &map_id))
+                        {
+                            let _ = self.changes.send(());
+                            json!({ "type": "OK" })
+                        } else {
+                            json!({ "type": "Fail" })
+                        }
+                    }
                     RequestMethod::RegisterNewGameUser { name } => {
                         if player.is_some() {
                             json!({ "type": "Fail", "message": "Player already registered" })
@@ -157,7 +172,7 @@ async fn handle_connection(server: Server, socket: WebSocket) {
             }
             change = changes.recv() => {
                 match change {
-                    Ok(()) | Err(broadcast::error::RecvError::Lagged(_)) => Some(server.snapshot()),
+                    Ok(()) | Err(broadcast::error::RecvError::Lagged(_)) => Some(server.snapshot(player.as_deref())),
                     Err(broadcast::error::RecvError::Closed) => break,
                 }
             }
@@ -200,7 +215,7 @@ mod tests {
         }))
         .unwrap();
         assert!(server.handle_message(position, &mut player).is_none());
-        let snapshot = server.snapshot();
+        let snapshot = server.snapshot(player.as_deref());
         assert!(
             snapshot["objects"]
                 .as_array()
@@ -209,7 +224,10 @@ mod tests {
                 .any(|object| object["name"] == "Bear" && object["position"]["x"] == 3.0)
         );
         server.remove_player(player);
-        assert_eq!(server.snapshot()["objects"].as_array().unwrap().len(), 2);
+        assert_eq!(
+            server.snapshot(None)["objects"].as_array().unwrap().len(),
+            2
+        );
     }
 
     #[test]

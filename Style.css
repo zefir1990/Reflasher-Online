@@ -151,6 +151,30 @@ canvas {
     touch-action: manipulation;
 }
 
+.flypodMenu {
+    padding: 20px;
+    border: 1px solid #a9d9ed;
+    border-radius: 8px;
+    background: #173e53;
+    color: white;
+}
+
+.flypodMenu::backdrop {
+    background: rgba(0, 12, 24, 0.65);
+}
+
+.flypodMenu button {
+    margin: 4px;
+    padding: 10px 16px;
+    border: 1px solid #a9d9ed;
+    border-radius: 6px;
+    background: #173e53;
+    color: white;
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
 .versionGUI {
     -webkit-user-select: none;
     -webkit-touch-callout: none;
