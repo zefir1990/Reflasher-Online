@@ -1,4 +1,4 @@
-# Arctica Game
+# Reflasher Online
 
 **Polar Bear's Subaquatic Odyssey** — a 3D browser game about a polar bear exploring procedurally generated underwater mazes.
 

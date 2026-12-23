@@ -2,7 +2,7 @@
 
 ## Project
 
-Arctica Game is a static 3D browser game written in TypeScript and compiled to native JavaScript ES modules. It uses a trimmed Three.js distribution and no bundler.
+Reflasher Online is a static 3D browser game written in TypeScript and compiled to native JavaScript ES modules. It uses a trimmed Three.js distribution and no bundler.
 
 The entry point is `index.html`, which loads `build/Main.js` through an import map.
 
