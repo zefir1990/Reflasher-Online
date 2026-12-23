@@ -2,18 +2,21 @@ use crate::game_world::GameWorld;
 use crate::model::{GameObject, Position, Quaternion};
 use axum::extract::State;
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
+use axum::http::{HeaderMap, StatusCode};
 use axum::response::Response;
-use axum::{Router, routing::get};
+use axum::{Json, Router, routing::{get, post}};
 use futures_util::{SinkExt, StreamExt};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::sync::{Arc, Mutex};
-use tokio::sync::broadcast;
+use tokio::sync::{Notify, broadcast};
 
 #[derive(Clone)]
 pub struct Server {
     world: Arc<Mutex<GameWorld>>,
     changes: broadcast::Sender<()>,
+    shutdown: Arc<Notify>,
+    master_api_key: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -61,11 +64,21 @@ impl Default for Server {
         Self {
             world: Arc::new(Mutex::new(GameWorld::default())),
             changes,
+            shutdown: Arc::new(Notify::new()),
+            master_api_key: None,
         }
     }
 }
 
 impl Server {
+    pub fn with_master_api_key(mut self, key: Option<String>) -> Self {
+        self.master_api_key = key.filter(|value| !value.is_empty());
+        self
+    }
+
+    pub async fn shutdown_signal(self) {
+        self.shutdown.notified().await;
+    }
     pub async fn run_simulation(self) {
         let mut interval = tokio::time::interval(std::time::Duration::from_millis(50));
         interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
@@ -80,7 +93,11 @@ impl Server {
     }
 
     pub fn router(self) -> Router {
-        Router::new().route("/", get(upgrade)).with_state(self)
+        Router::new()
+            .route("/", get(upgrade))
+            .route("/health", get(health))
+            .route("/stop", post(stop_server))
+            .with_state(self)
     }
 
     fn snapshot(&self, player: Option<&str>) -> Value {
@@ -148,6 +165,39 @@ impl Server {
             let _ = self.changes.send(());
         }
     }
+}
+
+async fn health() -> (StatusCode, Json<Value>) {
+    (StatusCode::OK, Json(json!({ "status": "ok" })))
+}
+
+async fn stop_server(
+    State(server): State<Server>,
+    headers: HeaderMap,
+) -> (StatusCode, Json<Value>) {
+    let Some(expected) = server.master_api_key.as_deref() else {
+        return (
+            StatusCode::UNAUTHORIZED,
+            Json(json!({ "error": "Unauthorized" })),
+        );
+    };
+    let provided = headers
+        .get("x-api-key")
+        .and_then(|value| value.to_str().ok())
+        .or_else(|| {
+            headers
+                .get("authorization")
+                .and_then(|value| value.to_str().ok())
+                .and_then(|value| value.strip_prefix("Bearer "))
+        });
+    if provided != Some(expected) {
+        return (
+            StatusCode::UNAUTHORIZED,
+            Json(json!({ "error": "Unauthorized" })),
+        );
+    }
+    server.shutdown.notify_waiters();
+    (StatusCode::OK, Json(json!({ "status": "stopping" })))
 }
 
 async fn upgrade(State(server): State<Server>, websocket: WebSocketUpgrade) -> Response {
