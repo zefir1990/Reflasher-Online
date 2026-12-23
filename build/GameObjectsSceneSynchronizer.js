@@ -50,6 +50,7 @@ export class GameObjectsSceneSynchronizer {
             case GameObjectType.Robot: return this.robotModelName;
             case GameObjectType.Flypod: return this.flypodModelName;
             case GameObjectType.ReturnPad: return this.flypodModelName;
+            case GameObjectType.Machine: return this.robotModelName;
         }
     }
 }

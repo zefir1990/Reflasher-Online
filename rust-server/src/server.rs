@@ -84,10 +84,10 @@ impl Server {
         interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
         loop {
             interval.tick().await;
-            self.world
-                .lock()
-                .expect("Game world lock poisoned")
-                .step_test_robot(0.05);
+            let mut world = self.world.lock().expect("Game world lock poisoned");
+            world.step_test_robot(0.05);
+            world.step_machine(0.05);
+            drop(world);
             let _ = self.changes.send(());
         }
     }

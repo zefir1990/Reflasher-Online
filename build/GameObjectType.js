@@ -4,4 +4,5 @@ export var GameObjectType;
     GameObjectType["Robot"] = "Robot";
     GameObjectType["Flypod"] = "Flypod";
     GameObjectType["ReturnPad"] = "ReturnPad";
+    GameObjectType["Machine"] = "Machine";
 })(GameObjectType || (GameObjectType = {}));

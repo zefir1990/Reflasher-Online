@@ -38,6 +38,16 @@ impl Default for GameWorld {
             },
             rotation: Quaternion::default(),
         };
+        let machine = GameObject {
+            name: "Machine".into(),
+            object_type: GameObjectType::Machine,
+            position: Position {
+                x: 0.0,
+                y: 0.0,
+                z: 2.0,
+            },
+            rotation: Quaternion::default(),
+        };
         Self {
             maps: BTreeMap::new(),
             player_maps: BTreeMap::new(),
@@ -45,6 +55,7 @@ impl Default for GameWorld {
                 (test_object.name.clone(), test_object),
                 (flypod.name.clone(), flypod),
                 (return_pad.name.clone(), return_pad),
+                (machine.name.clone(), machine),
             ]),
             robot_angle: 0.0,
             robot_direction: 1.0,
@@ -76,6 +87,36 @@ impl GameWorld {
                 self.robot_direction *= -1.0;
                 return;
             }
+        }
+    }
+
+    pub fn step_machine(&mut self, elapsed_seconds: f64) {
+        let Some(machine_position) = self.objects.get("Machine").map(|object| object.position) else {
+            return;
+        };
+        let nearest_player_position = self
+            .player_maps
+            .iter()
+            .filter(|(_, map_id)| map_id.as_str() == "Battleground")
+            .filter_map(|(player_name, _)| self.objects.get(player_name))
+            .map(|player| player.position)
+            .min_by(|first, second| {
+                let first_distance = (first.x - machine_position.x).hypot(first.z - machine_position.z);
+                let second_distance = (second.x - machine_position.x).hypot(second.z - machine_position.z);
+                first_distance.total_cmp(&second_distance)
+            });
+        let Some(target_position) = nearest_player_position else {
+            return;
+        };
+        let delta_x = target_position.x - machine_position.x;
+        let delta_z = target_position.z - machine_position.z;
+        let distance = delta_x.hypot(delta_z);
+        let step_distance = distance.min(0.5 * elapsed_seconds.clamp(0.0, 0.1));
+        if distance > 0.0 && step_distance > 0.0
+            && let Some(machine) = self.objects.get_mut("Machine")
+        {
+            machine.position.x += (delta_x / distance) * step_distance;
+            machine.position.z += (delta_z / distance) * step_distance;
         }
     }
 
@@ -165,7 +206,11 @@ impl GameWorld {
             .values()
             .filter(|object| match self.player_maps.get(&object.name) {
                 Some(player_map) => player_map == map_id,
-                None if object.object_type == GameObjectType::ReturnPad => map_id == "Battleground",
+                None if object.object_type == GameObjectType::ReturnPad
+                    || object.object_type == GameObjectType::Machine =>
+                {
+                    map_id == "Battleground"
+                }
                 None => map_id == "Terra-Central-City",
             })
             .cloned()

@@ -22,7 +22,8 @@ export class SinglePlayerGameServer extends GameServer {
         this.gameObjects = [
             new GameObject("test-game-object", GameVector3D.zero(), GameObjectType.Robot),
             new GameObject("Flypod", new GameVector3D(1, 0, 0), GameObjectType.Flypod),
-            new GameObject("ReturnPad", new GameVector3D(2, 0, 0), GameObjectType.ReturnPad)
+            new GameObject("ReturnPad", new GameVector3D(2, 0, 0), GameObjectType.ReturnPad),
+            new GameObject("Machine", new GameVector3D(0, 0, 2), GameObjectType.Machine)
         ];
         this.testRobotMovement = new TestRobotMovement();
         this.registeredPlayerName = "";
@@ -37,19 +38,40 @@ export class SinglePlayerGameServer extends GameServer {
     }
     getGameObjects() {
         const now = performance.now();
+        const elapsedSeconds = this.lastRobotStepTime !== undefined ? (now - this.lastRobotStepTime) / 1000 : 0;
         const map = this.cachedMaps.get("Terra-Central-City");
         const robot = this.gameObjects.find(gameObject => gameObject.name === "test-game-object");
         if (map && robot && this.lastRobotStepTime !== undefined) {
-            this.testRobotMovement.step(robot, map, (now - this.lastRobotStepTime) / 1000);
+            this.testRobotMovement.step(robot, map, elapsedSeconds);
+        }
+        if (this.currentMapId === "Battleground" && this.lastRobotStepTime !== undefined) {
+            this.stepMachine(elapsedSeconds);
         }
         this.lastRobotStepTime = now;
         return this.gameObjects.filter(gameObject => {
             switch (gameObject.type) {
                 case GameObjectType.Hero: return true;
-                case GameObjectType.ReturnPad: return this.currentMapId === "Battleground";
+                case GameObjectType.ReturnPad:
+                case GameObjectType.Machine:
+                    return this.currentMapId === "Battleground";
                 default: return this.currentMapId === "Terra-Central-City";
             }
         });
+    }
+    stepMachine(elapsedSeconds) {
+        const machine = this.gameObjects.find(gameObject => gameObject.type === GameObjectType.Machine);
+        const player = this.gameObjects.find(gameObject => gameObject.name === this.registeredPlayerName);
+        if (!machine || !player) {
+            return;
+        }
+        const deltaX = player.position.x - machine.position.x;
+        const deltaZ = player.position.z - machine.position.z;
+        const distance = Math.hypot(deltaX, deltaZ);
+        const stepDistance = Math.min(distance, 0.5 * Math.min(Math.max(elapsedSeconds, 0), 0.1));
+        if (distance > 0 && stepDistance > 0) {
+            machine.position.x += (deltaX / distance) * stepDistance;
+            machine.position.z += (deltaZ / distance) * stepDistance;
+        }
     }
     enterMap(mapId) {
         this.currentMapId = mapId;
