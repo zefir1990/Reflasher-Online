@@ -19,8 +19,7 @@ export class SinglePlayerGameServer extends GameServer {
     private readonly gameObjects: GameObject[] = [
         new GameObject("test-game-object", GameVector3D.zero(), GameObjectType.Robot),
         new GameObject("Flypod", new GameVector3D(1, 0, 0), GameObjectType.Flypod),
-        new GameObject("ReturnPad", new GameVector3D(2, 0, 0), GameObjectType.ReturnPad),
-        new GameObject("Machine", new GameVector3D(0, 0, 2), GameObjectType.Machine)
+        new GameObject("ReturnPad", new GameVector3D(2, 0, 0), GameObjectType.ReturnPad)
     ]
     private readonly testRobotMovement = new TestRobotMovement()
     private lastRobotStepTime: number | undefined
@@ -69,25 +68,46 @@ export class SinglePlayerGameServer extends GameServer {
     }
 
     private stepMachine(elapsedSeconds: number): void {
-        const machine = this.gameObjects.find(gameObject => gameObject.type === GameObjectType.Machine)
+        const clampedElapsedSeconds = Math.min(Math.max(elapsedSeconds, 0), 0.1)
         const player = this.gameObjects.find(gameObject => gameObject.name === this.registeredPlayerName)
-        if (!machine || !player) {
+        if (!player) {
+            return
+        }
+        const machineName = this.machineNameForHero(player.name)
+        const machine = this.gameObjects.find(gameObject => gameObject.name === machineName)
+        if (!machine) {
             return
         }
         const deltaX = player.position.x - machine.position.x
         const deltaZ = player.position.z - machine.position.z
         const distance = Math.hypot(deltaX, deltaZ)
-        const stepDistance = Math.min(distance, 0.5 * Math.min(Math.max(elapsedSeconds, 0), 0.1))
+        const stepDistance = Math.min(distance, 0.5 * clampedElapsedSeconds)
         if (distance > 0 && stepDistance > 0) {
             machine.position.x += (deltaX / distance) * stepDistance
             machine.position.z += (deltaZ / distance) * stepDistance
         }
     }
 
+    private machineNameForHero(heroName: string): string {
+        return `Machine:${heroName}`
+    }
+
     enterMap(mapId: string): void {
         this.currentMapId = mapId
         const player = this.gameObjects.find(gameObject => gameObject.name === this.registeredPlayerName)
         player?.position.populate(GameVector3D.zero())
+        if (!player) {
+            return
+        }
+        const machineName = this.machineNameForHero(player.name)
+        const existingIndex = this.gameObjects.findIndex(gameObject => gameObject.name === machineName)
+        if (mapId === "Battleground") {
+            if (existingIndex === -1) {
+                this.gameObjects.push(new GameObject(machineName, new GameVector3D(0, 0, 2), GameObjectType.Machine))
+            }
+        } else if (existingIndex !== -1) {
+            this.gameObjects.splice(existingIndex, 1)
+        }
     }
 
     applyHeroUpdates(entity: HeroUpdate): void {

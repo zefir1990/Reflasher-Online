@@ -64,7 +64,7 @@ test("entering a map resets the player and hides objects from the previous map",
     server.registerNewGameUser("Hero")
     server.applyHeroUpdates(new HeroUpdate(new GameVector3D(4, 0, 2), GameQuaternion.identity()))
     server.enterMap("Battleground")
-    assert.deepEqual(server.getGameObjects().map(gameObject => gameObject.name), ["ReturnPad", "Machine", "Hero"])
+    assert.deepEqual(server.getGameObjects().map(gameObject => gameObject.name), ["ReturnPad", "Hero", "Machine:Hero"])
     assert.deepEqual(server.getGameObjects().find(gameObject => gameObject.name === "Hero").position, GameVector3D.zero())
     assert.equal(server.getGameObjects()[0].type, GameObjectType.ReturnPad)
     assert.deepEqual(server.getGameObjects()[0].position, new GameVector3D(2, 0, 0))

@@ -76,7 +76,7 @@ async fn entering_battleground_separates_players_by_map() {
         value["type"] == "gameObjects"
             && value["objects"]
                 .as_array()
-                .is_some_and(|objects| objects.len() == 4)
+                .is_some_and(|objects| objects.len() == 5)
     })
     .await;
     first.close(None).await.unwrap();
