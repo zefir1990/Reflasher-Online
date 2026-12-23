@@ -14,6 +14,8 @@ const MAX_OUTPUT_CHARS: usize = 1_000_000;
 const HEALTH_CHECK_INTERVAL: Duration = Duration::from_secs(3);
 const GAME_SERVER_ADDR: &str = "127.0.0.1:8081";
 const GAME_COVER_BYTES: &[u8] = include_bytes!("../../GameCover.jpg");
+const DEFAULT_WINDOW_WIDTH: f32 = 542.0;
+const DEFAULT_WINDOW_HEIGHT: f32 = 771.0;
 
 pub fn run() -> iced::Result {
     iced::application(
@@ -22,6 +24,7 @@ pub fn run() -> iced::Result {
         MasterPanel::view,
     )
     .window(iced::window::Settings {
+        size: iced::Size::new(DEFAULT_WINDOW_WIDTH, DEFAULT_WINDOW_HEIGHT),
         resizable: true,
         ..Default::default()
     })
@@ -128,13 +131,15 @@ impl MasterPanel {
         let cover = image(image::Handle::from_bytes(GAME_COVER_BYTES))
             .width(Length::Fill)
             .content_fit(ContentFit::Contain);
-        let server_label = if self.server_healthy {
-            "Stop Server"
+        let server_button = if self.server_healthy {
+            button("Stop Server").on_press(Message::ToggleServer)
+        } else if self.servers.is_running() {
+            button("Running...").style(button::secondary)
         } else {
-            "Start Server"
+            button("Start Server").on_press(Message::ToggleServer)
         };
         let controls = row![
-            button(server_label).on_press(Message::ToggleServer),
+            server_button,
             button("Start Client").on_press(Message::StartClient),
         ]
         .spacing(10);
