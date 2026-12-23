@@ -118,4 +118,9 @@ Happy Boy End Theme by Kevin MacLeod is licensed under a Creative Commons Attrib
 Source: https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100648
 Artist: http://incompetech.com/
 
+GameCover.jpg
+by Awasaky (Twitch: MedusaGorgona5)
+Author comment:
+"MedusaGorgona5: да просто ник напиши, всем насрать где меня искать"
+
 Other resources by Zefir1990

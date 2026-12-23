@@ -6,6 +6,10 @@ Collect apples, use them as projectiles against sharks, and find the teleporter 
 
 [![GameCover](GameCover.jpg)](https://zefir1990.github.io/Arctica-Game/)
 
+## Story
+
+As a result of the machine war, humanity lives in **Terra Central City**, surrounded by machines trying to break in. Humans fight to defend the last human city. **Reflashers** are a type of tech-wizard who can reprogram machines to help humans instead of acting as kill machines.
+
 ## Gameplay
 
 - Swim through a procedural maze of floor and wall tiles.

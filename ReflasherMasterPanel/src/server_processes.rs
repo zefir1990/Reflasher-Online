@@ -101,12 +101,6 @@ impl ServerProcesses {
     }
 }
 
-impl Drop for ServerProcesses {
-    fn drop(&mut self) {
-        self.stop();
-    }
-}
-
 fn forward_output(output: impl Read + Send + 'static, sender: Sender<String>, name: &'static str) {
     thread::spawn(move || {
         for line in BufReader::new(output).lines().map_while(Result::ok) {

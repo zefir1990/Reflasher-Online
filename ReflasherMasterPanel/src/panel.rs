@@ -11,7 +11,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 const MAX_OUTPUT_CHARS: usize = 1_000_000;
-const HEALTH_CHECK_INTERVAL: Duration = Duration::from_secs(1);
+const HEALTH_CHECK_INTERVAL: Duration = Duration::from_secs(3);
 const GAME_SERVER_ADDR: &str = "127.0.0.1:8081";
 
 pub fn run() -> iced::Result {
