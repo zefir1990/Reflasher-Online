@@ -38,11 +38,25 @@ impl Default for GameWorld {
             },
             rotation: Quaternion::default(),
         };
+        let cloning_center = GameObject {
+            name: "Cloning Center".into(),
+            object_type: GameObjectType::CloningCenter,
+            position: Position {
+                x: 2.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            rotation: Quaternion::default(),
+        };
         Self {
             maps: BTreeMap::new(),
             player_maps: BTreeMap::new(),
             objects: BTreeMap::from([
                 (test_object.name.clone(), test_object),
+                (flypod.name.clone(), flypod),
+                (return_pad.name.clone(), return_pad),
+                (cloning_center.name.clone(), cloning_center),
+            ]),
                 (flypod.name.clone(), flypod),
                 (return_pad.name.clone(), return_pad),
             ]),
