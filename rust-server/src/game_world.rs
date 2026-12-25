@@ -265,16 +265,26 @@ impl GameWorld {
         Ok(())
     }
 
+    fn active_player_name(&self, name: &str) -> String {
+        let android_name = format!("HeroAndroid:{name}");
+        if self.objects.contains_key(&android_name) {
+            android_name
+        } else {
+            name.to_string()
+        }
+    }
+
     pub fn enter_map(&mut self, name: &str, map_id: &str) -> bool {
-        let Some(map) = self.player_maps.get_mut(name) else {
+        let active_name = self.active_player_name(name);
+        let Some(map) = self.player_maps.get_mut(&active_name) else {
             return false;
         };
         *map = map_id.into();
-        if let Some(player) = self.objects.get_mut(name) {
+        if let Some(player) = self.objects.get_mut(&active_name) {
             player.position = Position::default();
             player.rotation = Quaternion::default();
         }
-        let machine_name = Self::machine_name_for_hero(name);
+        let machine_name = Self::machine_name_for_hero(&active_name);
         if map_id == "Battleground" {
             self.objects.entry(machine_name.clone()).or_insert_with(|| GameObject {
                 name: machine_name,
@@ -294,6 +304,7 @@ impl GameWorld {
     }
 
     pub fn apply_hero_updates(&mut self, name: &str, position: Position, rotation: Quaternion) {
+        let active_name = self.active_player_name(name);
         if position.x.is_finite()
             && position.y.is_finite()
             && position.z.is_finite()
@@ -301,7 +312,7 @@ impl GameWorld {
             && rotation.y.is_finite()
             && rotation.z.is_finite()
             && rotation.w.is_finite()
-            && let Some(object) = self.objects.get_mut(name)
+            && let Some(object) = self.objects.get_mut(&active_name)
         {
             object.position = position;
             object.rotation = rotation;
@@ -310,13 +321,14 @@ impl GameWorld {
 
     pub fn attack_nearby_robots(&mut self, attacker_name: &str) {
         const ATTACK_RANGE: f64 = 2.0;
-        let Some(attacker) = self.objects.get(attacker_name) else {
+        let active_name = self.active_player_name(attacker_name);
+        let Some(attacker) = self.objects.get(&active_name) else {
             return;
         };
         let attacker_position = attacker.position;
         let attacker_map = self
             .player_maps
-            .get(attacker_name)
+            .get(&active_name)
             .map(String::as_str)
             .unwrap_or("Terra-Central-City");
         for object in self.objects.values_mut() {

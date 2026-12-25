@@ -257,6 +257,9 @@ export class InGameState {
                     this.currentPlayerGameObjectName = androidObject.name;
                     this.health = androidObject.health;
                     this.currentMapId = "Terra-Central-City";
+                    if (!this.isLoading && !this.hasEnded) {
+                        void this.initializeLevel("Terra-Central-City");
+                    }
                 }
             }
         }
