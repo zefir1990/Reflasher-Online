@@ -214,6 +214,43 @@ impl GameWorld {
         }
     }
 
+    pub fn attack_nearby_robots(&mut self, attacker_name: &str) {
+        const ATTACK_RANGE: f64 = 2.0;
+        let Some(attacker) = self.objects.get(attacker_name) else {
+            return;
+        };
+        let attacker_position = attacker.position;
+        let attacker_map = self
+            .player_maps
+            .get(attacker_name)
+            .map(String::as_str)
+            .unwrap_or("Terra-Central-City");
+        for object in self.objects.values_mut() {
+            let is_target_type = matches!(
+                object.object_type,
+                GameObjectType::Robot | GameObjectType::Machine
+            );
+            if !is_target_type {
+                continue;
+            }
+            let same_map = if object.object_type == GameObjectType::Machine {
+                attacker_map == "Battleground"
+            } else {
+                attacker_map == "Terra-Central-City"
+            };
+            if !same_map {
+                continue;
+            }
+            let delta_x = object.position.x - attacker_position.x;
+            let delta_y = object.position.y - attacker_position.y;
+            let delta_z = object.position.z - attacker_position.z;
+            let distance_squared = delta_x * delta_x + delta_y * delta_y + delta_z * delta_z;
+            if distance_squared <= ATTACK_RANGE * ATTACK_RANGE {
+                object.health = object.health.saturating_sub(1);
+            }
+        }
+    }
+
     pub fn remove(&mut self, name: &str) {
         self.objects.remove(name);
         self.objects.remove(&Self::machine_name_for_hero(name));

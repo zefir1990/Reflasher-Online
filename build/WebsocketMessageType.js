@@ -5,4 +5,5 @@ export var WebsocketMessageType;
     WebsocketMessageType["Error"] = "error";
     WebsocketMessageType["GameObjects"] = "gameObjects";
     WebsocketMessageType["ApplyHeroUpdates"] = "applyHeroUpdates";
+    WebsocketMessageType["Attack"] = "attack";
 })(WebsocketMessageType || (WebsocketMessageType = {}));

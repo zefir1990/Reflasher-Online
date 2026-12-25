@@ -32,6 +32,7 @@ export class InGameState {
         this.hasEnded = false;
         this.gameObject = [];
         this.gameObjectsLabels = Object.create(null);
+        this.gameObjectsLabelTexts = Object.create(null);
         this.currentMapId = "Terra-Central-City";
         this.projectileRotation = GameVector3D.zero();
         this.projectileDistance = 0;
@@ -136,6 +137,7 @@ export class InGameState {
         }
         if (this.health > 0) {
             this.health -= 1;
+            this.gameServer.attack();
             this.launchProjectile("apple");
             return;
         }
@@ -446,13 +448,21 @@ export class InGameState {
             if (!currentNames.has(name)) {
                 sceneController.removeTextBillboard(labelName);
                 delete this.gameObjectsLabels[name];
+                delete this.gameObjectsLabelTexts[name];
             }
         }
         for (const gameObject of labeledObjects) {
             const labelName = this.gameObjectsLabels[gameObject.name] ?? `gameObjectLabel:${gameObject.name}`;
+            const labelText = gameObject.type === GameObjectType.Robot || gameObject.type === GameObjectType.Machine
+                ? `${gameObject.name} (${gameObject.health})`
+                : gameObject.name;
             this.gameObjectsLabels[gameObject.name] = labelName;
+            if (this.gameObjectsLabelTexts[gameObject.name] !== labelText && sceneController.hasSceneObjectWithName(labelName)) {
+                sceneController.removeTextBillboard(labelName);
+            }
             if (!sceneController.hasSceneObjectWithName(labelName)) {
-                sceneController.addTextBillboard(labelName, gameObject.name);
+                sceneController.addTextBillboard(labelName, labelText);
+                this.gameObjectsLabelTexts[gameObject.name] = labelText;
             }
             const objectPosition = gameObject.name === this.currentPlayerGameObjectName
                 ? sceneController.sceneObjectPosition(Names.Hero)

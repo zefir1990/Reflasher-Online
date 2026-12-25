@@ -21,5 +21,6 @@ export abstract class GameServer {
     abstract enterMap(mapId: string): void | Promise<void>
     abstract getGameObjects(): GameObject[]
     abstract applyHeroUpdates(entity: HeroUpdate): void
+    attack(): void {}
     abstract registerNewGameUser(name: string): GameServerRequestResponse | Promise<GameServerRequestResponse>
 }

@@ -3,5 +3,6 @@ export enum WebsocketMessageType {
     Response = "response",
     Error = "error",
     GameObjects = "gameObjects",
-    ApplyHeroUpdates = "applyHeroUpdates"
+    ApplyHeroUpdates = "applyHeroUpdates",
+    Attack = "attack"
 }

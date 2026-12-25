@@ -90,6 +90,9 @@ export class WebsocketsGameServer extends GameServer {
     applyHeroUpdates(entity) {
         this.send({ type: WebsocketMessageType.ApplyHeroUpdates, position: entity.position, rotation: entity.rotation });
     }
+    attack() {
+        this.send({ type: WebsocketMessageType.Attack });
+    }
     request(method, parameters) {
         const identifier = this.nextRequestIdentifier++;
         return new Promise((resolve, reject) => {

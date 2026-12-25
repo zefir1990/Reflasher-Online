@@ -40,6 +40,8 @@ enum ClientMessage {
         position: Position,
         rotation: Quaternion,
     },
+    #[serde(rename = "attack")]
+    Attack,
 }
 
 #[derive(Deserialize)]
@@ -149,6 +151,16 @@ impl Server {
                         .lock()
                         .expect("Game world lock poisoned")
                         .apply_hero_updates(name, position, rotation);
+                    let _ = self.changes.send(());
+                }
+                None
+            }
+            ClientMessage::Attack => {
+                if let Some(name) = player {
+                    self.world
+                        .lock()
+                        .expect("Game world lock poisoned")
+                        .attack_nearby_robots(name);
                     let _ = self.changes.send(());
                 }
                 None
