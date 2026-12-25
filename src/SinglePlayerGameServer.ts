@@ -23,6 +23,7 @@ export class SinglePlayerGameServer extends GameServer {
         new GameObject("ReturnPad", new GameVector3D(2, 0, 0), GameObjectType.ReturnPad)
     ]
     private readonly testRobotMovement = new TestRobotMovement()
+    private readonly robotAttackCooldowns = new Map<string, number>()
     private lastRobotStepTime: number | undefined
     private registeredPlayerName = ""
     private currentMapId = "Terra-Central-City"
@@ -56,6 +57,9 @@ export class SinglePlayerGameServer extends GameServer {
         if (this.currentMapId === "Battleground" && this.lastRobotStepTime !== undefined) {
             this.stepMachine(elapsedSeconds)
         }
+        if (this.lastRobotStepTime !== undefined) {
+            this.stepRobotAttacks(Math.min(Math.max(elapsedSeconds, 0), 0.1))
+        }
         this.lastRobotStepTime = now
         return this.gameObjects.filter(gameObject => {
             switch (gameObject.type) {
@@ -86,6 +90,66 @@ export class SinglePlayerGameServer extends GameServer {
         if (distance > 0 && stepDistance > 0) {
             machine.position.x += (deltaX / distance) * stepDistance
             machine.position.z += (deltaZ / distance) * stepDistance
+        }
+    }
+
+    private stepRobotAttacks(elapsedSeconds: number): void {
+        const attackRange = 2.0
+        const attackCooldownSeconds = 2.0
+        const player = this.gameObjects.find(gameObject => gameObject.name === this.registeredPlayerName)
+        if (!player) {
+            return
+        }
+        for (const attacker of this.gameObjects) {
+            if (attacker.type !== GameObjectType.Robot && attacker.type !== GameObjectType.Machine) {
+                continue
+            }
+            const attackerMap = attacker.type === GameObjectType.Machine ? "Battleground" : "Terra-Central-City"
+            if (attackerMap !== this.currentMapId) {
+                continue
+            }
+            const currentCooldown = Math.max(0, (this.robotAttackCooldowns.get(attacker.name) ?? 0) - elapsedSeconds)
+            this.robotAttackCooldowns.set(attacker.name, currentCooldown)
+            if (currentCooldown > 0) {
+                continue
+            }
+            const deltaX = player.position.x - attacker.position.x
+            const deltaY = player.position.y - attacker.position.y
+            const deltaZ = player.position.z - attacker.position.z
+            const distanceSquared = deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ
+            if (distanceSquared <= attackRange * attackRange) {
+                player.health = Math.max(0, player.health - 1)
+                this.robotAttackCooldowns.set(attacker.name, attackCooldownSeconds)
+            }
+        }
+    }
+
+    override attack(): void {
+        const attackRange = 2.0
+        const attacker = this.gameObjects.find(gameObject => gameObject.name === this.registeredPlayerName)
+        if (!attacker) {
+            return
+        }
+        for (let index = this.gameObjects.length - 1; index >= 0; index -= 1) {
+            const target = this.gameObjects[index]
+            if (!target || (target.type !== GameObjectType.Robot && target.type !== GameObjectType.Machine)) {
+                continue
+            }
+            const targetMap = target.type === GameObjectType.Machine ? "Battleground" : "Terra-Central-City"
+            if (targetMap !== this.currentMapId) {
+                continue
+            }
+            const deltaX = target.position.x - attacker.position.x
+            const deltaY = target.position.y - attacker.position.y
+            const deltaZ = target.position.z - attacker.position.z
+            const distanceSquared = deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ
+            if (distanceSquared <= attackRange * attackRange) {
+                target.health = Math.max(0, target.health - 10)
+                if (target.health < 1) {
+                    this.robotAttackCooldowns.delete(target.name)
+                    this.gameObjects.splice(index, 1)
+                }
+            }
         }
     }
 
