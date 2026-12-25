@@ -54,7 +54,10 @@ export function decodeGameObjects(value) {
         if (type === undefined) {
             return undefined;
         }
-        objects.push(new GameObject(object.name, new GameVector3D(x, y, z), type, new GameQuaternion(rotationX, rotationY, rotationZ, rotationW)));
+        const health = typeof object.health === "number" && Number.isFinite(object.health)
+            ? object.health
+            : GameObject.defaultHealth;
+        objects.push(new GameObject(object.name, new GameVector3D(x, y, z), type, new GameQuaternion(rotationX, rotationY, rotationZ, rotationW), health));
     }
     return objects;
 }

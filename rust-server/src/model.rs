@@ -34,6 +34,7 @@ pub struct GameObject {
     pub object_type: GameObjectType,
     pub position: Position,
     pub rotation: Quaternion,
+    pub health: u32,
 }
 
 #[derive(Clone, Copy, Debug, Serialize, PartialEq)]

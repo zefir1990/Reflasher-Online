@@ -32,6 +32,7 @@ export class InGameState {
         this.hasEnded = false;
         this.gameObject = [];
         this.gameObjectsLabels = Object.create(null);
+        this.currentMapId = "Terra-Central-City";
         this.projectileRotation = GameVector3D.zero();
         this.projectileDistance = 0;
         this.isMoveAnimationPlaying = false;
@@ -41,7 +42,7 @@ export class InGameState {
         this.heroHeading = InGameState.initialHeroHeading;
         this.levelCount = 1;
         this.lastLevel = 100;
-        this.applesCount = InGameState.initialApplesCount;
+        this.health = InGameState.maximumHealth;
         this.currentPlayerGameObjectName = "";
         this.name = name;
         this.context = context;
@@ -133,8 +134,8 @@ export class InGameState {
         if (this.projectile) {
             return;
         }
-        if (this.applesCount > 0) {
-            this.applesCount -= 1;
+        if (this.health > 0) {
+            this.health -= 1;
             this.launchProjectile("apple");
             return;
         }
@@ -245,7 +246,7 @@ export class InGameState {
         if (!this.hud) {
             return;
         }
-        this.hud.innerHTML = `Уровень ${this.levelCount}/${this.lastLevel}<br>Яблок: ${this.applesCount}`;
+        this.hud.innerHTML = `${this.currentMapId}<br>Health: ${this.health}/${InGameState.maximumHealth}`;
     }
     addFireButton() {
         const projectileButton = document.createElement('div');
@@ -273,6 +274,7 @@ export class InGameState {
         });
     }
     async initializeLevel(mapId = this.levelCount === 1 ? "Terra-Central-City" : `Level${this.levelCount}`) {
+        this.currentMapId = mapId;
         this.isLoading = true;
         this.removeMapTravelButtons();
         let map;
@@ -465,7 +467,7 @@ export class InGameState {
             const x = Math.floor(heroPosition.x + 0.5);
             const y = Math.floor(heroPosition.z + 0.5);
             if (this.mapController.isApple({ position: new GameVector2D(x, y) })) {
-                this.applesCount += 1;
+                this.health = Math.min(InGameState.maximumHealth, this.health + 1);
                 this.mapController.removeApple({ cursor: new GameVector2D(x, y) });
                 this.mapAdapter.removeApple({ cursor: new GameVector2D(x, y) });
                 return;
@@ -480,7 +482,7 @@ export class InGameState {
             this.levelCount += 1;
             if (this.levelCount > this.lastLevel) {
                 this.levelCount = 1;
-                this.applesCount = InGameState.initialApplesCount;
+                this.health = InGameState.maximumHealth;
             }
             this.initializeLevel();
             return true;
@@ -604,7 +606,7 @@ export class InGameState {
         });
     }
 }
-InGameState.initialApplesCount = 20;
+InGameState.maximumHealth = 100;
 InGameState.appleStartHeight = -0.3;
 InGameState.snowballRadius = 0.15;
 InGameState.snowballHeight = 0.25;

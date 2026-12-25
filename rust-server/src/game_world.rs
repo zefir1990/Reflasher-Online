@@ -17,6 +17,7 @@ impl Default for GameWorld {
             object_type: GameObjectType::Robot,
             position: Position::default(),
             rotation: Quaternion::default(),
+            health: 100,
         };
         let flypod = GameObject {
             name: "Flypod".into(),
@@ -27,6 +28,7 @@ impl Default for GameWorld {
                 z: 0.0,
             },
             rotation: Quaternion::default(),
+            health: 100,
         };
         let return_pad = GameObject {
             name: "ReturnPad".into(),
@@ -37,6 +39,7 @@ impl Default for GameWorld {
                 z: 0.0,
             },
             rotation: Quaternion::default(),
+            health: 100,
         };
         let android_center = GameObject {
             name: "Android Center".into(),
@@ -47,6 +50,7 @@ impl Default for GameWorld {
                 z: 0.0,
             },
             rotation: Quaternion::default(),
+            health: 100,
         };
         Self {
             maps: BTreeMap::new(),
@@ -159,6 +163,7 @@ impl GameWorld {
                 object_type: GameObjectType::Hero,
                 position: Position::default(),
                 rotation: Quaternion::default(),
+                health: 100,
             },
         );
         self.player_maps
@@ -186,6 +191,7 @@ impl GameWorld {
                     z: 2.0,
                 },
                 rotation: Quaternion::default(),
+                health: 100,
             });
         } else {
             self.objects.remove(&machine_name);
