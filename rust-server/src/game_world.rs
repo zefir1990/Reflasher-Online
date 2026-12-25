@@ -301,7 +301,7 @@ impl GameWorld {
             let delta_z = object.position.z - attacker_position.z;
             let distance_squared = delta_x * delta_x + delta_y * delta_y + delta_z * delta_z;
             if distance_squared <= ATTACK_RANGE * ATTACK_RANGE {
-                object.health = object.health.saturating_sub(1);
+                object.health = object.health.saturating_sub(10);
             }
         }
     }
