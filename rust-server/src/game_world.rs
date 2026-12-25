@@ -304,6 +304,21 @@ impl GameWorld {
                 object.health = object.health.saturating_sub(10);
             }
         }
+        let dead_robot_names: Vec<String> = self
+            .objects
+            .values()
+            .filter(|object| {
+                matches!(
+                    object.object_type,
+                    GameObjectType::Robot | GameObjectType::Machine
+                ) && object.health < 1
+            })
+            .map(|object| object.name.clone())
+            .collect();
+        for name in dead_robot_names {
+            self.objects.remove(&name);
+            self.robot_attack_cooldowns.remove(&name);
+        }
     }
 
     pub fn remove(&mut self, name: &str) {
