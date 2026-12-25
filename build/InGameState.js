@@ -21,6 +21,7 @@ import { MainMenuState } from "./MainMenuState.js";
 import { StateName } from "./StateName.js";
 import { GameServerRequestResponseType } from "./GameServerRequestResponse.js";
 import { GameObjectsSceneSynchronizer } from "./GameObjectsSceneSynchronizer.js";
+import { AndroidCenterButton } from "./AndroidCenterButton.js";
 import { MapTravelButton } from "./MapTravelButton.js";
 import { GameObjectType } from "./GameObjectType.js";
 export class InGameState {
@@ -50,6 +51,7 @@ export class InGameState {
                 void this.initializeLevel(mapId);
             }
         };
+        this.androidCenterButton = new AndroidCenterButton(context.sceneController);
         this.mapTravelButtons = [
             new MapTravelButton(context.sceneController, {
                 objectType: GameObjectType.Flypod, name: "Flypod", destinationName: "Battleground",
@@ -396,6 +398,7 @@ export class InGameState {
         this.gameCover.hide();
     }
     removeMapTravelButtons() {
+        this.androidCenterButton.remove();
         for (const button of this.mapTravelButtons) {
             button.remove();
         }
@@ -406,6 +409,7 @@ export class InGameState {
         }
         this.gameObject = this.gameServer.getGameObjects();
         this.gameObjectsScene.synchronize(this.gameObject, this.currentPlayerGameObjectName);
+        this.androidCenterButton.update(this.gameObject);
         for (const button of this.mapTravelButtons) {
             button.update(this.gameObject);
         }
@@ -434,7 +438,7 @@ export class InGameState {
     }
     updateGameObjectsLabels() {
         const sceneController = this.context.sceneController;
-        const labeledObjects = this.gameObject.filter(gameObject => gameObject.type !== GameObjectType.Flypod && gameObject.type !== GameObjectType.ReturnPad);
+        const labeledObjects = this.gameObject.filter(gameObject => gameObject.type !== GameObjectType.Flypod && gameObject.type !== GameObjectType.ReturnPad && gameObject.type !== GameObjectType.AndroidCenter);
         const currentNames = new Set(labeledObjects.map(gameObject => gameObject.name));
         for (const [name, labelName] of Object.entries(this.gameObjectsLabels)) {
             if (!currentNames.has(name)) {

@@ -4,5 +4,5 @@ export enum GameObjectType {
     Flypod = "Flypod",
     ReturnPad = "ReturnPad",
     Machine = "Machine",
-    CloningCenter = "CloningCenter"
+    AndroidCenter = "AndroidCenter"
 }

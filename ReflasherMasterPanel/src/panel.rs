@@ -1,5 +1,5 @@
 use crate::server_processes::ServerProcesses;
-use iced::widget::{button, column, container, image, row, scrollable, text};
+use iced::widget::{button, column, container, image, row, text_editor};
 use iced::{ContentFit, Element, Length, Subscription, Theme, time};
 use std::fs;
 use std::io::{Read, Write};
@@ -36,6 +36,7 @@ pub fn run() -> iced::Result {
 struct MasterPanel {
     servers: ServerProcesses,
     output: String,
+    output_content: text_editor::Content,
     server_healthy: bool,
     health_tx: Sender<bool>,
     health_rx: Receiver<bool>,
@@ -49,6 +50,7 @@ impl Default for MasterPanel {
         let mut panel = Self {
             servers: ServerProcesses::default(),
             output: String::new(),
+            output_content: text_editor::Content::new(),
             server_healthy: false,
             health_tx,
             health_rx,
@@ -64,6 +66,7 @@ impl Default for MasterPanel {
 enum Message {
     ToggleServer,
     StartClient,
+    OutputAction(text_editor::Action),
     Tick,
 }
 
@@ -93,6 +96,11 @@ impl MasterPanel {
             Message::StartClient => {
                 if let Err(error) = open_browser("http://localhost:8080/") {
                     self.append_output(&format!("Could not open the browser: {error}\n"));
+                }
+            }
+            Message::OutputAction(action) => {
+                if !action.is_edit() {
+                    self.output_content.perform(action);
                 }
             }
             Message::Tick => {
@@ -144,13 +152,11 @@ impl MasterPanel {
         ]
         .spacing(10);
 
-        let log_view = scrollable(
-            container(text(&self.output).font(iced::Font::MONOSPACE).size(13))
-                .width(Length::Fill)
-                .padding(8),
-        )
-        .width(Length::Fill)
-        .height(Length::Fill);
+        let log_view = text_editor(&self.output_content)
+            .font(iced::Font::MONOSPACE)
+            .size(13)
+            .height(Length::Fill)
+            .on_action(Message::OutputAction);
 
         let body = column![
             controls,
@@ -179,6 +185,7 @@ impl MasterPanel {
                 .ceil_char_boundary(self.output.len() - MAX_OUTPUT_CHARS);
             self.output.drain(..drain_end);
         }
+        self.output_content = text_editor::Content::with_text(&self.output);
     }
 }
 

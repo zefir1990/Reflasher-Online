@@ -5,4 +5,5 @@ export var GameObjectType;
     GameObjectType["Flypod"] = "Flypod";
     GameObjectType["ReturnPad"] = "ReturnPad";
     GameObjectType["Machine"] = "Machine";
+    GameObjectType["AndroidCenter"] = "AndroidCenter";
 })(GameObjectType || (GameObjectType = {}));

@@ -57,7 +57,7 @@ fn players_are_registered_updated_and_removed() {
         position
     );
     world.remove("Bear");
-    assert_eq!(world.objects().len(), 3);
+    assert_eq!(world.objects().len(), 4);
 }
 
 #[test]

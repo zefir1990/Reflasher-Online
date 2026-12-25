@@ -43,7 +43,7 @@ pub enum GameObjectType {
     Flypod,
     ReturnPad,
     Machine,
-    CloningCenter,
+    AndroidCenter,
 }
 
 #[derive(Clone, Copy, Debug, Serialize, PartialEq)]

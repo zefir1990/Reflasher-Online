@@ -19,7 +19,7 @@ export class SinglePlayerGameServer extends GameServer {
     private readonly gameObjects: GameObject[] = [
         new GameObject("test-game-object", GameVector3D.zero(), GameObjectType.Robot),
         new GameObject("Flypod", new GameVector3D(1, 0, 0), GameObjectType.Flypod),
-        new GameObject("Cloning Center", new GameVector3D(2, 0, 0), GameObjectType.CloningCenter),
+        new GameObject("Android Center", new GameVector3D(2, 0, 0), GameObjectType.AndroidCenter),
         new GameObject("ReturnPad", new GameVector3D(2, 0, 0), GameObjectType.ReturnPad)
     ]
     private readonly testRobotMovement = new TestRobotMovement()

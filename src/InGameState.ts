@@ -29,6 +29,7 @@ import type { GameObject } from "./GameObject.js"
 import { StateName } from "./StateName.js"
 import { GameServerRequestResponseType } from "./GameServerRequestResponse.js"
 import { GameObjectsSceneSynchronizer } from "./GameObjectsSceneSynchronizer.js"
+import { AndroidCenterButton } from "./AndroidCenterButton.js"
 import { MapTravelButton } from "./MapTravelButton.js"
 import { GameObjectType } from "./GameObjectType.js"
 export class InGameState implements GameServerDelegate {
@@ -57,6 +58,7 @@ export class InGameState implements GameServerDelegate {
     private gameObject: GameObject[] = []
     private readonly gameObjectsLabels: Record<string, string> = Object.create(null)
     private readonly gameObjectsScene: GameObjectsSceneSynchronizer
+    private readonly androidCenterButton: AndroidCenterButton
     private readonly mapTravelButtons: MapTravelButton[]
     declare static initialApplesCount: number
     declare static appleStartHeight: number
@@ -94,6 +96,7 @@ export class InGameState implements GameServerDelegate {
                 void this.initializeLevel(mapId)
             }
         }
+        this.androidCenterButton = new AndroidCenterButton(context.sceneController)
         this.mapTravelButtons = [
             new MapTravelButton(context.sceneController, {
                 objectType: GameObjectType.Flypod, name: "Flypod", destinationName: "Battleground",
@@ -438,6 +441,7 @@ export class InGameState implements GameServerDelegate {
         this.gameCover.hide()
     }
     private removeMapTravelButtons(): void {
+        this.androidCenterButton.remove()
         for (const button of this.mapTravelButtons) {
             button.remove()
         }
@@ -448,6 +452,7 @@ export class InGameState implements GameServerDelegate {
         }
         this.gameObject = this.gameServer.getGameObjects()
         this.gameObjectsScene.synchronize(this.gameObject, this.currentPlayerGameObjectName)
+        this.androidCenterButton.update(this.gameObject)
         for (const button of this.mapTravelButtons) {
             button.update(this.gameObject)
         }
@@ -477,7 +482,7 @@ export class InGameState implements GameServerDelegate {
     private updateGameObjectsLabels(): void {
         const sceneController = this.context.sceneController
         const labeledObjects = this.gameObject.filter(gameObject =>
-            gameObject.type !== GameObjectType.Flypod && gameObject.type !== GameObjectType.ReturnPad)
+            gameObject.type !== GameObjectType.Flypod && gameObject.type !== GameObjectType.ReturnPad && gameObject.type !== GameObjectType.AndroidCenter)
         const currentNames = new Set(labeledObjects.map(gameObject => gameObject.name))
         for (const [name, labelName] of Object.entries(this.gameObjectsLabels)) {
             if (!currentNames.has(name)) {

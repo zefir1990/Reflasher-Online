@@ -38,9 +38,9 @@ impl Default for GameWorld {
             },
             rotation: Quaternion::default(),
         };
-        let cloning_center = GameObject {
-            name: "Cloning Center".into(),
-            object_type: GameObjectType::CloningCenter,
+        let android_center = GameObject {
+            name: "Android Center".into(),
+            object_type: GameObjectType::AndroidCenter,
             position: Position {
                 x: 2.0,
                 y: 0.0,
@@ -55,10 +55,7 @@ impl Default for GameWorld {
                 (test_object.name.clone(), test_object),
                 (flypod.name.clone(), flypod),
                 (return_pad.name.clone(), return_pad),
-                (cloning_center.name.clone(), cloning_center),
-            ]),
-                (flypod.name.clone(), flypod),
-                (return_pad.name.clone(), return_pad),
+                (android_center.name.clone(), android_center),
             ]),
             robot_angle: 0.0,
             robot_direction: 1.0,

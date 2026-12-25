@@ -57,7 +57,7 @@ export class GameObjectsSceneSynchronizer {
             case GameObjectType.Flypod: return this.flypodModelName
             case GameObjectType.ReturnPad: return this.flypodModelName
             case GameObjectType.Machine: return this.robotModelName
-            case GameObjectType.CloningCenter: return this.robotModelName
+            case GameObjectType.AndroidCenter: return this.robotModelName
         }
     }
 }
