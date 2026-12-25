@@ -136,7 +136,6 @@ export class InGameState {
             return;
         }
         if (this.health > 0) {
-            this.health -= 1;
             this.gameServer.attack();
             this.launchProjectile("apple");
             return;
@@ -247,6 +246,10 @@ export class InGameState {
     updateHud() {
         if (!this.hud) {
             return;
+        }
+        const heroObject = this.gameObject.find(gameObject => gameObject.name === this.currentPlayerGameObjectName);
+        if (heroObject) {
+            this.health = heroObject.health;
         }
         this.hud.innerHTML = `${this.currentMapId}<br>Health: ${this.health}/${InGameState.maximumHealth}`;
     }

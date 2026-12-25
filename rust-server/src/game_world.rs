@@ -6,6 +6,7 @@ pub struct GameWorld {
     maps: BTreeMap<String, GameMap>,
     objects: BTreeMap<String, GameObject>,
     player_maps: BTreeMap<String, String>,
+    robot_attack_cooldowns: BTreeMap<String, f64>,
     robot_angle: f64,
     robot_direction: f64,
 }
@@ -55,6 +56,7 @@ impl Default for GameWorld {
         Self {
             maps: BTreeMap::new(),
             player_maps: BTreeMap::new(),
+            robot_attack_cooldowns: BTreeMap::new(),
             objects: BTreeMap::from([
                 (test_object.name.clone(), test_object),
                 (flypod.name.clone(), flypod),
@@ -121,6 +123,59 @@ impl GameWorld {
             if distance > 0.0 && step_distance > 0.0 {
                 machine.position.x += (delta_x / distance) * step_distance;
                 machine.position.z += (delta_z / distance) * step_distance;
+            }
+        }
+        self.step_robot_attacks(clamped_elapsed_seconds);
+    }
+
+    fn step_robot_attacks(&mut self, elapsed_seconds: f64) {
+        const ATTACK_RANGE: f64 = 2.0;
+        const ATTACK_COOLDOWN_SECONDS: f64 = 2.0;
+        let attackers: Vec<(String, Position, &'static str)> = self
+            .objects
+            .values()
+            .filter(|object| {
+                matches!(
+                    object.object_type,
+                    GameObjectType::Robot | GameObjectType::Machine
+                )
+            })
+            .map(|object| {
+                let map_id = if object.object_type == GameObjectType::Machine {
+                    "Battleground"
+                } else {
+                    "Terra-Central-City"
+                };
+                (object.name.clone(), object.position, map_id)
+            })
+            .collect();
+        for (attacker_name, attacker_position, attacker_map) in attackers {
+            let cooldown = self
+                .robot_attack_cooldowns
+                .entry(attacker_name)
+                .or_insert(0.0);
+            *cooldown = (*cooldown - elapsed_seconds).max(0.0);
+            if *cooldown > 0.0 {
+                continue;
+            }
+            let target_hero = self
+                .player_maps
+                .iter()
+                .filter(|(_, map_id)| map_id.as_str() == attacker_map)
+                .find_map(|(player_name, _)| {
+                    let player = self.objects.get(player_name)?;
+                    let delta_x = player.position.x - attacker_position.x;
+                    let delta_y = player.position.y - attacker_position.y;
+                    let delta_z = player.position.z - attacker_position.z;
+                    let distance_squared =
+                        delta_x * delta_x + delta_y * delta_y + delta_z * delta_z;
+                    (distance_squared <= ATTACK_RANGE * ATTACK_RANGE).then(|| player_name.clone())
+                });
+            if let Some(hero_name) = target_hero
+                && let Some(hero) = self.objects.get_mut(&hero_name)
+            {
+                hero.health = hero.health.saturating_sub(1);
+                *cooldown = ATTACK_COOLDOWN_SECONDS;
             }
         }
     }
