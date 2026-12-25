@@ -176,6 +176,45 @@ impl GameWorld {
             {
                 hero.health = hero.health.saturating_sub(1);
                 *cooldown = ATTACK_COOLDOWN_SECONDS;
+                if hero.health < 1 {
+                    let android_center_position = self
+                        .objects
+                        .get("Android Center")
+                        .map(|object| object.position)
+                        .unwrap_or(Position {
+                            x: 2.0,
+                            y: 0.0,
+                            z: 0.0,
+                        });
+                    let is_hero_android = self
+                        .objects
+                        .get(&hero_name)
+                        .is_some_and(|object| object.object_type == GameObjectType::HeroAndroid);
+                    if is_hero_android {
+                        if let Some(android) = self.objects.get_mut(&hero_name) {
+                            android.health = 100;
+                            android.position = android_center_position;
+                        }
+                        self.player_maps
+                            .insert(hero_name, "Terra-Central-City".into());
+                    } else {
+                        let android_name = format!("HeroAndroid:{hero_name}");
+                        if !self.objects.contains_key(&android_name) {
+                            self.objects.insert(
+                                android_name.clone(),
+                                GameObject {
+                                    name: android_name.clone(),
+                                    object_type: GameObjectType::HeroAndroid,
+                                    position: android_center_position,
+                                    rotation: Quaternion::default(),
+                                    health: 100,
+                                },
+                            );
+                            self.player_maps
+                                .insert(android_name, "Terra-Central-City".into());
+                        }
+                    }
+                }
             }
         }
     }
@@ -332,16 +371,22 @@ impl GameWorld {
             .and_then(|name| self.player_maps.get(name))
             .map(String::as_str)
             .unwrap_or("Terra-Central-City");
+        let own_android_name = name.map(|player_name| format!("HeroAndroid:{player_name}"));
         self.objects
             .values()
-            .filter(|object| match self.player_maps.get(&object.name) {
-                Some(player_map) => player_map == map_id,
-                None if object.object_type == GameObjectType::ReturnPad
-                    || object.object_type == GameObjectType::Machine =>
-                {
-                    map_id == "Battleground"
+            .filter(|object| {
+                if own_android_name.as_deref() == Some(object.name.as_str()) {
+                    return true;
                 }
-                None => map_id == "Terra-Central-City",
+                match self.player_maps.get(&object.name) {
+                    Some(player_map) => player_map == map_id,
+                    None if object.object_type == GameObjectType::ReturnPad
+                        || object.object_type == GameObjectType::Machine =>
+                    {
+                        map_id == "Battleground"
+                    }
+                    None => map_id == "Terra-Central-City",
+                }
             })
             .cloned()
             .collect()

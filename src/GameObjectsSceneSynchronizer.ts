@@ -58,6 +58,7 @@ export class GameObjectsSceneSynchronizer {
             case GameObjectType.ReturnPad: return this.flypodModelName
             case GameObjectType.Machine: return this.robotModelName
             case GameObjectType.AndroidCenter: return this.robotModelName
+            case GameObjectType.HeroAndroid: return this.bearModelName
         }
     }
 }

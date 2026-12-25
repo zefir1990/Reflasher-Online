@@ -13,6 +13,7 @@ use std::time::{Duration, Instant};
 const MAX_OUTPUT_CHARS: usize = 1_000_000;
 const HEALTH_CHECK_INTERVAL: Duration = Duration::from_secs(3);
 const GAME_SERVER_ADDR: &str = "127.0.0.1:8081";
+const CADDY_ADDR: &str = "127.0.0.1:8080";
 const GAME_COVER_BYTES: &[u8] = include_bytes!("../../GameCover.jpg");
 const DEFAULT_WINDOW_WIDTH: f32 = 542.0;
 const DEFAULT_WINDOW_HEIGHT: f32 = 771.0;
@@ -38,8 +39,9 @@ struct MasterPanel {
     output: String,
     output_content: text_editor::Content,
     server_healthy: bool,
-    health_tx: Sender<bool>,
-    health_rx: Receiver<bool>,
+    caddy_running: bool,
+    health_tx: Sender<(bool, bool)>,
+    health_rx: Receiver<(bool, bool)>,
     health_checking: bool,
     last_health_check: Option<Instant>,
 }
@@ -52,6 +54,7 @@ impl Default for MasterPanel {
             output: String::new(),
             output_content: text_editor::Content::new(),
             server_healthy: false,
+            caddy_running: false,
             health_tx,
             health_rx,
             health_checking: false,
@@ -84,6 +87,17 @@ impl MasterPanel {
                     self.server_healthy = false;
                     self.append_output("Server stopped.\n");
                     self.trigger_health_check();
+                } else if self.caddy_running {
+                    if self.servers.is_running() {
+                        self.servers.stop();
+                    }
+                    if let Err(error) = stop_caddy_process() {
+                        self.append_output(&format!("Stop Caddy failed: {error}\n"));
+                    } else {
+                        self.append_output("Caddy stopped.\n");
+                    }
+                    self.caddy_running = false;
+                    self.trigger_health_check();
                 } else {
                     match self.servers.start() {
                         Ok(()) => {
@@ -112,8 +126,9 @@ impl MasterPanel {
                     self.append_output(&format!("{message}\n"));
                     self.servers.stop();
                 }
-                while let Ok(healthy) = self.health_rx.try_recv() {
+                while let Ok((healthy, caddy_running)) = self.health_rx.try_recv() {
                     self.server_healthy = healthy;
+                    self.caddy_running = caddy_running;
                     self.health_checking = false;
                 }
                 let should_check = self
@@ -131,7 +146,7 @@ impl MasterPanel {
         self.last_health_check = Some(Instant::now());
         let tx = self.health_tx.clone();
         thread::spawn(move || {
-            let _ = tx.send(check_server_health());
+            let _ = tx.send((check_server_health(), check_caddy_running()));
         });
     }
 
@@ -143,6 +158,8 @@ impl MasterPanel {
             button("Stop Server").on_press(Message::ToggleServer)
         } else if self.servers.is_running() {
             button("Running...").style(button::secondary)
+        } else if self.caddy_running {
+            button("Stop Caddy").on_press(Message::ToggleServer)
         } else {
             button("Start Server").on_press(Message::ToggleServer)
         };
@@ -248,6 +265,28 @@ fn read_env_key(key: &str) -> Option<String> {
         }
     }
     None
+}
+
+fn check_caddy_running() -> bool {
+    let Ok(addr) = CADDY_ADDR.parse::<SocketAddr>() else {
+        return false;
+    };
+    TcpStream::connect_timeout(&addr, Duration::from_millis(250)).is_ok()
+}
+
+fn stop_caddy_process() -> std::io::Result<()> {
+    #[cfg(windows)]
+    {
+        Command::new("taskkill")
+            .args(["/IM", "caddy.exe", "/F"])
+            .status()?;
+        Ok(())
+    }
+    #[cfg(not(windows))]
+    {
+        Command::new("pkill").arg("caddy").status()?;
+        Ok(())
+    }
 }
 
 fn open_browser(url: &str) -> std::io::Result<()> {

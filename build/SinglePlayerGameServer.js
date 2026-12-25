@@ -54,7 +54,9 @@ export class SinglePlayerGameServer extends GameServer {
         this.lastRobotStepTime = now;
         return this.gameObjects.filter(gameObject => {
             switch (gameObject.type) {
-                case GameObjectType.Hero: return true;
+                case GameObjectType.Hero:
+                case GameObjectType.HeroAndroid:
+                    return true;
                 case GameObjectType.ReturnPad:
                 case GameObjectType.Machine:
                     return this.currentMapId === "Battleground";
@@ -109,6 +111,25 @@ export class SinglePlayerGameServer extends GameServer {
             if (distanceSquared <= attackRange * attackRange) {
                 player.health = Math.max(0, player.health - 1);
                 this.robotAttackCooldowns.set(attacker.name, attackCooldownSeconds);
+                if (player.health < 1) {
+                    const androidCenter = this.gameObjects.find(gameObject => gameObject.name === "Android Center");
+                    const spawnPosition = androidCenter
+                        ? new GameVector3D(androidCenter.position.x, androidCenter.position.y, androidCenter.position.z)
+                        : new GameVector3D(2, 0, 0);
+                    if (player.type === GameObjectType.HeroAndroid) {
+                        player.health = GameObject.defaultHealth;
+                        player.position.populate(spawnPosition);
+                        this.currentMapId = "Terra-Central-City";
+                    }
+                    else if (player.type === GameObjectType.Hero) {
+                        const androidName = `HeroAndroid:${player.name}`;
+                        if (!this.gameObjects.some(gameObject => gameObject.name === androidName)) {
+                            this.gameObjects.push(new GameObject(androidName, spawnPosition, GameObjectType.HeroAndroid));
+                        }
+                        this.registeredPlayerName = androidName;
+                        this.currentMapId = "Terra-Central-City";
+                    }
+                }
             }
         }
     }

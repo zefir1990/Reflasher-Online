@@ -250,6 +250,15 @@ export class InGameState {
         const heroObject = this.gameObject.find(gameObject => gameObject.name === this.currentPlayerGameObjectName);
         if (heroObject) {
             this.health = heroObject.health;
+            if (heroObject.health < 1 && heroObject.type === GameObjectType.Hero) {
+                const androidName = `HeroAndroid:${heroObject.name}`;
+                const androidObject = this.gameObject.find(gameObject => gameObject.name === androidName && gameObject.type === GameObjectType.HeroAndroid);
+                if (androidObject) {
+                    this.currentPlayerGameObjectName = androidObject.name;
+                    this.health = androidObject.health;
+                    this.currentMapId = "Terra-Central-City";
+                }
+            }
         }
         this.hud.innerHTML = `${this.currentMapId}<br>Health: ${this.health}/${InGameState.maximumHealth}`;
     }

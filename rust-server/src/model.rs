@@ -45,6 +45,7 @@ pub enum GameObjectType {
     ReturnPad,
     Machine,
     AndroidCenter,
+    HeroAndroid,
 }
 
 #[derive(Clone, Copy, Debug, Serialize, PartialEq)]
