@@ -6,13 +6,9 @@ import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { Utils } from "./Utils.js";
 import { SceneObject } from "./SceneObject.js";
 import { Names } from "./Names.js";
-import { SimplePhysicsController } from "./SimplePhysicsController.js";
 import { PhysicsControllerCollisionDirection } from "./PhysicsControllerCollisionDirection.js";
 import { debugPrint, raiseCriticalError } from "./Runtime.js";
 import { Paths } from "./Paths.js";
-import { SceneObjectCommandTeleport } from "./SceneObjectCommandTeleport.js";
-import { SceneObjectCommandIdle } from "./SceneObjectCommandIdle.js";
-import { SceneObjectCommandTranslate } from "./SceneObjectCommandTranslate.js";
 import { ObjectsPickerController } from "./ObjectsPickerController.js";
 import { AnimationContainer } from "./AnimationContainer.js";
 import { CSS3DRenderer } from "three/examples/jsm/renderers/CSS3DRenderer.js";
@@ -20,7 +16,7 @@ import { CSS3DObject, CSS3DSprite } from "three/examples/jsm/renderers/CSS3DRend
 import { GameVector3D } from "./GameVector3D.js";
 import { GameCssObject3D } from "./GameCssObject3D.js";
 export class SceneController {
-    constructor(canvas, physicsController, physicsEnabled, gameSettings, flyMode = false) {
+    constructor(canvas, gameSettings) {
         this.sceneObjectHeights = new WeakMap();
         this.userObjectName = "";
         this.stepCounter = 0;
@@ -34,7 +30,6 @@ export class SceneController {
         this.animationContainers = {};
         this.objects = {};
         this.objectsUUIDs = {};
-        this.commands = {};
         this.canMoveForward = false;
         this.canMoveBackward = false;
         this.canMoveLeft = false;
@@ -46,22 +41,11 @@ export class SceneController {
         this.shadowsEnabled = true;
         this.cssObjects3D = {};
         this.renderers = [];
-        this.physicsEnabled = physicsEnabled;
         this.gameSettings = gameSettings;
-        this.flyMode = flyMode;
-        this.physicsController = physicsController;
-        this.physicsController.delegate = this;
-        if (this.flyMode &&
-            this.physicsController instanceof SimplePhysicsController) {
-            this.physicsController.enabled = false;
-        }
-        if (physicsController instanceof SimplePhysicsController) {
-            physicsController.simplePhysicsControllerDelegate = this;
-        }
         this.loadingPlaceholderTexture = this.textureLoader.load(Paths.texturePath("space.demensdeum.loading"));
         this.scene = new THREE.Scene();
         this.camera = new THREE.PerspectiveCamera(75, this.windowWidth() / this.windowHeight(), 0.1, 1000);
-        const cameraSceneObject = new SceneObject(Names.Camera, Names.Camera, "NONE", "NONE", this.camera, true, null, new Date().getTime());
+        const cameraSceneObject = new SceneObject(Names.Camera, Names.Camera, "NONE", "NONE", this.camera, true, new Date().getTime());
         this.objects[Names.Camera] = cameraSceneObject;
         this.css3DRendererBottom = new CSS3DRenderer();
         this.css3DRendererBottom.domElement.style.position = "absolute";
@@ -249,69 +233,12 @@ export class SceneController {
     simplePhysicsControllerRequireToDeleteArrowHelperFromScene(_, arrowHelper) {
         this.scene.remove(arrowHelper);
     }
-    decorControlsDidRequestCommandWithName(_, commandName) {
-        if (commandName in this.commands) {
-            return this.commands[commandName];
-        }
-        else {
-            raiseCriticalError("SceneController DecorControlsDataSource Error: No command with name " + commandName);
-            return new SceneObjectCommandIdle("Error Placeholder", 0);
-        }
-    }
     isObjectWithNameOlderThan(name, date) {
         const objectChangeDate = this.sceneObject(name).changeDate;
         if (name.startsWith("Udod")) {
             debugPrint(objectChangeDate + " < " + date);
         }
         return objectChangeDate < date;
-    }
-    controlsQuaternionForObject(_, objectName) {
-        const sceneObject = this.sceneObject(objectName);
-        return sceneObject.threeObject.quaternion;
-    }
-    controlsRequireJump(_, objectName) {
-        const sceneObject = this.sceneObject(objectName);
-        this.physicsController.requireJump(sceneObject);
-    }
-    controlsRequireObjectTranslate(_, objectName, x, y, z) {
-        this.translateObject(objectName, x, y, z);
-    }
-    controlsRequireObjectRotation(_, objectName, euler) {
-        const sceneObject = this.sceneObject(objectName);
-        sceneObject.threeObject.quaternion.setFromEuler(euler);
-        sceneObject.changeDate = Utils.timestamp();
-    }
-    controlsCanMoveLeftObject(_, __) {
-        return this.canMoveLeft;
-    }
-    controlsCanMoveRightObject(_, __) {
-        return this.canMoveRight;
-    }
-    controlsCanMoveForwardObject(_, __) {
-        return this.canMoveForward;
-    }
-    controlsCanMoveBackwardObject(_, __) {
-        return this.canMoveBackward;
-    }
-    addCommand(name, type, time, x, y, z, rX, rY, rZ, nextCommandName) {
-        const position = new THREE.Vector3(x, y, z);
-        const rotation = new THREE.Vector3(rX, rY, rZ);
-        if (type == "teleport") {
-            const command = new SceneObjectCommandTeleport(name, time, position, rotation, nextCommandName);
-            this.commands[name] = command;
-            return command;
-        }
-        else if (type == "translate") {
-            const translate = position;
-            const command = new SceneObjectCommandTranslate(name, time, translate, nextCommandName);
-            this.commands[name] = command;
-            return command;
-        }
-        raiseCriticalError("Unknown type for command parser: " + type);
-        return new SceneObjectCommandIdle(name, time);
-    }
-    commandWithName(name) {
-        return this.commands[name];
     }
     addLight() {
         if (this.shadowsEnabled == false) {
@@ -346,22 +273,8 @@ export class SceneController {
             return;
         }
         const delta = this.clock.getDelta();
-        this.controlsStep(delta);
-        if (this.physicsController) {
-            if (this.physicsController instanceof SimplePhysicsController) {
-                this.physicsController.enabled = this.physicsEnabled;
-            }
-            this.physicsController.step(delta);
-        }
         this.animationsStep(delta);
         this.render();
-    }
-    controlsStep(delta) {
-        Object.keys(this.objects).forEach((key) => {
-            const sceneObject = this.objects[key];
-            const controls = sceneObject.controls;
-            controls === null || controls === void 0 ? void 0 : controls.step(delta);
-        });
     }
     hasSceneObjectWithName(name) {
         return name in this.objects;
@@ -393,7 +306,7 @@ export class SceneController {
         const geometry = new THREE.PlaneGeometry(canvas.width * scale, canvas.height * scale);
         const mesh = new THREE.Mesh(geometry, material);
         mesh.renderOrder = 1000;
-        this.addSceneObject(new SceneObject(name, "TextBillboard", "", "", mesh, false, null, Date.now()));
+        this.addSceneObject(new SceneObject(name, "TextBillboard", "", "", mesh, false, Date.now()));
     }
     removeTextBillboard(name) {
         const object = this.objects[name];
@@ -530,7 +443,6 @@ export class SceneController {
         this.objects[sceneObject.name] = sceneObject;
         this.scene.add(sceneObject.threeObject);
         if (sceneObject.type !== "TextBillboard") {
-            this.physicsController.addSceneObject(sceneObject);
             this.objectsPickerController.addSceneObject(sceneObject);
         }
     }
@@ -772,13 +684,6 @@ export class SceneController {
         });
         this.scene.background = null;
         this.currentSkyboxName = null;
-        Object.keys(this.objects).map((k) => {
-            delete this.commands[k];
-        });
-        Object.keys(this.cssObjects3D).map((k) => {
-            this.removeCssObjectWithName(k);
-            delete this.commands[k];
-        });
         this.scene.background = null;
     }
     removeObjectWithName(name) {
@@ -799,7 +704,6 @@ export class SceneController {
             }
         }
         else {
-            this.physicsController.removeSceneObject(sceneObject);
             this.objectsPickerController.removeSceneObject(sceneObject);
         }
         this.scene.remove(sceneObject.threeObject);
@@ -868,7 +772,7 @@ export class SceneController {
         box.rotation.y = args.rotation.y;
         box.rotation.z = args.rotation.z;
         const sceneController = this;
-        const sceneObject = new SceneObject(args.name, "Model", "NONE", args.modelName, box, args.isMovable, args.controls ?? null, new Date().getTime());
+        const sceneObject = new SceneObject(args.name, "Model", "NONE", args.modelName, box, args.isMovable, new Date().getTime());
         sceneController.addSceneObject(sceneObject);
         const modelLoader = this.modelLoader;
         const modelPath = Paths.modelPath(args.modelName);
@@ -971,7 +875,7 @@ export class SceneController {
         box.position.x = x;
         box.position.y = y;
         box.position.z = z;
-        const sceneObject = new SceneObject(name, "Box", textureName, "NONE", box, false, null, new Date().getTime());
+        const sceneObject = new SceneObject(name, "Box", textureName, "NONE", box, false, new Date().getTime());
         sceneObject.meshes.push(box);
         this.addSceneObject(sceneObject);
     }
@@ -990,7 +894,7 @@ export class SceneController {
             sphere.castShadow = true;
             sphere.receiveShadow = true;
         }
-        const sceneObject = new SceneObject(args.name, "Sphere", "NONE", "NONE", sphere, args.isMovable, null, new Date().getTime());
+        const sceneObject = new SceneObject(args.name, "Sphere", "NONE", "NONE", sphere, args.isMovable, new Date().getTime());
         sceneObject.meshes.push(sphere);
         this.addSceneObject(sceneObject);
     }
@@ -1033,7 +937,7 @@ export class SceneController {
         if (resetDepthBuffer) {
             plane.renderOrder = -1;
         }
-        const sceneObject = new SceneObject(name, "Plane", textureName, "NONE", plane, false, null, new Date().getTime());
+        const sceneObject = new SceneObject(name, "Plane", textureName, "NONE", plane, false, new Date().getTime());
         this.addSceneObject(sceneObject);
     }
     objectsPickerControllerDidPickObject(_, object) {

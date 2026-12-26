@@ -2,7 +2,6 @@ import { SceneController } from './SceneController.js'
 import { IdleState } from './IdleState.js'
 import { GameData } from './GameData.js'
 import { BackgroundMusic } from './BackgroundMusic.js'
-import { SimplePhysicsController } from './SimplePhysicsController.js'
 import { GameSettings } from './GameSettings.js'
 import { debugPrint } from './Runtime.js'
 import type { GameState } from "./GameTypes.js"
@@ -23,9 +22,8 @@ export class Context {
         this.debugEnabled = debugEnabled
         this.gameData = new GameData()
         this.state = new IdleState(StateName.Idle, this)
-        const physicsController = new SimplePhysicsController()
         const gameSettings = GameSettings.default()
-        this.sceneController = new SceneController(canvas, physicsController, false, gameSettings, false)
+        this.sceneController = new SceneController(canvas, gameSettings)
         debugPrint("Game Context Initialized...")
     }
     start(state: GameState) {

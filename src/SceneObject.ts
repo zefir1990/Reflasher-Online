@@ -1,6 +1,5 @@
 import { Utils } from "./Utils.js"
 import type { AnimationClip, Mesh, Object3D } from "three"
-import type { DecorControls } from "./DecorControls.js"
 class Texture {
     declare name: string
     constructor(name: string) {
@@ -23,9 +22,8 @@ export class SceneObject {
     declare model: Model
     declare threeObject: Object3D
     declare isMovable: boolean
-    declare controls?: DecorControls
     declare changeDate: number
-    constructor(name: string, type: string, texture: string, model: string, threeObject: Object3D, isMovable: boolean, controls: DecorControls | null, changeDate: number) {
+    constructor(name: string, type: string, texture: string, model: string, threeObject: Object3D, isMovable: boolean, changeDate: number) {
         this.animations = []
         this.meshes = []
         this.uuid = Utils.generateUUID()
@@ -35,9 +33,6 @@ export class SceneObject {
         this.model = new Model(model)
         this.threeObject = threeObject
         this.isMovable = isMovable
-        if (controls != null) {
-            this.controls = controls
-        }
         this.changeDate = changeDate
     }
     serialize() {

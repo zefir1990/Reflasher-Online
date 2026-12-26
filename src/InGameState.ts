@@ -1,8 +1,6 @@
 import type * as GameTypes from "./GameTypes.js"
 import type * as THREE from "three"
 import { debugPrint } from "./Runtime.js"
-import { DecorControls } from "./DecorControls.js"
-import { SceneObjectCommandIdle } from "./SceneObjectCommandIdle.js"
 import { Names } from "./Names.js"
 import { HeroUpdate } from "./HeroUpdate.js"
 import { GameQuaternion } from "./GameQuaternion.js"
@@ -369,7 +367,6 @@ export class InGameState implements GameServerDelegate {
             position: startHeroPosition,
             rotation: new GameVector3D(0, 0, 0),
             isMovable: true,
-            controls: new DecorControls(Names.Hero, new SceneObjectCommandIdle("idle", 0), this.context.sceneController, this.context.sceneController, this.context.sceneController)
         })
         this.moveCamera()
         debugPrint(this.previousHeroPosition)
@@ -393,8 +390,7 @@ export class InGameState implements GameServerDelegate {
             modelName: "space.demensdeum.arctica.apple",
             position: GameVector3D.zeroBut({ y: -2 }),
             rotation: GameVector3D.zero(),
-            isMovable: true,
-            controls: new DecorControls(Names.Hero, new SceneObjectCommandIdle("idle", 0), this.context.sceneController, this.context.sceneController, this.context.sceneController)
+            isMovable: true
         })
     }
     preCacheSnowball() {

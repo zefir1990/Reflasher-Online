@@ -10,7 +10,7 @@ class Model {
     }
 }
 export class SceneObject {
-    constructor(name, type, texture, model, threeObject, isMovable, controls, changeDate) {
+    constructor(name, type, texture, model, threeObject, isMovable, changeDate) {
         this.animations = [];
         this.meshes = [];
         this.uuid = Utils.generateUUID();
@@ -20,9 +20,6 @@ export class SceneObject {
         this.model = new Model(model);
         this.threeObject = threeObject;
         this.isMovable = isMovable;
-        if (controls != null) {
-            this.controls = controls;
-        }
         this.changeDate = changeDate;
     }
     serialize() {
