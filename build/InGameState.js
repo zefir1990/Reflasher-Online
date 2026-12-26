@@ -66,6 +66,8 @@ export class InGameState {
         this.inputController = new InputController(this.canvas, this);
         this.mapAdapter = new MapAdapter(context);
         this.gameCover = new GameCover(InGameState.gameCoverVisibleMilliseconds);
+        this.addFireButton();
+        this.addHud();
     }
     initialize() {
         this.isLoading = true;
@@ -335,10 +337,8 @@ export class InGameState {
         this.previousVisionBounds = bounds;
         this.adaptMap(bounds);
         this.heroHeading = InGameState.initialHeroHeading;
-        this.addFireButton();
         this.preCacheApple();
         this.preCacheSnowball();
-        this.addHud();
         this.isLoading = false;
     }
     preCacheApple() {
