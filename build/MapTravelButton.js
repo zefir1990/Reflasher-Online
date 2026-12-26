@@ -1,5 +1,5 @@
 import { GameVector3D } from "./GameVector3D.js";
-export class MapTravelButton {
+export class MapTravelMenu {
     constructor(scene, options, onTravel) {
         this.scene = scene;
         this.options = options;
@@ -15,7 +15,7 @@ export class MapTravelButton {
         if (!this.isVisible) {
             const button = document.createElement("button");
             button.type = "button";
-            button.className = "mapTravelButton";
+            button.className = "gamePlayUIButton";
             button.textContent = this.options.name;
             button.addEventListener("click", () => this.showMenu());
             this.scene.addCssBillboard(this.billboardName, button);

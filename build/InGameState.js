@@ -19,9 +19,8 @@ import { MainMenuState } from "./MainMenuState.js";
 import { StateName } from "./StateName.js";
 import { GameServerRequestResponseType } from "./GameServerRequestResponse.js";
 import { GameObjectsSceneSynchronizer } from "./GameObjectsSceneSynchronizer.js";
-import { AndroidCenterButton } from "./AndroidCenterButton.js";
-import { MapTravelButton } from "./MapTravelButton.js";
 import { GameObjectType } from "./GameObjectType.js";
+import { GameplayMenu } from "./GameplayMenu.js";
 export class InGameState {
     static { this.gameObjectLabelHeight = 1.2; }
     constructor(name, canvas, context, gameServer) {
@@ -46,22 +45,8 @@ export class InGameState {
         this.name = name;
         this.context = context;
         this.gameObjectsScene = new GameObjectsSceneSynchronizer(context.sceneController);
-        const travel = (mapId) => {
-            if (!this.isLoading && !this.hasEnded) {
-                void this.initializeLevel(mapId);
-            }
-        };
-        this.androidCenterButton = new AndroidCenterButton(context.sceneController);
-        this.mapTravelButtons = [
-            new MapTravelButton(context.sceneController, {
-                objectType: GameObjectType.Flypod, name: "Flypod", destinationName: "Battleground",
-                destinationMapId: "Battleground", backButtonName: "Cancel"
-            }, travel),
-            new MapTravelButton(context.sceneController, {
-                objectType: GameObjectType.ReturnPad, name: "Return Pod", destinationName: "Terra Central City",
-                destinationMapId: "Terra-Central-City", backButtonName: "Back"
-            }, travel)
-        ];
+        this.androidCenterMenu = new GameplayMenu(context.sceneController);
+        this.mapTravelMenu = new GameplayMenu(context.sceneController);
         this.canvas = canvas;
         this.inputController = new InputController(this.canvas, this);
         this.mapAdapter = new MapAdapter(context);
@@ -84,7 +69,7 @@ export class InGameState {
             return;
         }
         this.hasEnded = true;
-        this.removeMapTravelButtons();
+        this.removeGameplayButtons();
         const message = reason.type === GameServerDisconnectionReasonType.Error
             ? reason.message
             : reason.type === GameServerDisconnectionReasonType.ConnectionLost
@@ -126,7 +111,7 @@ export class InGameState {
             return;
         }
         this.hasEnded = true;
-        this.removeMapTravelButtons();
+        this.removeGameplayButtons();
         this.gameServer.disconnect();
         this.gameCover.hide();
         this.context.transitionTo(new MainMenuState(StateName.MainMenu, this.context, message));
@@ -293,7 +278,7 @@ export class InGameState {
     async initializeLevel(mapId = this.levelCount === 1 ? "Terra-Central-City" : `Level${this.levelCount}`) {
         this.currentMapId = mapId;
         this.isLoading = true;
-        this.removeMapTravelButtons();
+        this.removeGameplayButtons();
         let map;
         try {
             map = await this.gameServer.getMap(mapId);
@@ -412,11 +397,9 @@ export class InGameState {
         }
         this.gameCover.hide();
     }
-    removeMapTravelButtons() {
-        this.androidCenterButton.remove();
-        for (const button of this.mapTravelButtons) {
-            button.remove();
-        }
+    removeGameplayButtons() {
+        this.androidCenterMenu.remove();
+        this.mapTravelMenu.remove();
     }
     step() {
         if (this.isLoading) {
@@ -424,10 +407,6 @@ export class InGameState {
         }
         this.gameObject = this.gameServer.getGameObjects();
         this.gameObjectsScene.synchronize(this.gameObject, this.currentPlayerGameObjectName);
-        this.androidCenterButton.update(this.gameObject);
-        for (const button of this.mapTravelButtons) {
-            button.update(this.gameObject);
-        }
         this.updateGameCover();
         this.moveProjectile();
         this.moveLight();

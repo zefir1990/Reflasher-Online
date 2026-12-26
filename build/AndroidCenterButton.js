@@ -1,6 +1,6 @@
 import { GameObjectType } from "./GameObjectType.js";
 import { GameVector3D } from "./GameVector3D.js";
-export class AndroidCenterButton {
+export class AndroidCenterMenu {
     constructor(scene) {
         this.scene = scene;
         this.isVisible = false;
@@ -15,7 +15,7 @@ export class AndroidCenterButton {
         if (!this.isVisible) {
             const button = document.createElement("button");
             button.type = "button";
-            button.className = "mapTravelButton";
+            button.className = "gamePlayUIButton";
             button.textContent = androidCenter.name;
             this.scene.addCssBillboard(this.billboardName, button);
             this.isVisible = true;
