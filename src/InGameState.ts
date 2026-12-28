@@ -75,6 +75,7 @@ export class InGameState implements GameServerDelegate {
     declare static lightClearance: number
     declare static gameCoverVisibleMilliseconds: number
     private static readonly gameObjectLabelHeight = 1.2
+    private static readonly gameplayButtonHeightOffset = 0.55
     constructor(name: StateName, canvas: HTMLCanvasElement, context: GameTypes.Context, private readonly gameServer: GameServer) {
         this.projectileRotation = GameVector3D.zero()
         this.projectileDistance = 0
@@ -440,6 +441,30 @@ export class InGameState implements GameServerDelegate {
         }
         this.gameCover.hide()
     }
+    private updateGameplayButtons(): void {
+        const androidCenter = this.gameObject.find(gameObject => gameObject.type === GameObjectType.AndroidCenter)
+        if (androidCenter) {
+            this.androidCenterButton.showAt(new GameVector3D(
+                androidCenter.position.x,
+                androidCenter.position.y + InGameState.gameplayButtonHeightOffset,
+                androidCenter.position.z
+            ))
+        } else {
+            this.androidCenterButton.remove()
+        }
+        const mapTravelObject = this.gameObject.find(
+            gameObject => gameObject.type === GameObjectType.Flypod || gameObject.type === GameObjectType.ReturnPad
+        )
+        if (mapTravelObject) {
+            this.mapTravelButton.showAt(new GameVector3D(
+                mapTravelObject.position.x,
+                mapTravelObject.position.y + InGameState.gameplayButtonHeightOffset,
+                mapTravelObject.position.z
+            ))
+        } else {
+            this.mapTravelButton.remove()
+        }
+    }
     private removeGameplayButtons(): void {
         this.androidCenterButton.remove()
         this.mapTravelButton.remove()
@@ -450,6 +475,7 @@ export class InGameState implements GameServerDelegate {
         }
         this.gameObject = this.gameServer.getGameObjects()
         this.gameObjectsScene.synchronize(this.gameObject, this.currentPlayerGameObjectName)
+        this.updateGameplayButtons()
         this.updateGameCover()
         this.moveProjectile()
         this.moveLight()

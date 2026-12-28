@@ -23,6 +23,7 @@ import { GameObjectType } from "./GameObjectType.js";
 import { GameplaySceneButton } from "./GameplaySceneButton.js";
 export class InGameState {
     static { this.gameObjectLabelHeight = 1.2; }
+    static { this.gameplayButtonHeightOffset = 0.55; }
     constructor(name, canvas, context, gameServer) {
         this.gameServer = gameServer;
         this.isLoading = false;
@@ -397,6 +398,22 @@ export class InGameState {
         }
         this.gameCover.hide();
     }
+    updateGameplayButtons() {
+        const androidCenter = this.gameObject.find(gameObject => gameObject.type === GameObjectType.AndroidCenter);
+        if (androidCenter) {
+            this.androidCenterButton.showAt(new GameVector3D(androidCenter.position.x, androidCenter.position.y + InGameState.gameplayButtonHeightOffset, androidCenter.position.z));
+        }
+        else {
+            this.androidCenterButton.remove();
+        }
+        const mapTravelObject = this.gameObject.find(gameObject => gameObject.type === GameObjectType.Flypod || gameObject.type === GameObjectType.ReturnPad);
+        if (mapTravelObject) {
+            this.mapTravelButton.showAt(new GameVector3D(mapTravelObject.position.x, mapTravelObject.position.y + InGameState.gameplayButtonHeightOffset, mapTravelObject.position.z));
+        }
+        else {
+            this.mapTravelButton.remove();
+        }
+    }
     removeGameplayButtons() {
         this.androidCenterButton.remove();
         this.mapTravelButton.remove();
@@ -407,6 +424,7 @@ export class InGameState {
         }
         this.gameObject = this.gameServer.getGameObjects();
         this.gameObjectsScene.synchronize(this.gameObject, this.currentPlayerGameObjectName);
+        this.updateGameplayButtons();
         this.updateGameCover();
         this.moveProjectile();
         this.moveLight();
