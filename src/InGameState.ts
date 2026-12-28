@@ -62,7 +62,7 @@ export class InGameState implements GameServerDelegate {
     private readonly androidCenterButton: GameplaySceneButton
     private readonly androidCenterMenu: GameplayMenu
     private readonly mapTravelButton: GameplaySceneButton
-    private readonly mapTravelMenu: GameplayMenu
+    private mapTravelMenu?: GameplayMenu
     declare static maximumHealth: number
     declare static appleStartHeight: number
     declare static snowballRadius: number
@@ -95,27 +95,14 @@ export class InGameState implements GameServerDelegate {
         this.name = name
         this.context = context
         this.gameObjectsScene = new GameObjectsSceneSynchronizer(context.sceneController)
-        this.mapTravelMenu = new GameplayMenu(context.sceneController, [
-            new GameplayMenuButton("Battleground", () => {
-                if (!this.isLoading && !this.hasEnded) {
-                    void this.initializeLevel("Battleground")
-                }
-            }),
-            new GameplayMenuButton("Terra Central City", () => {
-                if (!this.isLoading && !this.hasEnded) {
-                    void this.initializeLevel("Terra-Central-City")
-                }
-            }),
-            new GameplayMenuButton("Cancel", () => {})
-        ])
         this.androidCenterMenu = new GameplayMenu(context.sceneController, [
             new GameplayMenuButton("Cancel", () => {})
         ])
         this.androidCenterButton = new GameplaySceneButton(context.sceneController, "Android Center", () => {
             this.androidCenterMenu.show()
         })
-        this.mapTravelButton = new GameplaySceneButton(context.sceneController, "MapTravel", () => {
-            this.mapTravelMenu.show()
+        this.mapTravelButton = new GameplaySceneButton(context.sceneController, "Flypad", () => {
+            this.showMapTravelMenu()
         })
         this.canvas = canvas
         this.inputController = new InputController(this.canvas, this)
@@ -489,11 +476,32 @@ export class InGameState implements GameServerDelegate {
             this.mapTravelButton.remove()
         }
     }
+    private showMapTravelMenu(): void {
+        this.mapTravelMenu?.remove()
+        const menuButtons: GameplayMenuButton[] = []
+        if (this.currentMapId !== "Battleground") {
+            menuButtons.push(new GameplayMenuButton("Battleground", () => {
+                if (!this.isLoading && !this.hasEnded) {
+                    void this.initializeLevel("Battleground")
+                }
+            }))
+        }
+        if (this.currentMapId !== "Terra-Central-City") {
+            menuButtons.push(new GameplayMenuButton("Terra Central City", () => {
+                if (!this.isLoading && !this.hasEnded) {
+                    void this.initializeLevel("Terra-Central-City")
+                }
+            }))
+        }
+        menuButtons.push(new GameplayMenuButton("Cancel", () => {}))
+        this.mapTravelMenu = new GameplayMenu(this.context.sceneController, menuButtons)
+        this.mapTravelMenu.show()
+    }
     private removeGameplayButtons(): void {
         this.androidCenterButton.remove()
         this.androidCenterMenu.remove()
         this.mapTravelButton.remove()
-        this.mapTravelMenu.remove()
+        this.mapTravelMenu?.remove()
     }
     step() {
         if (this.isLoading) {
