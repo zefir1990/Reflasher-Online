@@ -60,6 +60,7 @@ export class InGameState implements GameServerDelegate {
     private readonly gameObjectsScene: GameObjectsSceneSynchronizer
     private currentMapId = "Terra-Central-City"
     private readonly androidCenterButton: GameplaySceneButton
+    private readonly androidCenterMenu: GameplayMenu
     private readonly mapTravelButton: GameplaySceneButton
     private readonly mapTravelMenu: GameplayMenu
     declare static maximumHealth: number
@@ -107,7 +108,12 @@ export class InGameState implements GameServerDelegate {
             }),
             new GameplayMenuButton("Cancel", () => {})
         ])
-        this.androidCenterButton = new GameplaySceneButton(context.sceneController, "Android Center", () => {})
+        this.androidCenterMenu = new GameplayMenu(context.sceneController, [
+            new GameplayMenuButton("Cancel", () => {})
+        ])
+        this.androidCenterButton = new GameplaySceneButton(context.sceneController, "Android Center", () => {
+            this.androidCenterMenu.show()
+        })
         this.mapTravelButton = new GameplaySceneButton(context.sceneController, "MapTravel", () => {
             this.mapTravelMenu.show()
         })
@@ -485,6 +491,7 @@ export class InGameState implements GameServerDelegate {
     }
     private removeGameplayButtons(): void {
         this.androidCenterButton.remove()
+        this.androidCenterMenu.remove()
         this.mapTravelButton.remove()
         this.mapTravelMenu.remove()
     }

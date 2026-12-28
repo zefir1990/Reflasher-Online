@@ -61,7 +61,12 @@ export class InGameState {
             }),
             new GameplayMenuButton("Cancel", () => { })
         ]);
-        this.androidCenterButton = new GameplaySceneButton(context.sceneController, "Android Center", () => { });
+        this.androidCenterMenu = new GameplayMenu(context.sceneController, [
+            new GameplayMenuButton("Cancel", () => { })
+        ]);
+        this.androidCenterButton = new GameplaySceneButton(context.sceneController, "Android Center", () => {
+            this.androidCenterMenu.show();
+        });
         this.mapTravelButton = new GameplaySceneButton(context.sceneController, "MapTravel", () => {
             this.mapTravelMenu.show();
         });
@@ -433,6 +438,7 @@ export class InGameState {
     }
     removeGameplayButtons() {
         this.androidCenterButton.remove();
+        this.androidCenterMenu.remove();
         this.mapTravelButton.remove();
         this.mapTravelMenu.remove();
     }
