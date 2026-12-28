@@ -287,7 +287,7 @@ mod tests {
         server.remove_player(player);
         assert_eq!(
             server.snapshot(None)["objects"].as_array().unwrap().len(),
-            3
+            4
         );
     }
 

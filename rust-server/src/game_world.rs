@@ -61,6 +61,19 @@ impl Default for GameWorld {
             gear: None,
             weapon: None,
         };
+        let shop = GameObject {
+            name: "Shop".into(),
+            object_type: GameObjectType::Shop,
+            position: Position {
+                x: -2.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            rotation: Quaternion::default(),
+            health: 100,
+            gear: None,
+            weapon: None,
+        };
         Self {
             maps: BTreeMap::new(),
             player_maps: BTreeMap::new(),
@@ -70,6 +83,7 @@ impl Default for GameWorld {
                 (flypod.name.clone(), flypod),
                 (return_pad.name.clone(), return_pad),
                 (android_center.name.clone(), android_center),
+                (shop.name.clone(), shop),
             ]),
             robot_angle: 0.0,
             robot_direction: 1.0,

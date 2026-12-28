@@ -56,6 +56,7 @@ export class InGameState {
         this.androidCenterButton = new GameplaySceneButton(context.sceneController, "Android Center", () => {
             this.androidCenterMenu.show();
         });
+        this.shopButton = new GameplaySceneButton(context.sceneController, "Shop", () => { });
         this.mapTravelButton = new GameplaySceneButton(context.sceneController, "Flypad", () => {
             this.showMapTravelMenu();
         });
@@ -421,6 +422,13 @@ export class InGameState {
         else {
             this.androidCenterButton.remove();
         }
+        const shopObject = this.gameObject.find(gameObject => gameObject.type === GameObjectType.Shop);
+        if (shopObject) {
+            this.shopButton.showAt(new GameVector3D(shopObject.position.x, shopObject.position.y + InGameState.gameplayButtonHeightOffset, shopObject.position.z));
+        }
+        else {
+            this.shopButton.remove();
+        }
         const mapTravelObject = this.gameObject.find(gameObject => gameObject.type === GameObjectType.Flypod || gameObject.type === GameObjectType.ReturnPad);
         if (mapTravelObject) {
             this.mapTravelButton.showAt(new GameVector3D(mapTravelObject.position.x, mapTravelObject.position.y + InGameState.gameplayButtonHeightOffset, mapTravelObject.position.z));
@@ -453,6 +461,7 @@ export class InGameState {
     removeGameplayButtons() {
         this.androidCenterButton.remove();
         this.androidCenterMenu.remove();
+        this.shopButton.remove();
         this.mapTravelButton.remove();
         this.mapTravelMenu?.remove();
     }

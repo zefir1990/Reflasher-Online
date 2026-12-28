@@ -63,6 +63,7 @@ export class InGameState implements GameServerDelegate {
     private currentMapId = "Terra-Central-City"
     private readonly androidCenterButton: GameplaySceneButton
     private readonly androidCenterMenu: GameplayMenu
+    private readonly shopButton: GameplaySceneButton
     private readonly mapTravelButton: GameplaySceneButton
     private mapTravelMenu?: GameplayMenu
     declare static maximumHealth: number
@@ -103,6 +104,7 @@ export class InGameState implements GameServerDelegate {
         this.androidCenterButton = new GameplaySceneButton(context.sceneController, "Android Center", () => {
             this.androidCenterMenu.show()
         })
+        this.shopButton = new GameplaySceneButton(context.sceneController, "Shop", () => {})
         this.mapTravelButton = new GameplaySceneButton(context.sceneController, "Flypad", () => {
             this.showMapTravelMenu()
         })
@@ -469,6 +471,16 @@ export class InGameState implements GameServerDelegate {
         } else {
             this.androidCenterButton.remove()
         }
+        const shopObject = this.gameObject.find(gameObject => gameObject.type === GameObjectType.Shop)
+        if (shopObject) {
+            this.shopButton.showAt(new GameVector3D(
+                shopObject.position.x,
+                shopObject.position.y + InGameState.gameplayButtonHeightOffset,
+                shopObject.position.z
+            ))
+        } else {
+            this.shopButton.remove()
+        }
         const mapTravelObject = this.gameObject.find(
             gameObject => gameObject.type === GameObjectType.Flypod || gameObject.type === GameObjectType.ReturnPad
         )
@@ -506,6 +518,7 @@ export class InGameState implements GameServerDelegate {
     private removeGameplayButtons(): void {
         this.androidCenterButton.remove()
         this.androidCenterMenu.remove()
+        this.shopButton.remove()
         this.mapTravelButton.remove()
         this.mapTravelMenu?.remove()
     }

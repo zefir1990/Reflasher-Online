@@ -59,6 +59,7 @@ export class GameObjectsSceneSynchronizer {
             case GameObjectType.Machine: return this.robotModelName
             case GameObjectType.AndroidCenter: return this.robotModelName
             case GameObjectType.HeroAndroid: return this.bearModelName
+            case GameObjectType.Shop: return this.robotModelName
         }
     }
 }

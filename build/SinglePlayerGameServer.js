@@ -23,6 +23,7 @@ export class SinglePlayerGameServer extends GameServer {
             new GameObject("test-game-object", GameVector3D.zero(), GameObjectType.Robot),
             new GameObject("Flypod", new GameVector3D(1, 0, 0), GameObjectType.Flypod),
             new GameObject("Android Center", new GameVector3D(2, 0, 0), GameObjectType.AndroidCenter),
+            new GameObject("Shop", new GameVector3D(-2, 0, 0), GameObjectType.Shop),
             new GameObject("ReturnPad", new GameVector3D(2, 0, 0), GameObjectType.ReturnPad)
         ];
         this.testRobotMovement = new TestRobotMovement();

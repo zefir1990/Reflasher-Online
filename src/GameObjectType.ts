@@ -5,5 +5,6 @@ export enum GameObjectType {
     ReturnPad = "ReturnPad",
     Machine = "Machine",
     AndroidCenter = "AndroidCenter",
-    HeroAndroid = "HeroAndroid"
+    HeroAndroid = "HeroAndroid",
+    Shop = "Shop"
 }
