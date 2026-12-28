@@ -20,7 +20,7 @@ import { StateName } from "./StateName.js";
 import { GameServerRequestResponseType } from "./GameServerRequestResponse.js";
 import { GameObjectsSceneSynchronizer } from "./GameObjectsSceneSynchronizer.js";
 import { GameObjectType } from "./GameObjectType.js";
-import { GameplayMenu } from "./GameplayMenu.js";
+import { GameplaySceneButton } from "./GameplaySceneButton.js";
 export class InGameState {
     static { this.gameObjectLabelHeight = 1.2; }
     constructor(name, canvas, context, gameServer) {
@@ -45,8 +45,8 @@ export class InGameState {
         this.name = name;
         this.context = context;
         this.gameObjectsScene = new GameObjectsSceneSynchronizer(context.sceneController);
-        this.androidCenterMenu = new GameplayMenu(context.sceneController);
-        this.mapTravelMenu = new GameplayMenu(context.sceneController);
+        this.androidCenterButton = new GameplaySceneButton(context.sceneController, "Android Center", () => { });
+        this.mapTravelButton = new GameplaySceneButton(context.sceneController, "MapTravel", () => { });
         this.canvas = canvas;
         this.inputController = new InputController(this.canvas, this);
         this.mapAdapter = new MapAdapter(context);
@@ -398,8 +398,8 @@ export class InGameState {
         this.gameCover.hide();
     }
     removeGameplayButtons() {
-        this.androidCenterMenu.remove();
-        this.mapTravelMenu.remove();
+        this.androidCenterButton.remove();
+        this.mapTravelButton.remove();
     }
     step() {
         if (this.isLoading) {
