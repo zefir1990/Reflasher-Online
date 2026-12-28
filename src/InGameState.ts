@@ -31,6 +31,9 @@ import { GameObjectType } from "./GameObjectType.js"
 import { GameplaySceneButton } from "./GameplaySceneButton.js"
 import { GameplayMenu } from "./GameplayMenu.js"
 import { GameplayMenuButton } from "./GameplayMenuButton.js"
+import { GameplayItem } from "./GameplayItem.js"
+import { GameplayItemType } from "./GameplayItemType.js"
+import { SellableItem } from "./SellableItem.js"
 export class InGameState implements GameServerDelegate {
     private declare projectileRotation: THREE.Euler | GameTypes.GameVector3D
     private declare projectileDistance: number
@@ -42,8 +45,9 @@ export class InGameState implements GameServerDelegate {
     private declare levelCount: number
     private declare lastLevel: number
     private declare health: number
-    private gear: string | null = null
-    private weapon: string | null = null
+    private gear: GameplayItem | null = null
+    private weapon: GameplayItem | null = null
+    private money = 0
     declare name: StateName
     declare context: GameTypes.Context
     private declare canvas: HTMLCanvasElement
@@ -64,6 +68,11 @@ export class InGameState implements GameServerDelegate {
     private readonly androidCenterButton: GameplaySceneButton
     private readonly androidCenterMenu: GameplayMenu
     private readonly shopButton: GameplaySceneButton
+    private shopMenu?: GameplayMenu
+    private readonly shopItems: SellableItem[] = [
+        new SellableItem(new GameplayItem("Laser Sword", GameplayItemType.Weapon, 20), 100),
+        new SellableItem(new GameplayItem("Metal Gear", GameplayItemType.Gear, 2), 200)
+    ]
     private readonly mapTravelButton: GameplaySceneButton
     private mapTravelMenu?: GameplayMenu
     declare static maximumHealth: number
@@ -104,7 +113,9 @@ export class InGameState implements GameServerDelegate {
         this.androidCenterButton = new GameplaySceneButton(context.sceneController, "Android Center", () => {
             this.androidCenterMenu.show()
         })
-        this.shopButton = new GameplaySceneButton(context.sceneController, "Shop", () => {})
+        this.shopButton = new GameplaySceneButton(context.sceneController, "Shop", () => {
+            this.showShopMenu()
+        })
         this.mapTravelButton = new GameplaySceneButton(context.sceneController, "Flypad", () => {
             this.showMapTravelMenu()
         })
@@ -295,16 +306,24 @@ export class InGameState implements GameServerDelegate {
         const heroObject = this.gameObject.find(gameObject => gameObject.name === this.currentPlayerGameObjectName)
         if (heroObject) {
             this.health = heroObject.health
-            this.gear = heroObject.gear
-            this.weapon = heroObject.weapon
+            if (heroObject.gear !== null) {
+                this.gear = heroObject.gear
+            }
+            if (heroObject.weapon !== null) {
+                this.weapon = heroObject.weapon
+            }
             if (heroObject.health < 1 && heroObject.type === GameObjectType.Hero) {
                 const androidName = `HeroAndroid:${heroObject.name}`
                 const androidObject = this.gameObject.find(gameObject => gameObject.name === androidName && gameObject.type === GameObjectType.HeroAndroid)
                 if (androidObject) {
                     this.currentPlayerGameObjectName = androidObject.name
                     this.health = androidObject.health
-                    this.gear = androidObject.gear
-                    this.weapon = androidObject.weapon
+                    if (androidObject.gear !== null) {
+                        this.gear = androidObject.gear
+                    }
+                    if (androidObject.weapon !== null) {
+                        this.weapon = androidObject.weapon
+                    }
                     this.currentMapId = "Terra-Central-City"
                     if (!this.isLoading && !this.hasEnded) {
                         void this.initializeLevel("Terra-Central-City")
@@ -312,7 +331,7 @@ export class InGameState implements GameServerDelegate {
                 }
             }
         }
-        this.hud.innerHTML = `${this.currentMapId}<br>Health: ${this.health}/${InGameState.maximumHealth}<br>Gear: ${this.gear ?? "None"}<br>Weapon: ${this.weapon ?? "None"}`
+        this.hud.innerHTML = `${this.currentMapId}<br>Health: ${this.health}/${InGameState.maximumHealth}<br>Money: ${this.money}<br>Gear: ${this.gear?.title ?? "None"}<br>Weapon: ${this.weapon?.title ?? "None"}`
     }
     addFireButton() {
         const projectileButton = document.createElement('div')
@@ -515,10 +534,41 @@ export class InGameState implements GameServerDelegate {
         this.mapTravelMenu = new GameplayMenu(this.context.sceneController, menuButtons)
         this.mapTravelMenu.show()
     }
+    private showShopMenu(): void {
+        const menuButtons = this.shopItems.map(sellableItem => {
+            const effectLabel = sellableItem.item.type === GameplayItemType.Weapon ? "damage" : "defence"
+            const title = `${sellableItem.item.title} (${effectLabel} ${sellableItem.item.effect}) - ${sellableItem.price}`
+            return new GameplayMenuButton(title, () => {
+                this.purchaseShopItem(sellableItem)
+            })
+        })
+        menuButtons.push(new GameplayMenuButton("Cancel", () => {}))
+        this.shopMenu?.remove()
+        this.shopMenu = new GameplayMenu(this.context.sceneController, menuButtons)
+        this.shopMenu.show()
+    }
+    private purchaseShopItem(sellableItem: SellableItem): void {
+        const activePlayerObject = this.gameObject.find(gameObject => gameObject.name === this.currentPlayerGameObjectName)
+        if (sellableItem.item.type === GameplayItemType.Weapon) {
+            this.weapon = sellableItem.item
+            if (activePlayerObject) {
+                activePlayerObject.weapon = sellableItem.item
+            }
+        } else if (sellableItem.item.type === GameplayItemType.Gear) {
+            this.gear = sellableItem.item
+            if (activePlayerObject) {
+                activePlayerObject.gear = sellableItem.item
+            }
+        }
+        this.money -= sellableItem.price
+        this.gameServer.purchase(sellableItem.item)
+        this.updateHud()
+    }
     private removeGameplayButtons(): void {
         this.androidCenterButton.remove()
         this.androidCenterMenu.remove()
         this.shopButton.remove()
+        this.shopMenu?.remove()
         this.mapTravelButton.remove()
         this.mapTravelMenu?.remove()
     }

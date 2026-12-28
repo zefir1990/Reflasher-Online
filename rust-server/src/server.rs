@@ -1,5 +1,5 @@
 use crate::game_world::GameWorld;
-use crate::model::{GameObject, Position, Quaternion};
+use crate::model::{GameObject, GameplayItem, Position, Quaternion};
 use axum::extract::State;
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
 use axum::http::{HeaderMap, StatusCode};
@@ -42,6 +42,10 @@ enum ClientMessage {
     },
     #[serde(rename = "attack")]
     Attack,
+    #[serde(rename = "purchase")]
+    Purchase {
+        item: GameplayItem,
+    },
 }
 
 #[derive(Deserialize)]
@@ -161,6 +165,16 @@ impl Server {
                         .lock()
                         .expect("Game world lock poisoned")
                         .attack_nearby_robots(name);
+                    let _ = self.changes.send(());
+                }
+                None
+            }
+            ClientMessage::Purchase { item } => {
+                if let Some(name) = player {
+                    self.world
+                        .lock()
+                        .expect("Game world lock poisoned")
+                        .purchase_item(name, item);
                     let _ = self.changes.send(());
                 }
                 None

@@ -27,6 +27,22 @@ impl Default for Quaternion {
     }
 }
 
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq)]
+pub enum GameplayItemType {
+    Weapon,
+    Gear,
+    Misc,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+pub struct GameplayItem {
+    pub id: String,
+    pub title: String,
+    #[serde(rename = "type")]
+    pub item_type: GameplayItemType,
+    pub effect: i32,
+}
+
 #[derive(Clone, Debug, Serialize, PartialEq)]
 pub struct GameObject {
     pub name: String,
@@ -35,8 +51,8 @@ pub struct GameObject {
     pub position: Position,
     pub rotation: Quaternion,
     pub health: u32,
-    pub gear: Option<String>,
-    pub weapon: Option<String>,
+    pub gear: Option<GameplayItem>,
+    pub weapon: Option<GameplayItem>,
 }
 
 #[derive(Clone, Copy, Debug, Serialize, PartialEq)]

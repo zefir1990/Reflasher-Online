@@ -1,5 +1,5 @@
 use crate::map_generator::generate_map;
-use crate::model::{GameMap, GameObject, GameObjectType, Position, Quaternion};
+use crate::model::{GameMap, GameObject, GameObjectType, GameplayItem, GameplayItemType, Position, Quaternion};
 use std::collections::BTreeMap;
 
 pub struct GameWorld {
@@ -297,6 +297,17 @@ impl GameWorld {
             android_name
         } else {
             name.to_string()
+        }
+    }
+
+    pub fn purchase_item(&mut self, name: &str, item: GameplayItem) {
+        let active_name = self.active_player_name(name);
+        if let Some(player) = self.objects.get_mut(&active_name) {
+            match item.item_type {
+                GameplayItemType::Weapon => player.weapon = Some(item),
+                GameplayItemType::Gear => player.gear = Some(item),
+                GameplayItemType::Misc => {}
+            }
         }
     }
 
