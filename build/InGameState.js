@@ -21,6 +21,8 @@ import { GameServerRequestResponseType } from "./GameServerRequestResponse.js";
 import { GameObjectsSceneSynchronizer } from "./GameObjectsSceneSynchronizer.js";
 import { GameObjectType } from "./GameObjectType.js";
 import { GameplaySceneButton } from "./GameplaySceneButton.js";
+import { GameplayMenu } from "./GameplayMenu.js";
+import { GameplayMenuButton } from "./GameplayMenuButton.js";
 export class InGameState {
     static { this.gameObjectLabelHeight = 1.2; }
     static { this.gameplayButtonHeightOffset = 0.55; }
@@ -46,8 +48,23 @@ export class InGameState {
         this.name = name;
         this.context = context;
         this.gameObjectsScene = new GameObjectsSceneSynchronizer(context.sceneController);
+        this.mapTravelMenu = new GameplayMenu(context.sceneController, [
+            new GameplayMenuButton("Battleground", () => {
+                if (!this.isLoading && !this.hasEnded) {
+                    void this.initializeLevel("Battleground");
+                }
+            }),
+            new GameplayMenuButton("Terra Central City", () => {
+                if (!this.isLoading && !this.hasEnded) {
+                    void this.initializeLevel("Terra-Central-City");
+                }
+            }),
+            new GameplayMenuButton("Cancel", () => { })
+        ]);
         this.androidCenterButton = new GameplaySceneButton(context.sceneController, "Android Center", () => { });
-        this.mapTravelButton = new GameplaySceneButton(context.sceneController, "MapTravel", () => { });
+        this.mapTravelButton = new GameplaySceneButton(context.sceneController, "MapTravel", () => {
+            this.mapTravelMenu.show();
+        });
         this.canvas = canvas;
         this.inputController = new InputController(this.canvas, this);
         this.mapAdapter = new MapAdapter(context);
@@ -417,6 +434,7 @@ export class InGameState {
     removeGameplayButtons() {
         this.androidCenterButton.remove();
         this.mapTravelButton.remove();
+        this.mapTravelMenu.remove();
     }
     step() {
         if (this.isLoading) {
