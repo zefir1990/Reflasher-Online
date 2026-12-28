@@ -42,6 +42,8 @@ export class InGameState implements GameServerDelegate {
     private declare levelCount: number
     private declare lastLevel: number
     private declare health: number
+    private gear: string | null = null
+    private weapon: string | null = null
     declare name: StateName
     declare context: GameTypes.Context
     private declare canvas: HTMLCanvasElement
@@ -291,12 +293,16 @@ export class InGameState implements GameServerDelegate {
         const heroObject = this.gameObject.find(gameObject => gameObject.name === this.currentPlayerGameObjectName)
         if (heroObject) {
             this.health = heroObject.health
+            this.gear = heroObject.gear
+            this.weapon = heroObject.weapon
             if (heroObject.health < 1 && heroObject.type === GameObjectType.Hero) {
                 const androidName = `HeroAndroid:${heroObject.name}`
                 const androidObject = this.gameObject.find(gameObject => gameObject.name === androidName && gameObject.type === GameObjectType.HeroAndroid)
                 if (androidObject) {
                     this.currentPlayerGameObjectName = androidObject.name
                     this.health = androidObject.health
+                    this.gear = androidObject.gear
+                    this.weapon = androidObject.weapon
                     this.currentMapId = "Terra-Central-City"
                     if (!this.isLoading && !this.hasEnded) {
                         void this.initializeLevel("Terra-Central-City")
@@ -304,7 +310,7 @@ export class InGameState implements GameServerDelegate {
                 }
             }
         }
-        this.hud.innerHTML = `${this.currentMapId}<br>Health: ${this.health}/${InGameState.maximumHealth}`
+        this.hud.innerHTML = `${this.currentMapId}<br>Health: ${this.health}/${InGameState.maximumHealth}<br>Gear: ${this.gear ?? "None"}<br>Weapon: ${this.weapon ?? "None"}`
     }
     addFireButton() {
         const projectileButton = document.createElement('div')

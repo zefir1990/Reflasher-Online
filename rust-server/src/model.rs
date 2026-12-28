@@ -35,6 +35,8 @@ pub struct GameObject {
     pub position: Position,
     pub rotation: Quaternion,
     pub health: u32,
+    pub gear: Option<String>,
+    pub weapon: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, Serialize, PartialEq)]

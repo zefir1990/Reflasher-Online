@@ -62,8 +62,10 @@ export function decodeGameObjects(value: unknown): GameObject[] | undefined {
         const health = typeof object.health === "number" && Number.isFinite(object.health)
             ? object.health
             : GameObject.defaultHealth
+        const gear = typeof object.gear === "string" ? object.gear : null
+        const weapon = typeof object.weapon === "string" ? object.weapon : null
         objects.push(new GameObject(object.name, new GameVector3D(x, y, z), type,
-            new GameQuaternion(rotationX, rotationY, rotationZ, rotationW), health))
+            new GameQuaternion(rotationX, rotationY, rotationZ, rotationW), health, gear, weapon))
     }
     return objects
 }

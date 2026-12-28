@@ -28,6 +28,8 @@ export class InGameState {
     static { this.gameplayButtonHeightOffset = 0.55; }
     constructor(name, canvas, context, gameServer) {
         this.gameServer = gameServer;
+        this.gear = null;
+        this.weapon = null;
         this.isLoading = false;
         this.hasEnded = false;
         this.gameObject = [];
@@ -245,12 +247,16 @@ export class InGameState {
         const heroObject = this.gameObject.find(gameObject => gameObject.name === this.currentPlayerGameObjectName);
         if (heroObject) {
             this.health = heroObject.health;
+            this.gear = heroObject.gear;
+            this.weapon = heroObject.weapon;
             if (heroObject.health < 1 && heroObject.type === GameObjectType.Hero) {
                 const androidName = `HeroAndroid:${heroObject.name}`;
                 const androidObject = this.gameObject.find(gameObject => gameObject.name === androidName && gameObject.type === GameObjectType.HeroAndroid);
                 if (androidObject) {
                     this.currentPlayerGameObjectName = androidObject.name;
                     this.health = androidObject.health;
+                    this.gear = androidObject.gear;
+                    this.weapon = androidObject.weapon;
                     this.currentMapId = "Terra-Central-City";
                     if (!this.isLoading && !this.hasEnded) {
                         void this.initializeLevel("Terra-Central-City");
@@ -258,7 +264,7 @@ export class InGameState {
                 }
             }
         }
-        this.hud.innerHTML = `${this.currentMapId}<br>Health: ${this.health}/${InGameState.maximumHealth}`;
+        this.hud.innerHTML = `${this.currentMapId}<br>Health: ${this.health}/${InGameState.maximumHealth}<br>Gear: ${this.gear ?? "None"}<br>Weapon: ${this.weapon ?? "None"}`;
     }
     addFireButton() {
         const projectileButton = document.createElement('div');
