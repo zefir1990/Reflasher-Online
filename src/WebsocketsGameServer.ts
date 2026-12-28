@@ -7,6 +7,7 @@ import type { GameServerDisconnectionReason } from "./GameServerDisconnectionRea
 import type { GameServerRequestResponse } from "./GameServerRequestResponse.js"
 import type { GameMap } from "./GameMap.js"
 import type { GameObject } from "./GameObject.js"
+import type { GameplayItem } from "./GameplayItem.js"
 import type { HeroUpdate } from "./HeroUpdate.js"
 import type { Translation } from "./Translation.js"
 
@@ -116,6 +117,10 @@ export class WebsocketsGameServer extends GameServer {
 
     attack(): void {
         this.send({ type: WebsocketMessageType.Attack })
+    }
+
+    purchase(item: GameplayItem): void {
+        this.send({ type: WebsocketMessageType.Purchase, item })
     }
 
     private request(method: GameServerRequestMethod, parameters: Record<string, string>): Promise<unknown> {

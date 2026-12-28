@@ -1,5 +1,5 @@
 use crate::map_generator::generate_map;
-use crate::model::{GameMap, GameObject, GameObjectType, Position, Quaternion};
+use crate::model::{GameMap, GameObject, GameObjectType, GameplayItem, GameplayItemType, Position, Quaternion};
 use std::collections::BTreeMap;
 
 pub struct GameWorld {
@@ -19,6 +19,8 @@ impl Default for GameWorld {
             position: Position::default(),
             rotation: Quaternion::default(),
             health: 100,
+            gear: None,
+            weapon: None,
         };
         let flypod = GameObject {
             name: "Flypod".into(),
@@ -30,6 +32,8 @@ impl Default for GameWorld {
             },
             rotation: Quaternion::default(),
             health: 100,
+            gear: None,
+            weapon: None,
         };
         let return_pad = GameObject {
             name: "ReturnPad".into(),
@@ -41,6 +45,8 @@ impl Default for GameWorld {
             },
             rotation: Quaternion::default(),
             health: 100,
+            gear: None,
+            weapon: None,
         };
         let android_center = GameObject {
             name: "Android Center".into(),
@@ -52,6 +58,21 @@ impl Default for GameWorld {
             },
             rotation: Quaternion::default(),
             health: 100,
+            gear: None,
+            weapon: None,
+        };
+        let shop = GameObject {
+            name: "Shop".into(),
+            object_type: GameObjectType::Shop,
+            position: Position {
+                x: -2.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            rotation: Quaternion::default(),
+            health: 100,
+            gear: None,
+            weapon: None,
         };
         Self {
             maps: BTreeMap::new(),
@@ -62,6 +83,7 @@ impl Default for GameWorld {
                 (flypod.name.clone(), flypod),
                 (return_pad.name.clone(), return_pad),
                 (android_center.name.clone(), android_center),
+                (shop.name.clone(), shop),
             ]),
             robot_angle: 0.0,
             robot_direction: 1.0,
@@ -208,6 +230,8 @@ impl GameWorld {
                                     position: android_center_position,
                                     rotation: Quaternion::default(),
                                     health: 100,
+                                    gear: None,
+                                    weapon: None,
                                 },
                             );
                             self.player_maps
@@ -258,6 +282,8 @@ impl GameWorld {
                 position: Position::default(),
                 rotation: Quaternion::default(),
                 health: 100,
+                gear: None,
+                weapon: None,
             },
         );
         self.player_maps
@@ -271,6 +297,17 @@ impl GameWorld {
             android_name
         } else {
             name.to_string()
+        }
+    }
+
+    pub fn purchase_item(&mut self, name: &str, item: GameplayItem) {
+        let active_name = self.active_player_name(name);
+        if let Some(player) = self.objects.get_mut(&active_name) {
+            match item.item_type {
+                GameplayItemType::Weapon => player.weapon = Some(item),
+                GameplayItemType::Gear => player.gear = Some(item),
+                GameplayItemType::Misc => {}
+            }
         }
     }
 
@@ -296,6 +333,8 @@ impl GameWorld {
                 },
                 rotation: Quaternion::default(),
                 health: 100,
+                gear: None,
+                weapon: None,
             });
         } else {
             self.objects.remove(&machine_name);

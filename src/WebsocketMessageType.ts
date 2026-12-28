@@ -4,5 +4,6 @@ export enum WebsocketMessageType {
     Error = "error",
     GameObjects = "gameObjects",
     ApplyHeroUpdates = "applyHeroUpdates",
-    Attack = "attack"
+    Attack = "attack",
+    Purchase = "purchase"
 }

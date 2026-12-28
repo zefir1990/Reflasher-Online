@@ -93,6 +93,9 @@ export class WebsocketsGameServer extends GameServer {
     attack() {
         this.send({ type: WebsocketMessageType.Attack });
     }
+    purchase(item) {
+        this.send({ type: WebsocketMessageType.Purchase, item });
+    }
     request(method, parameters) {
         const identifier = this.nextRequestIdentifier++;
         return new Promise((resolve, reject) => {

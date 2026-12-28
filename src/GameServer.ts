@@ -1,5 +1,6 @@
 import type { GameMap } from "./GameMap.js"
 import type { GameObject } from "./GameObject.js"
+import type { GameplayItem } from "./GameplayItem.js"
 import type { HeroUpdate } from "./HeroUpdate.js"
 import type { GameServerRequestResponse } from "./GameServerRequestResponse.js"
 import type { GameServerDelegate } from "./GameServerDelegate.js"
@@ -22,5 +23,6 @@ export abstract class GameServer {
     abstract getGameObjects(): GameObject[]
     abstract applyHeroUpdates(entity: HeroUpdate): void
     attack(): void {}
+    purchase(_item: GameplayItem): void {}
     abstract registerNewGameUser(name: string): GameServerRequestResponse | Promise<GameServerRequestResponse>
 }

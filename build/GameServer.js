@@ -7,4 +7,5 @@ export class GameServer {
         this.delegate = new WeakRef(delegate);
     }
     attack() { }
+    purchase(_item) { }
 }

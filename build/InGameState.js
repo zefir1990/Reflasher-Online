@@ -19,19 +19,31 @@ import { MainMenuState } from "./MainMenuState.js";
 import { StateName } from "./StateName.js";
 import { GameServerRequestResponseType } from "./GameServerRequestResponse.js";
 import { GameObjectsSceneSynchronizer } from "./GameObjectsSceneSynchronizer.js";
-import { AndroidCenterButton } from "./AndroidCenterButton.js";
-import { MapTravelButton } from "./MapTravelButton.js";
 import { GameObjectType } from "./GameObjectType.js";
+import { GameplaySceneButton } from "./GameplaySceneButton.js";
+import { GameplayMenu } from "./GameplayMenu.js";
+import { GameplayMenuButton } from "./GameplayMenuButton.js";
+import { GameplayItem } from "./GameplayItem.js";
+import { GameplayItemType } from "./GameplayItemType.js";
+import { SellableItem } from "./SellableItem.js";
 export class InGameState {
     static { this.gameObjectLabelHeight = 1.2; }
+    static { this.gameplayButtonHeightOffset = 0.55; }
     constructor(name, canvas, context, gameServer) {
         this.gameServer = gameServer;
+        this.gear = null;
+        this.weapon = null;
+        this.money = 0;
         this.isLoading = false;
         this.hasEnded = false;
         this.gameObject = [];
         this.gameObjectsLabels = Object.create(null);
         this.gameObjectsLabelTexts = Object.create(null);
         this.currentMapId = "Terra-Central-City";
+        this.shopItems = [
+            new SellableItem(new GameplayItem("Laser Sword", GameplayItemType.Weapon, 20), 100),
+            new SellableItem(new GameplayItem("Metal Gear", GameplayItemType.Gear, 2), 200)
+        ];
         this.projectileRotation = GameVector3D.zero();
         this.projectileDistance = 0;
         this.isMoveAnimationPlaying = false;
@@ -46,22 +58,18 @@ export class InGameState {
         this.name = name;
         this.context = context;
         this.gameObjectsScene = new GameObjectsSceneSynchronizer(context.sceneController);
-        const travel = (mapId) => {
-            if (!this.isLoading && !this.hasEnded) {
-                void this.initializeLevel(mapId);
-            }
-        };
-        this.androidCenterButton = new AndroidCenterButton(context.sceneController);
-        this.mapTravelButtons = [
-            new MapTravelButton(context.sceneController, {
-                objectType: GameObjectType.Flypod, name: "Flypod", destinationName: "Battleground",
-                destinationMapId: "Battleground", backButtonName: "Cancel"
-            }, travel),
-            new MapTravelButton(context.sceneController, {
-                objectType: GameObjectType.ReturnPad, name: "Return Pod", destinationName: "Terra Central City",
-                destinationMapId: "Terra-Central-City", backButtonName: "Back"
-            }, travel)
-        ];
+        this.androidCenterMenu = new GameplayMenu(context.sceneController, [
+            new GameplayMenuButton("Cancel", () => { })
+        ]);
+        this.androidCenterButton = new GameplaySceneButton(context.sceneController, "Android Center", () => {
+            this.androidCenterMenu.show();
+        });
+        this.shopButton = new GameplaySceneButton(context.sceneController, "Shop", () => {
+            this.showShopMenu();
+        });
+        this.mapTravelButton = new GameplaySceneButton(context.sceneController, "Flypad", () => {
+            this.showMapTravelMenu();
+        });
         this.canvas = canvas;
         this.inputController = new InputController(this.canvas, this);
         this.mapAdapter = new MapAdapter(context);
@@ -84,7 +92,7 @@ export class InGameState {
             return;
         }
         this.hasEnded = true;
-        this.removeMapTravelButtons();
+        this.removeGameplayButtons();
         const message = reason.type === GameServerDisconnectionReasonType.Error
             ? reason.message
             : reason.type === GameServerDisconnectionReasonType.ConnectionLost
@@ -126,7 +134,7 @@ export class InGameState {
             return;
         }
         this.hasEnded = true;
-        this.removeMapTravelButtons();
+        this.removeGameplayButtons();
         this.gameServer.disconnect();
         this.gameCover.hide();
         this.context.transitionTo(new MainMenuState(StateName.MainMenu, this.context, message));
@@ -250,12 +258,24 @@ export class InGameState {
         const heroObject = this.gameObject.find(gameObject => gameObject.name === this.currentPlayerGameObjectName);
         if (heroObject) {
             this.health = heroObject.health;
+            if (heroObject.gear !== null) {
+                this.gear = heroObject.gear;
+            }
+            if (heroObject.weapon !== null) {
+                this.weapon = heroObject.weapon;
+            }
             if (heroObject.health < 1 && heroObject.type === GameObjectType.Hero) {
                 const androidName = `HeroAndroid:${heroObject.name}`;
                 const androidObject = this.gameObject.find(gameObject => gameObject.name === androidName && gameObject.type === GameObjectType.HeroAndroid);
                 if (androidObject) {
                     this.currentPlayerGameObjectName = androidObject.name;
                     this.health = androidObject.health;
+                    if (androidObject.gear !== null) {
+                        this.gear = androidObject.gear;
+                    }
+                    if (androidObject.weapon !== null) {
+                        this.weapon = androidObject.weapon;
+                    }
                     this.currentMapId = "Terra-Central-City";
                     if (!this.isLoading && !this.hasEnded) {
                         void this.initializeLevel("Terra-Central-City");
@@ -263,7 +283,7 @@ export class InGameState {
                 }
             }
         }
-        this.hud.innerHTML = `${this.currentMapId}<br>Health: ${this.health}/${InGameState.maximumHealth}`;
+        this.hud.innerHTML = `${this.currentMapId}<br>Health: ${this.health}/${InGameState.maximumHealth}<br>Money: ${this.money}<br>Gear: ${this.gear?.title ?? "None"}<br>Weapon: ${this.weapon?.title ?? "None"}`;
     }
     addFireButton() {
         const projectileButton = document.createElement('div');
@@ -293,7 +313,7 @@ export class InGameState {
     async initializeLevel(mapId = this.levelCount === 1 ? "Terra-Central-City" : `Level${this.levelCount}`) {
         this.currentMapId = mapId;
         this.isLoading = true;
-        this.removeMapTravelButtons();
+        this.removeGameplayButtons();
         let map;
         try {
             map = await this.gameServer.getMap(mapId);
@@ -412,11 +432,88 @@ export class InGameState {
         }
         this.gameCover.hide();
     }
-    removeMapTravelButtons() {
-        this.androidCenterButton.remove();
-        for (const button of this.mapTravelButtons) {
-            button.remove();
+    updateGameplayButtons() {
+        const androidCenter = this.gameObject.find(gameObject => gameObject.type === GameObjectType.AndroidCenter);
+        if (androidCenter) {
+            this.androidCenterButton.showAt(new GameVector3D(androidCenter.position.x, androidCenter.position.y + InGameState.gameplayButtonHeightOffset, androidCenter.position.z));
         }
+        else {
+            this.androidCenterButton.remove();
+        }
+        const shopObject = this.gameObject.find(gameObject => gameObject.type === GameObjectType.Shop);
+        if (shopObject) {
+            this.shopButton.showAt(new GameVector3D(shopObject.position.x, shopObject.position.y + InGameState.gameplayButtonHeightOffset, shopObject.position.z));
+        }
+        else {
+            this.shopButton.remove();
+        }
+        const mapTravelObject = this.gameObject.find(gameObject => gameObject.type === GameObjectType.Flypod || gameObject.type === GameObjectType.ReturnPad);
+        if (mapTravelObject) {
+            this.mapTravelButton.showAt(new GameVector3D(mapTravelObject.position.x, mapTravelObject.position.y + InGameState.gameplayButtonHeightOffset, mapTravelObject.position.z));
+        }
+        else {
+            this.mapTravelButton.remove();
+        }
+    }
+    showMapTravelMenu() {
+        this.mapTravelMenu?.remove();
+        const menuButtons = [];
+        if (this.currentMapId !== "Battleground") {
+            menuButtons.push(new GameplayMenuButton("Battleground", () => {
+                if (!this.isLoading && !this.hasEnded) {
+                    void this.initializeLevel("Battleground");
+                }
+            }));
+        }
+        if (this.currentMapId !== "Terra-Central-City") {
+            menuButtons.push(new GameplayMenuButton("Terra Central City", () => {
+                if (!this.isLoading && !this.hasEnded) {
+                    void this.initializeLevel("Terra-Central-City");
+                }
+            }));
+        }
+        menuButtons.push(new GameplayMenuButton("Cancel", () => { }));
+        this.mapTravelMenu = new GameplayMenu(this.context.sceneController, menuButtons);
+        this.mapTravelMenu.show();
+    }
+    showShopMenu() {
+        const menuButtons = this.shopItems.map(sellableItem => {
+            const effectLabel = sellableItem.item.type === GameplayItemType.Weapon ? "damage" : "defence";
+            const title = `${sellableItem.item.title} (${effectLabel} ${sellableItem.item.effect}) - ${sellableItem.price}`;
+            return new GameplayMenuButton(title, () => {
+                this.purchaseShopItem(sellableItem);
+            });
+        });
+        menuButtons.push(new GameplayMenuButton("Cancel", () => { }));
+        this.shopMenu?.remove();
+        this.shopMenu = new GameplayMenu(this.context.sceneController, menuButtons);
+        this.shopMenu.show();
+    }
+    purchaseShopItem(sellableItem) {
+        const activePlayerObject = this.gameObject.find(gameObject => gameObject.name === this.currentPlayerGameObjectName);
+        if (sellableItem.item.type === GameplayItemType.Weapon) {
+            this.weapon = sellableItem.item;
+            if (activePlayerObject) {
+                activePlayerObject.weapon = sellableItem.item;
+            }
+        }
+        else if (sellableItem.item.type === GameplayItemType.Gear) {
+            this.gear = sellableItem.item;
+            if (activePlayerObject) {
+                activePlayerObject.gear = sellableItem.item;
+            }
+        }
+        this.money -= sellableItem.price;
+        this.gameServer.purchase(sellableItem.item);
+        this.updateHud();
+    }
+    removeGameplayButtons() {
+        this.androidCenterButton.remove();
+        this.androidCenterMenu.remove();
+        this.shopButton.remove();
+        this.shopMenu?.remove();
+        this.mapTravelButton.remove();
+        this.mapTravelMenu?.remove();
     }
     step() {
         if (this.isLoading) {
@@ -424,10 +521,7 @@ export class InGameState {
         }
         this.gameObject = this.gameServer.getGameObjects();
         this.gameObjectsScene.synchronize(this.gameObject, this.currentPlayerGameObjectName);
-        this.androidCenterButton.update(this.gameObject);
-        for (const button of this.mapTravelButtons) {
-            button.update(this.gameObject);
-        }
+        this.updateGameplayButtons();
         this.updateGameCover();
         this.moveProjectile();
         this.moveLight();

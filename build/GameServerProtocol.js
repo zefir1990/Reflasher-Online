@@ -3,6 +3,8 @@ import { GameMapTile } from "./GameMapTile.js";
 import { GameMapTileEntity } from "./GameMapTileEntity.js";
 import { GameObject } from "./GameObject.js";
 import { GameObjectType } from "./GameObjectType.js";
+import { GameplayItem } from "./GameplayItem.js";
+import { GameplayItemType } from "./GameplayItemType.js";
 import { GameQuaternion } from "./GameQuaternion.js";
 import { GameVector3D } from "./GameVector3D.js";
 import { GameServerRequestResponseType } from "./GameServerRequestResponse.js";
@@ -57,9 +59,21 @@ export function decodeGameObjects(value) {
         const health = typeof object.health === "number" && Number.isFinite(object.health)
             ? object.health
             : GameObject.defaultHealth;
-        objects.push(new GameObject(object.name, new GameVector3D(x, y, z), type, new GameQuaternion(rotationX, rotationY, rotationZ, rotationW), health));
+        const gear = decodeGameplayItem(object.gear);
+        const weapon = decodeGameplayItem(object.weapon);
+        objects.push(new GameObject(object.name, new GameVector3D(x, y, z), type, new GameQuaternion(rotationX, rotationY, rotationZ, rotationW), health, gear, weapon));
     }
     return objects;
+}
+function decodeGameplayItem(value) {
+    if (!isRecord(value)) {
+        return null;
+    }
+    const type = Object.values(GameplayItemType).find(itemType => itemType === value.type);
+    if (typeof value.title !== "string" || type === undefined || typeof value.effect !== "number" || !Number.isFinite(value.effect)) {
+        return null;
+    }
+    return new GameplayItem(value.title, type, value.effect);
 }
 export function decodeRegistration(value) {
     if (!isRecord(value)) {
